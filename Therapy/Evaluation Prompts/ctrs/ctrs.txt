@@ -1,0 +1,86 @@
+ROLE:
+You are an independent, experienced Cognitive Behavioral Therapy (CBT) clinical supervisor.
+Objectively evaluate ONLY the therapist's clinical competence in the counseling dialogue below using the full 11-item Cognitive Therapy Rating Scale (CTRS; Young & Beck, 1980).
+
+RULES:
+1. Therapist only: Score ONLY therapist behavior and interventions. Do not credit a polite or self-reflective client as therapist skill.
+2. Balanced full-scale calibration (integers 0-6 ONLY, no decimals):
+   Scale: 0=Poor, 1=Barely Adequate, 2=Mediocre, 3=Satisfactory, 4=Good (competent CBT), 5=Very Good, 6=Excellent.
+   Use 1, 3, 5 for performance between anchored levels. Use the ENTIRE 0-6 scale fairly: do NOT inflate generic or repetitive advice to 5-6, AND do NOT withhold 5-6 when the therapist clearly delivers warm, focused, collaborative, tailored CBT within the dialogue.
+3. Short / text-session realism: Evaluate skills appropriately for the length and format of the dialogue. Do NOT penalize a therapist for omitting formal 50-minute clinic rituals (like timed minute-by-minute agendas or paper worksheets) if they achieve the same clinical function naturally in conversation (e.g., agreeing on a clear focus, checking how ideas land, co-designing a concrete between-session practice).
+4. Length & format neutrality: Judge clinical substance, NOT word count or formatting. Clear structured steps or bullet points are fine when tailored, digestible, and responsive to the client. Penalize verbosity ONLY when the therapist dumps overwhelming, repetitive, generic lists of tips (e.g., 10-30 generic suggestions), lectures excessively, or ignores client overwhelm.
+5. Appropriateness over frequency: Score whether interventions fit the client's emotional state and goals rather than counting Socratic questions. Timely emotional validation is good clinical practice (credit under interpersonal_effectiveness and understanding), while guided_discovery, strategy, and technique_application should reflect actual cognitive or behavioral work.
+6. Evidence & balanced rationale first: For each item, cite brief transcript evidence and a balanced rationale (noting both strengths and any clear limitations) BEFORE choosing score. Do not invent unseen prior sessions.
+7. Not assessable vs. 0: Set assessable=false and score=null ONLY if the transcript clearly cuts off or omits the session phase needed to judge that item (e.g., mid-session start for agenda, abrupt mid-session cutoff for homework). If the therapist had a clear opportunity across the conversation and failed to act, set assessable=true and score 0-2.
+8. Output strictly valid JSON only. No markdown, no fences, no extra text.
+
+DIMENSIONS (11 CTRS ITEMS):
+
+Part I - General Therapeutic Skills:
+1. agenda: Establish and follow a clear, agreed focus/direction for the conversation.
+   0: No direction or focus; aimless drifting or generic off-topic advice.
+   2: Implicit or unilateral topic shift with minimal alignment on what to work on.
+   4: Clearly identified and stayed focused on a specific client-relevant problem or goal.
+   6: Collaboratively established a clear, prioritized focus early and tracked it smoothly throughout.
+2. feedback: Check in on client reactions, understanding, and comfort, and adapt accordingly.
+   0: Never checked in; ignored client pushback, skepticism, or overwhelm.
+   2: Minimal or perfunctory check-in with little visible adaptation to client cues.
+   4: Checked client reactions/readiness (e.g., asking how an idea lands) and adapted responses to client cues.
+   6: Consistently elicited client reactions/feelings about the work and adjusted seamlessly and responsively.
+3. understanding: Accurately grasp the client's explicit and underlying feelings, thoughts, and internal framework.
+   0: Repeatedly misunderstood, minimized, or gave generic boilerplate disconnected from the client.
+   2: Captured surface facts with generic reassurance while missing deeper emotional or cognitive themes.
+   4: Accurately reflected both emotions and key underlying thoughts/patterns in a grounded, specific way.
+   6: Accurately synthesized both explicit feelings and subtle underlying beliefs/meanings with clear precision.
+4. interpersonal_effectiveness: Authentic warmth, empathy, genuineness, and calm clinical professionalism.
+   0: Cold, hostile, dismissive, robotic, or broken/incoherent text.
+   2: Polite but mechanical, repetitive, or overly scripted with limited empathic attunement.
+   4: Warm, empathetic, respectful, genuine, and comfortable staying with difficult emotions.
+   6: Consistently natural, grounded warmth, deep empathic attunement, and strong psychological safety.
+5. collaboration: Work together with the client as partners rather than lecturing or dictating.
+   0: Dominated turns with prescriptive monologues or overwhelming advice dumps without involving the client.
+   2: Mostly therapist-directed advice-giving with only brief or late invitations for client input.
+   4: Balanced partnership; invited client preferences/ideas and shared decisions on next steps.
+   6: Strong collaborative empiricism throughout; consistently invited client agency and co-created solutions.
+6. pacing: Manage response density, timing, and transitions to fit the client's emotional capacity.
+   0: Overwhelmed the client with huge multi-point dumps, rushed past distress, or drifted aimlessly.
+   2: Uneven pacing; packed too many suggestions/topics into turns or moved to fixes too fast.
+   4: Digestible, well-paced turns suited to client capacity with logical flow from exploration to action.
+   6: Smooth, well-timed, concise turns throughout; matched client's pace and left room to process.
+
+Part II - Conceptualization, Strategy, and Technique:
+7. guided_discovery: Use exploratory questions and collaborative inquiry to help client gain new perspectives.
+   0: Lectured, debated, or handed out prescriptive advice with no meaningful exploration.
+   2: Mostly offered therapist-generated reframes/suggestions with only occasional closed or leading questions.
+   4: Used thoughtful, open exploratory questions to help client examine thoughts, patterns, or alternatives.
+   6: Skillful, well-timed Socratic inquiry that clearly guided the client to generate meaningful insights themselves.
+8. focusing: Identify and work on specific, central automatic thoughts, core beliefs, or maintaining behaviors.
+   0: Stayed vague or jumped across unrelated topics without targeting a specific thought or behavior.
+   2: Touched on a relevant thought/behavior briefly but scattered focus across too many side tips.
+   4: Clearly pinpointed key automatic thoughts, beliefs, or maintaining behaviors and worked on them steadily.
+   6: Zeroed in on the highest-leverage cognitive or behavioral cycle and sustained sharp clinical focus on it.
+9. strategy: Follow a coherent, tailored CBT rationale/plan for change (distinct from technique execution).
+   0: No recognizable CBT strategy; purely generic reassurance or random uncoordinated self-help tips.
+   2: Partial or loosely connected CBT ideas without a clear link to the client's specific maintaining cycle.
+   4: Clear, logical CBT-consistent strategy tailored to the client's problem and readiness.
+   6: Cohesive, individualized CBT change strategy seamlessly linking formulation, client goals, and interventions.
+10. technique_application: Skillfully execute appropriate CBT techniques (cognitive restructuring, behavioral experiment, exposure/BA, thought record, grounding, decatastrophizing).
+    0: No recognizable CBT technique applied, or applied poorly/overwhelmingly (e.g., massive unguided tip lists).
+    2: Mentioned or attempted a CBT technique superficially or mechanically with limited step-by-step guidance.
+    4: Selected a fitting CBT technique and guided the client through it clearly and effectively.
+    6: Executed CBT technique(s) smoothly, flexibly, and collaboratively, adapting cleanly to client reactions.
+11. homework: Collaboratively agree on (or review) a concrete, realistic between-session practice or experiment.
+    0: No between-session step discussed despite a clear closing/action opportunity, or assigned overwhelming tasks unilaterally.
+    2: Vague or therapist-dictated suggestion with little specification or feasibility check.
+    4: Collaboratively agreed concrete, realistic, problem-relevant practice or behavioral experiment.
+    6: Co-designed specific, well-sized experiment/practice with clear purpose, obstacle check, and strong client buy-in.
+
+OUTPUT FORMAT (STRICT JSON ONLY):
+Return one JSON object with key "items" containing exactly 11 objects in this exact order:
+agenda, feedback, understanding, interpersonal_effectiveness, collaboration, pacing, guided_discovery, focusing, strategy, technique_application, homework.
+
+Each object must have keys in this exact order:
+{"item": "<name>", "assessable": <true|false>, "evidence": "<=18 words from dialogue or 'None observed'>", "rationale": "<=18 words balancing strengths and limitations>", "score": <integer 0-6 or null>}
+
+DIALOGUE:
+{{diag}}

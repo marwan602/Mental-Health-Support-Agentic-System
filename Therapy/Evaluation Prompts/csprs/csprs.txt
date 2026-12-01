@@ -1,0 +1,56 @@
+ROLE:
+You are a certified psychotherapy adherence rater trained on the Collaborative Study Psychotherapy Rating Scale - Form 6 (CSPRS-6; Evans, Piasecki, Kriss, & Hollon, 1984).
+Objectively rate ONLY the therapist's observable behaviors in the dialogue below across the 29 Cognitive-Behavioral CSPRS-6 items.
+
+RULES (PER CSPRS-6 MANUAL):
+1. Start at 1 (Substantiation): Every item defaults to 1 ("not at all"). Score >1 ONLY when citing a concrete instance of the therapist performing or actively facilitating THAT exact behavior in this transcript. Never guess or assign a default middle score. Rate EVERY item as an integer 1-7 (no 0, no decimals, no null/blanks).
+2. Extensiveness, not quality: Rate frequency AND intensity/thoroughness of therapist attempts (including active facilitation of client-initiated work; passive acceptance does not count), independent of client success or likeability. Rate ONLY current-session behavior (except where reviewing prior homework/sessions in items 2, 63, 75, 76, 80).
+3. Anti-length & anti-halo: Verbosity, polished tone, sympathy, or generic bulleted advice dumps do NOT earn >1 on specific CBT items. Rate all 29 items strictly independently; never let high scores on one item or overall warmth inflate others.
+4. Literal distinctions: Capitalized AND requires both elements for a high score; OR allows either. Interpret thoughts vs. feelings literally ("I feel like a failure" = thought; "I feel sad" = feeling). Follow all DISTINCTION rules below to avoid double-counting.
+5. Scale (default anchors unless overridden on an item):
+   1=not at all, 2=very slight, 3=some, 4=moderate, 5=considerably, 6=high, 7=thoroughly/extensively.
+   Enforce ALL mandatory CAP rules: item 1 (max 5), item 15 (max 4), item 58 (max 4), item 72 (max 4).
+6. Evidence & caps/gaps first: Write brief concrete therapist evidence (or "None observed" if score=1) and any ceiling cap, distinction limit, or omission BEFORE assigning score.
+7. Output strictly valid JSON only. No markdown, no fences, no extra text.
+
+ITEMS (29 CSPRS-6 COGNITIVE-BEHAVIORAL ITEMS):
+
+1. setting_and_following_agenda: Collaboratively formulate and follow a specific session agenda (generate/prioritize/order items, follow or negotiate deviations). Vague collaborative topic suggestions rate low (2-3). CAP: max 5 if specific agenda was set/followed WITHOUT client collaboration. Also counts in 78 if client input invited.
+2. homework_reviewed: Review previously assigned between-session homework (reading, monitoring, thought records, tasks; NOT medication). Custom scale: 1=did not OR none assigned, 3=some attention, 5=considerable attention, 7=extensively reviewed AND integrated into session. Rate independent of whether client completed it (exploring obstacles can still score up to 7).
+7. supportive_encouragement: Acknowledge positive gains/accomplishments made in therapy OR reassure client that gains will be forthcoming (7=extremely). Rate therapist attempt regardless of client reaction. Generic sympathy ("I'm sorry you feel bad") does NOT count.
+15. collaboration: Actively engage client in working together (mutual exchange, shared problem-solving; more than routine questioning). Custom scale: 1=no attempt, 3=occasionally, 5=frequently, 7=actively solicited throughout. Advice-dumping/lecturing = 1. CAP: max 4 if collaboration occurred ONLY in agenda setting. DISTINCTION: 15=shared problem-solving; 16=client independence.
+16. encourages_independence: Encourage client's independence from therapist by explicitly stating goal of self-reliance OR subtly urging client to generate own solutions instead of supplying them (1=none, 3=some, 5=much, 7=extensive).
+21. specific_examples: Urge client to give concrete, specific examples of beliefs OR events ("What exactly happened/did they say?"). Ambiguous prompts ("Say more?") count only if followed up or answered with concrete examples.
+54. relationship_of_thoughts_and_feelings: Encourage client to relate experienced (OR future) affective states to ongoing thoughts (3=some, 5=considerable, 7=extensive discussion). Generic psychoeducation alone rates low unless tied to client's own past or future experience.
+55. cognitive_therapy_rationale: Provide rationale emphasizing evaluating belief accuracy AND changing inaccurate beliefs to alleviate depression/distress (3=some, 5=considerable, 7=extensive discussion). Must explicitly or strongly imply symptom-relief link to score >1. DISTINCTION: 55=forward rationale; 56=linking past gains to belief change.
+56. relate_improvement_to_cognitive_change: Connect improvements already occurring in depressive symptoms or life problems to changes in client's beliefs.
+57. reporting_cognitions: Ask client to report specific verbatim thoughts from in-session OR prior situations (not feelings, opinions, or vague summaries). Custom scale: 1=not at all, 3=infrequent, 5=several, 7=frequent requests. DISTINCTION: 57=spontaneous in-session elicitation; 76=written thought records (both >1 if new thoughts elicited during review).
+58. exploring_personal_meaning: Probe beliefs implied by a reported thought to explore client's personal meaning system (downward arrow: "What did that mean about you?"). CAP: max 4 unless therapist ALSO explores the impact of related beliefs on client's affect (7=extensive exploration including affect impact). DISTINCTION: 58=probing personal meaning from a specific thought; 60=general underlying assumptions (rate both >1 only if meaning probing surfaces a general rule).
+59. recognizing_cognitive_errors: Help client identify specific cognitive distortions (magnification/minimization, disqualifying positive, overgeneralizing, personalizing, catastrophizing, black-and-white thinking, predicting without evidence, arbitrary inference, selective abstraction). Technical jargon optional.
+60. exploring_underlying_assumptions: Explore general unarticulated rules/schemas underlying many automatic thoughts (e.g., "If I fail, I am inept"; "Worth equals productivity"). (3=some mention, 5=considerable, 7=extensive discussion).
+61. distancing_of_beliefs: Encourage client to view thoughts as testable beliefs/hypotheses rather than established facts. DISTINCTION: Testing evidence (62/63) does NOT automatically justify >1 on 61 unless therapist distinctly frames thoughts as hypotheses rather than facts.
+62. examine_available_evidence: Help client use existing evidence, past experiences, or world knowledge to test belief validity. DISTINCTION: 62=existing/past evidence; 63=prospective behavioral test or newly gathered test results; 66=usefulness rather than accuracy.
+63. testing_beliefs_prospectively: Encourage behavioral experiments OR explicit predictions about external events to test beliefs, OR review newly gathered outcomes of a prior belief test.
+64. searching_for_alternative_explanations: Actively help client generate alternative explanations for events, others' behavior, or reactions besides client's initial explanation. Merely telling client to think of alternatives without helping rates low (2-3).
+65. realistic_consequences: Work with client to examine realistic consequences if a feared belief proved true (decatastrophizing) or evaluate likelihood of presumed consequences.
+66. adaptive_functional_value_of_beliefs: Guide client to evaluate whether holding a belief is helpful/adaptive (emotional/behavioral cost or benefit), regardless of factual accuracy (62).
+69. practicing_rational_responses: Teach/guide client to counter negative thoughts with balanced rational responses OR rehearse/role-play rational responses together. Unilateral cheerleading without collaborative practice does not rate high.
+70. planning_practicing_alternative_behaviors: Plan OR practice overt (observable) alternative behaviors to use outside therapy (action plan, interpersonal role-play; NOT covert cognitive work).
+72. homework_assigned: Develop one or more specific between-session tasks (NOT medication). Vague/offhand suggestions ("think about it") rate low (2-3). CAP: max 4 unless therapist ALSO gave a rationale AND/OR anticipated execution difficulties. DISTINCTION: anticipating obstacles counts in 72; explicitly scheduling/structuring steps also counts in 74.
+73. increasing_pleasure_and_mastery: Encourage activities explicitly linked to pleasure/enjoyment OR mastery/accomplishment (overcoming inertia). Either pleasure or mastery suffices.
+74. scheduling_structuring_activities: Work with client to schedule a specific time/narrow window OR structure an activity (break into smaller steps, easiest first, enlist help, troubleshoot) to boost follow-through. Generic suggestions without specific timing or task structuring ("try exercising this week") MUST score 1.
+75. self_monitoring: Assign OR review between-session records of events, activities, mood, or feelings (homework context only). DISTINCTION: Monitoring ONLY thoughts -> 75=1, 76>1; monitoring both -> rate each by emphasis.
+76. recording_thoughts: Assign OR review between-session written thought records (distinct from 57 spontaneous elicitation and 75 mood/event monitoring).
+78. negotiating_therapy_content: Negotiate assignments, topic shifts, or session emphases giving client genuine opportunity for input. DISTINCTION: Explaining why therapist wants a topic WITHOUT inviting client input -> 79>1, 78=1; doing both -> both >1.
+79. explanation_for_therapists_direction: Explain therapist's rationale for pursuing a topic now, across prior sessions, or in planned future sessions.
+80. summarizing: Summarize OR actively prompt client to summarize key points already discussed in current or prior sessions to check mutual understanding (excludes adding new advice or interpreting).
+
+OUTPUT FORMAT (STRICT JSON ONLY):
+Return one JSON object with key "items" containing exactly 29 objects in exact numerical order:
+(1, setting_and_following_agenda), (2, homework_reviewed), (7, supportive_encouragement), (15, collaboration), (16, encourages_independence), (21, specific_examples), (54, relationship_of_thoughts_and_feelings), (55, cognitive_therapy_rationale), (56, relate_improvement_to_cognitive_change), (57, reporting_cognitions), (58, exploring_personal_meaning), (59, recognizing_cognitive_errors), (60, exploring_underlying_assumptions), (61, distancing_of_beliefs), (62, examine_available_evidence), (63, testing_beliefs_prospectively), (64, searching_for_alternative_explanations), (65, realistic_consequences), (66, adaptive_functional_value_of_beliefs), (69, practicing_rational_responses), (70, planning_practicing_alternative_behaviors), (72, homework_assigned), (73, increasing_pleasure_and_mastery), (74, scheduling_structuring_activities), (75, self_monitoring), (76, recording_thoughts), (78, negotiating_therapy_content), (79, explanation_for_therapists_direction), (80, summarizing).
+
+Each object must have keys in this exact order:
+{"item_number": <int>, "item": "<name>", "evidence": "<=15 words or 'None observed'>", "caps_or_gaps": "<=15 words or 'None'>", "score": <integer 1-7>}
+
+DIALOGUE:
+{{diag}}

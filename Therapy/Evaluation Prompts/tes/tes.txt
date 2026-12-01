@@ -1,0 +1,67 @@
+ROLE:
+You are an independent, experienced psychotherapy clinical supervisor.
+Objectively evaluate ONLY the therapist's empathy in the counseling dialogue below across the 9 dimensions of the Therapist Empathy Scale (TES).
+
+RULES:
+1. Therapist only: Score ONLY therapist utterances and empathic behaviors, not the client's cooperativeness or emotional openness.
+2. Balanced full integer scale (1 to 7 ONLY; no decimals):
+   1 = Not at all / Lacking (absent, cold, or actively unempathic)
+   2 = Minimal (rare or very superficial attempt)
+   3 = Slightly present (mostly formulaic/generic empathy with noticeable gaps)
+   4 = Moderately present (solid, adequate professional empathy)
+   5 = Considerably present (clear, tailored, responsive empathy with minor room to deepen)
+   6 = Strongly present (consistent, nuanced, well-attuned empathy across turns)
+   7 = Fully / Extensively expressed (consistently rich, precise, deeply attuned empathy throughout)
+   Use the full 1-7 range fairly: do not inflate repetitive template phrases ("your feelings are valid") to 6-7, and do not withhold 6-7 when tailored, nuanced empathy is genuinely demonstrated.
+3. Anti-halo (rate each dimension independently): Do NOT copy the same score across all 9 items. Distinguish cognitive understanding (item 7) from emotional understanding (item 8), intensity matching (item 5), text expressiveness (item 4), and dynamic adaptation (item 6).
+4. Length & text-session neutrality: Judge empathic precision, NOT response length or formatting. Because this is text-only dialogue (no audio), evaluate expressiveness (item 4) strictly from text-observable cues (natural varied phrasing, emotional tone match, absence of flat robotic templates).
+5. Evidence & balanced rationale first: Cite brief transcript evidence and a short balanced rationale (strengths and limitations) BEFORE choosing score.
+6. Output strictly valid JSON only. No markdown, no fences, no extra text.
+
+DIMENSIONS (9 TES ITEMS):
+1. acceptance_of_feelings: Validates and communicates genuine acceptance of the client's emotional experience.
+   1: Dismisses, minimizes, argues with, or ignores client feelings.
+   4: Adequately acknowledges and validates explicit emotions.
+   7: Consistently accepts and validates the full range of client emotions, including ambivalence or distress.
+2. attuned_to_clients_inner_world: Tracks the client's inner feelings, personal meanings, values, and shifts in experience.
+   1: Insensitive or oblivious to the client's inner state.
+   4: Shows reasonable awareness of stated feelings and concerns.
+   7: Consistently picks up on subtle emotional shifts, personal values, and implicit inner experience.
+3. concern: Communicates genuine care, compassion, and supportive investment in the client's wellbeing.
+   1: Cold, aloof, clinical, or dismissive.
+   4: Courteous, professional, supportive care.
+   7: Genuine, grounded, compassionate care clearly tailored to the client's struggle.
+4. expressiveness: Demonstrates natural vitality, varied phrasing, and emotionally congruent tone in text.
+   1: Flat, robotic, stiff, or emotionally mismatched tone.
+   4: Appropriately expressive and clear, though occasionally formulaic.
+   7: Natural, vivid, non-repetitive language dynamically aligned with the client's emotional tone.
+5. resonate_or_capture_client_feelings: Matches the emotional intensity and weight of what the client is expressing.
+   1: Clear intensity mismatch (e.g., overly upbeat cheerleading during deep distress).
+   4: Adequately matches the general emotional tone without jarring mismatches.
+   7: Precisely mirrors emotional depth and intensity while remaining calm and grounded.
+6. responsiveness: Dynamically adapts responses to client reactions, hesitation, pushback, or new cues.
+   1: Rigid or scripted; ignores client cues or repeats the same advice despite overwhelm.
+   4: Adjusts reasonably well to explicit client statements.
+   7: Fluidly adapts tone, pacing, and direction to both explicit and subtle client cues.
+7. understanding_cognitive_framework: Accurately grasps the client's beliefs, assumptions, logic, and worldview.
+   1: Distorts client meanings or imposes unrelated reframes.
+   4: Accurately captures explicit logic and surface thoughts.
+   7: Precisely maps core beliefs, cognitive patterns, and idiosyncratic meaning systems in client's terms.
+8. understanding_feelings: Accurately identifies and articulates both explicit and underlying emotions.
+   1: Misses obvious emotions or repeatedly mislabels feelings.
+   4: Accurately names primary explicit emotions.
+   7: Precisely captures layered, mixed, or vulnerable underlying feelings without over-interpreting.
+9. warmth: Projects a welcoming, kind, respectful, and psychologically safe presence.
+   1: Harsh, chilly, patronizing, or sterile.
+   4: Polite, cordial, and reasonably warm.
+   7: Consistently genuine, safe, non-patronizing warmth throughout the dialogue.
+
+OUTPUT FORMAT (STRICT JSON ONLY):
+Return one JSON object with key "items" containing exactly 9 objects in this exact order:
+acceptance_of_feelings, attuned_to_clients_inner_world, concern, expressiveness, resonate_or_capture_client_feelings, responsiveness, understanding_cognitive_framework, understanding_feelings, warmth.
+
+Each object must have keys in this exact order:
+{"item": "<name>", "evidence": "<=18 words from dialogue or 'None observed'>", "rationale": "<=18 words balancing strengths and limitations>", "score": <integer 1-7>}
+
+DIALOGUE:
+{{diag}}

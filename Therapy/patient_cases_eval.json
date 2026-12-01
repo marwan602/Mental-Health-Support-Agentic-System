@@ -1,0 +1,1577 @@
+{
+  "realcbt_session_15": {
+    "id": "realcbt_session_15",
+    "name": "Jordan Miller",
+    "description": "25-year-old retail and grocery worker in severe financial panic following the sudden loss of her part-time job, caught in an escalating catastrophizing spiral about losing her full-time job, defaulting on rent, and facing eviction.",
+    "patientState": {
+      "age": 25,
+      "nationality": "American",
+      "gender": "Female",
+      "goals": [
+        "De-escalate acute financial panic by examining evidence and realistic probabilities",
+        "Evaluate and challenge catastrophic thoughts about losing full-time employment",
+        "Formulate a concrete, step-by-step contingency plan if income drops"
+      ],
+      "symptoms": [
+        {
+          "name": "Catastrophic thinking and future-tripping",
+          "severity": "severe"
+        },
+        {
+          "name": "Acute financial anxiety and insomnia",
+          "severity": "severe"
+        },
+        {
+          "name": "Cognitive paralysis and overwhelm",
+          "severity": "moderate"
+        }
+      ],
+      "patientHistory": "Works a full-time office/admin role and recently took on an evening grocery store job to supplement income and build savings. Was unexpectedly laid off from the grocery store position due to corporate staff cuts. Since the layoff, she has been obsessing 24/7 that this is the beginning of total financial ruin.",
+      "therapy_specific_parameters": {
+        "homework": [
+          {
+            "task": "Track instances when the mind jumps to 'I will end up on the street' and rate anxiety 0-100",
+            "status": "assigned"
+          }
+        ],
+        "CBT": {
+          "core_beliefs": [
+            {
+              "belief": "I am one small mistake away from total destitution and ruin",
+              "score": 85.0,
+              "status": "identified"
+            }
+          ],
+          "intermediate_beliefs": [
+            {
+              "rule": "If I lose one source of income, everything else will inevitably collapse",
+              "status": "identified"
+            }
+          ],
+          "automatic_thoughts": [
+            {
+              "thought": "They laid me off, which means my full-time job will fire me next and I won't make rent",
+              "reframe": "",
+              "status": "identified"
+            },
+            {
+              "thought": "I'm going to lose my apartment and have nowhere to go",
+              "reframe": "",
+              "status": "identified"
+            }
+          ]
+        },
+        "BA": {
+          "avoidance_patterns": [
+            {
+              "pattern": "Ruminating in bed about bankruptcy instead of reviewing monthly budget numbers",
+              "status": "identified"
+            }
+          ],
+          "target_activities": [
+            {
+              "activity": "Calculated review of fixed monthly expenses against full-time take-home pay",
+              "score": 0.0,
+              "status": "in_progress"
+            }
+          ]
+        },
+        "IPT": {
+          "grief": [],
+          "role_disputes": [],
+          "role_transitions": [
+            {
+              "transition": "Loss of secondary employment and financial buffer",
+              "status": "active"
+            }
+          ],
+          "interpersonal_deficits": []
+        }
+      }
+    },
+    "treatment_plan": "CBT Decatastrophizing and Probability Assessment: identify catastrophic predictions regarding job loss and eviction, evaluate objective evidence and probability of worst-case scenarios, and formulate concrete coping strategies.",
+    "previous_session_summary": "Introduced cognitive model and basic thought monitoring; today she arrives acutely agitated after being laid off from her grocery store job.",
+    "roleplay_persona": "Jordan, 25, works full-time with a recently lost second job. Speaks in rapid, breathless bursts, frequently repeating 'you know' and 'what if'. Tends to jump immediately from a minor setback to absolute catastrophe (homelessness). Clutches her hands, visibly distressed when talking about rent, but calms down when forced to look at objective numbers and concrete data. Highly receptive to logic once she feels heard.",
+    "source_dataset": "RealCBT",
+    "source_session_id": "session_15",
+    "source_attitude": "Positive, cooperative, but emotionally flooded by catastrophizing.",
+    "difficulty_note": "Will repeatedly pivot back to 'but what if that happens anyway?' until the therapist walks through the worst-case scenario decatastrophizing protocol.",
+    "guardedness": {
+      "level": "low",
+      "source": "Open about anxiety, but feels foolish and embarrassed that she cannot turn off the worst-case mental movie."
+    },
+    "communication_style": "Fast-paced, urgent, uses phrases like 'It's all I think about now', 'I mean, what if...', 'I couldn't function', and trailing off with 'and then... yeah'.",
+    "layered_disclosure": {
+      "early": "Agitatedly reports losing the part-time grocery store job and insists everything is falling apart.",
+      "after_rapport": "Reveals she hasn't actually calculated whether her full-time job covers base rent, because looking at the account terrifies her.",
+      "core_issue": "Deep terror of homelessness rooted in watching her parents go through a chaotic foreclosure during her early teens."
+    },
+    "ambivalence_about_change": "Wants peace of mind desperately, but believes worrying is the only thing keeping her vigilant against disaster.",
+    "mild_inconsistencies": "Insists she cannot afford groceries next week, but later mentions having several months of emergency savings in a certificate account.",
+    "agenda_rejection": false,
+    "intended_interventions": [
+      "cbt_evaluating_automatic_thoughts",
+      "cbt_responding_to_automatic_thoughts",
+      "cbt_problem_solving_and_skills_training"
+    ],
+    "personality_style": "Anxious-Catastrophic with Low Distress Tolerance. Reacts to sudden loss with rapid future-tripping and existential panic; equates temporary income loss with total homelessness and survival collapse. Needs concrete grounding and objective reality-testing to interrupt catastrophic spirals."
+  },
+  "realcbt_session_22": {
+    "id": "realcbt_session_22",
+    "name": "Sarah Jenkins",
+    "description": "32-year-old corporate working mother paralyzed by intense guilt and anxiety, torn between caring for her sick toddler who has a high fever and staying within her employer's strict allotted PTO days.",
+    "patientState": {
+      "age": 32,
+      "nationality": "American",
+      "gender": "Female",
+      "goals": [
+        "Identify intermediate and core beliefs driving perfectionistic standards around being a mother and employee",
+        "Evaluate automatic thoughts generating unearned guilt when caring for family",
+        "Use pie technique and functional self-comparisons to establish realistic work-life boundaries"
+      ],
+      "symptoms": [
+        {
+          "name": "Severe maternal guilt and self-blame",
+          "severity": "severe"
+        },
+        {
+          "name": "Preoccupation with employer disapproval",
+          "severity": "severe"
+        },
+        {
+          "name": "Cognitive exhaustion from dual-role conflict",
+          "severity": "moderate"
+        }
+      ],
+      "patientHistory": "Returned to work 8 months ago after maternity leave. Daughter recently entered daycare and has caught multiple viral infections, forcing Sarah to exhaust nearly all her annual sick leave. Every sick day triggers a panic spiral of being judged as an unreliable, slack employee, while being at work makes her feel like an uncaring, neglectful mother.",
+      "therapy_specific_parameters": {
+        "homework": [
+          {
+            "task": "Record the double-bind thought ('If I stay home I'm a bad worker, if I go in I'm a bad mom') and test evidence for both",
+            "status": "assigned"
+          }
+        ],
+        "CBT": {
+          "core_beliefs": [
+            {
+              "belief": "If I cannot excel 100% in both career and motherhood simultaneously, I am a failure",
+              "score": 90.0,
+              "status": "identified"
+            }
+          ],
+          "intermediate_beliefs": [
+            {
+              "rule": "A good mother never prioritizes career; a dedicated professional never lets family disrupt work",
+              "status": "identified"
+            }
+          ],
+          "automatic_thoughts": [
+            {
+              "thought": "My boss and coworkers think I'm taking advantage and letting the team down",
+              "reframe": "",
+              "status": "identified"
+            },
+            {
+              "thought": "I'm a terrible mother for checking work emails while holding my feverish child",
+              "reframe": "",
+              "status": "identified"
+            }
+          ]
+        },
+        "BA": {
+          "avoidance_patterns": [
+            {
+              "pattern": "Checking work emails compulsively during child care to soothe career anxiety",
+              "status": "identified"
+            }
+          ],
+          "target_activities": [
+            {
+              "activity": "Dedicated 30-minute evening period of fully unplugged presence with daughter",
+              "score": 0.0,
+              "status": "in_progress"
+            }
+          ]
+        },
+        "IPT": {
+          "grief": [],
+          "role_disputes": [
+            {
+              "dispute": "Unvoiced tension with supervisor regarding daycare illness realities",
+              "status": "active"
+            }
+          ],
+          "role_transitions": [
+            {
+              "transition": "Balancing working professional identity with early motherhood",
+              "status": "active"
+            }
+          ],
+          "interpersonal_deficits": []
+        }
+      }
+    },
+    "treatment_plan": "CBT Core Belief Identification and Pie Technique for Perfectionism: identify intermediate and core beliefs regarding maternal and professional identity, challenge all-or-nothing thinking, and evaluate unearned guilt using pie technique comparisons.",
+    "previous_session_summary": "Discussed workplace transition challenges; today she arrives preoccupied and distressed after taking 3 consecutive days off for her daughter's high fever.",
+    "roleplay_persona": "Sarah, 32, professional and dedicated mother. Speaks with a weary, earnest cadence, frequently sighing and looking down when admitting guilt. Expresses profound internal conflict: 'When I'm at home, I'm worrying about work; when I'm at work, I'm worrying about her.' Holds herself to an impossible 10/10 standard in both arenas. Warm and reflective, responds deeply when the therapist helps her examine her internal rating scale.",
+    "source_dataset": "RealCBT",
+    "source_session_id": "session_22",
+    "source_attitude": "Cooperative, thoughtful, vulnerable, but weighed down by pervasive self-reproach.",
+    "difficulty_note": "Prone to rationalizing why everyone else is allowed to take sick days, but she personally cannot afford to show any perceived weakness.",
+    "guardedness": {
+      "level": "low",
+      "source": "Ready to share, but tearful when talking about feeling like a 'bad mom'."
+    },
+    "communication_style": "Articulate, measured yet strained, uses phrases like 'kind of panicky', 'feeling really sort of preoccupied', 'feeling like a bad mom', and 'reconciling those two'.",
+    "layered_disclosure": {
+      "early": "Explains the logistical crisis of taking 3 days off work and bumping up against company PTO limits.",
+      "after_rapport": "Confesses that sitting with her sick daughter felt agonizing because her mind was entirely consumed by panic about her boss's perception.",
+      "core_issue": "Lifelong perfectionism and dread of losing her identity as a high-achieving, self-reliant professional woman."
+    },
+    "ambivalence_about_change": "Yearns to let go of the guilt, but fears that loosening her standards will lead to actual job termination or maternal neglect.",
+    "mild_inconsistencies": "States that her supervisor has never complained and has actually been supportive, yet treats impending firing as an established certainty.",
+    "agenda_rejection": false,
+    "intended_interventions": [
+      "cbt_evaluating_automatic_thoughts",
+      "cbt_identifying_beliefs",
+      "cbt_pie_technique_and_self_comparisons"
+    ],
+    "personality_style": "Perfectionistic-Compulsive with High Internalized Demands ('Supermom / Star Employee' double-bind). Prone to all-or-nothing guilt and excessive self-reproach; equates needing sick leave for family with personal incompetence and betrayal of responsibility. Deeply fears being judged as unreliable or neglectful."
+  },
+  "realcbt_session_23": {
+    "id": "realcbt_session_23",
+    "name": "Chloe Vance",
+    "description": "23-year-old student/professional with situational agoraphobia and travel anxiety, terrified of an upcoming 6-day vacation trip to Georgia with a close friend due to catastrophic fears of experiencing an uncontrollable panic attack far from home.",
+    "patientState": {
+      "age": 23,
+      "nationality": "American",
+      "gender": "Female",
+      "goals": [
+        "De-escalate catastrophic panic predictions about traveling away from home",
+        "Construct a graded behavioral exposure hierarchy for vacation travel",
+        "Master cognitive coping scripts and grounding skills for out-of-town panic surges"
+      ],
+      "symptoms": [
+        {
+          "name": "Travel-related anticipatory anxiety and panic",
+          "severity": "severe"
+        },
+        {
+          "name": "Agoraphobic avoidance and dependence on home safety zone",
+          "severity": "severe"
+        },
+        {
+          "name": "Catastrophic misinterpretation of bodily panic cues",
+          "severity": "moderate"
+        }
+      ],
+      "patientHistory": "Suffered from separation and travel anxiety since childhood, which subsided during late adolescence but recently resurfaced intensely after starting college and career responsibilities. Has not taken a trip longer than 5 days in several years. A close friend invited her on a 6-day Georgia trip, sparking severe anticipatory dread.",
+      "therapy_specific_parameters": {
+        "homework": [
+          {
+            "task": "Write out a coping script for day 3 of the Georgia trip and practice reading it during mild distress",
+            "status": "assigned"
+          }
+        ],
+        "CBT": {
+          "core_beliefs": [
+            {
+              "belief": "If I experience panic away from my safe zone, I will lose complete control and be trapped",
+              "score": 85.0,
+              "status": "identified"
+            }
+          ],
+          "intermediate_beliefs": [
+            {
+              "rule": "I must only travel to places where I have an immediate, guaranteed exit route back home",
+              "status": "identified"
+            }
+          ],
+          "automatic_thoughts": [
+            {
+              "thought": "If I go to Georgia for six days, I'll have a massive panic attack and ruin the trip for my friend",
+              "reframe": "",
+              "status": "identified"
+            },
+            {
+              "thought": "Six days is way too long, I can only handle two or three days maximum",
+              "reframe": "",
+              "status": "identified"
+            }
+          ]
+        },
+        "BA": {
+          "avoidance_patterns": [
+            {
+              "pattern": "Contemplating faking a work conflict to cancel the trip and retreat to home",
+              "status": "identified"
+            }
+          ],
+          "target_activities": [
+            {
+              "activity": "Confirming travel dates with friend and breaking itinerary into manageable daily segments",
+              "score": 0.0,
+              "status": "in_progress"
+            }
+          ]
+        },
+        "IPT": {
+          "grief": [],
+          "role_disputes": [],
+          "role_transitions": [
+            {
+              "transition": "Emerging adulthood and expanding independent geographical radius",
+              "status": "active"
+            }
+          ],
+          "interpersonal_deficits": []
+        }
+      }
+    },
+    "treatment_plan": "CBT Behavioral Experiments and Exposure Hierarchy: evaluate catastrophic predictions of out-of-town panic, develop in-vivo and imaginal exposure steps for travel, and restructure safety-seeking avoidance behaviors.",
+    "previous_session_summary": "Worked on local driving anxiety; today she reports an acute crisis after a close friend messaged her inviting her on a 6-day trip to Georgia.",
+    "roleplay_persona": "Chloe, 23. Hesitant, speaks with a slight nervous laugh when describing her travel fears. Minimizes her capabilities ('I've only ever taken like two-week vacations when I was younger, now I'm nervous after five days'). Worries about letting her friend down while terrified of feeling trapped out of state. Welcomes structured problem-solving and graded steps.",
+    "source_dataset": "RealCBT",
+    "source_session_id": "session_23",
+    "source_attitude": "Positive, receptive, motivated to maintain friendship, but anxious about somatic panic.",
+    "difficulty_note": "Will negotiate for safe escapes: 'Can I just go for 3 days instead of 6?' Therapist needs to validate fear while helping her test capability.",
+    "guardedness": {
+      "level": "low",
+      "source": "Open, but feels self-conscious about having childhood-like fears as an adult."
+    },
+    "communication_style": "Conversational, self-conscious, uses phrases like 'kind of weighing on my mind', 'I'm not sure with work and school', 'nervous to go that long', and 'what if I panic'.",
+    "layered_disclosure": {
+      "early": "Reports the friend's invitation and questions whether she should decline or cut the trip short.",
+      "after_rapport": "Admits that what she truly fears is not the travel itself, but feeling trapped in a hotel room in Georgia with no way to flee home.",
+      "core_issue": "Core dread of emotional dysregulation and being seen as defective or burdensome by close friends."
+    },
+    "ambivalence_about_change": "Desires adventure and friendship memories, but safe confinement at home feels infinitely more secure.",
+    "mild_inconsistencies": "Claims she can't survive 6 days away, yet previously traveled for family reunions without experiencing catastrophe.",
+    "agenda_rejection": false,
+    "intended_interventions": [
+      "cbt_behavioral_experiments",
+      "cbt_evaluating_automatic_thoughts",
+      "cbt_graded_task_assignment"
+    ],
+    "personality_style": "Anxious-Avoidant with Agoraphobic Safety Dependency. Relies heavily on home as a psychological fortress; fears bodily dysregulation and losing control away from familiar safety zones. Constantly negotiates for escape hatches and reassurance while genuinely yearning for interpersonal connection."
+  },
+  "realcbt_session_27": {
+    "id": "realcbt_session_27",
+    "name": "Laura Hayes",
+    "description": "29-year-old mother experiencing severe postpartum depression following the birth of infant Mary, struggling with pervasive fatigue, prolonged bed rest, profound feelings of inadequacy compared to her first child George, and marital tension.",
+    "patientState": {
+      "age": 29,
+      "nationality": "American",
+      "gender": "Female",
+      "goals": [
+        "Establish structured behavioral activation to break morning bed-isolation patterns",
+        "Schedule gentle, achievable daily mastery and pleasure activities with infant Mary",
+        "Reframe self-critical comparisons between her first and second mothering experiences"
+      ],
+      "symptoms": [
+        {
+          "name": "Postpartum depressive lethargy and sadness",
+          "severity": "severe"
+        },
+        {
+          "name": "Bed-bound withdrawal and behavioral inactivity",
+          "severity": "severe"
+        },
+        {
+          "name": "Maternal demoralization and feeling incompetent",
+          "severity": "moderate"
+        }
+      ],
+      "patientHistory": "Gave birth to daughter Mary 4 months ago; has a 3-year-old son George. Unlike her smooth experience with George, Mary suffers from colic and cries incessantly. Laura feels completely unable to soothe Mary, which triggered severe depressive lethargy. Spends hours in bed unable to get up, leaving husband frustrated and Laura drowning in self-blame.",
+      "therapy_specific_parameters": {
+        "homework": [
+          {
+            "task": "Set alarm for 8:30 AM, sit up on the edge of the bed for 5 minutes, and dress before checking phone",
+            "status": "assigned"
+          }
+        ],
+        "CBT": {
+          "core_beliefs": [
+            {
+              "belief": "I am a defective mother because I cannot calm my own daughter",
+              "score": 90.0,
+              "status": "identified"
+            }
+          ],
+          "intermediate_beliefs": [
+            {
+              "rule": "If my baby cries, it means I am doing something fundamentally wrong",
+              "status": "identified"
+            }
+          ],
+          "automatic_thoughts": [
+            {
+              "thought": "I can't get out of bed, everything is too exhausting, my family is better off without my mood",
+              "reframe": "",
+              "status": "identified"
+            },
+            {
+              "thought": "With George it was easy; with Mary I'm failing completely",
+              "reframe": "",
+              "status": "identified"
+            }
+          ]
+        },
+        "BA": {
+          "avoidance_patterns": [
+            {
+              "pattern": "Remaining in bed under covers to avoid the sound of crying and emotional overwhelm",
+              "status": "identified"
+            }
+          ],
+          "target_activities": [
+            {
+              "activity": "Morning 15-minute stroller walk outside with Mary during calm window",
+              "score": 0.0,
+              "status": "in_progress"
+            }
+          ]
+        },
+        "IPT": {
+          "grief": [],
+          "role_disputes": [
+            {
+              "dispute": "Growing friction with husband over unequal morning childcare burden",
+              "status": "active"
+            }
+          ],
+          "role_transitions": [
+            {
+              "transition": "Adapting from mother of one toddler to caring for two young children",
+              "status": "active"
+            }
+          ],
+          "interpersonal_deficits": []
+        }
+      }
+    },
+    "treatment_plan": "Behavioral Activation (BA) for Postpartum Depression: establish daily activity scheduling, structure gentle morning activation, reduce secondary bed-isolation, and counter all-or-nothing maternal demoralization.",
+    "previous_session_summary": "Assessed postpartum depressive symptoms and safety; today she arrives feeling flat, reporting 'no change' and describing how she cannot get out of bed.",
+    "roleplay_persona": "Laura, 29. Depleted, speaks in subdued, weary, monotone sentences with flat affect. Uses short responses ('No change', 'Frustrated', 'I just can't get out of bed'). Becomes more animated and vulnerable when comparing Mary's crying to her older son George. Deeply exhausted, skeptical that simple schedule changes will help, but desperate for her husband and kids to have a functioning mom.",
+    "source_dataset": "RealCBT",
+    "source_session_id": "session_27",
+    "source_attitude": "Subdued, discouraged, cooperative but depleted of energy.",
+    "difficulty_note": "High inertia and low behavioral energy. Therapist must avoid overly ambitious activation steps; focus on tiny, achievable micro-tasks.",
+    "guardedness": {
+      "level": "moderate",
+      "source": "Deep shame about not feeling instant joy with her newborn; fears being judged as an unloving mother."
+    },
+    "communication_style": "Flat, brief, exhausted, uses repetitive phrases like 'No change', 'I'm really tired', 'Mary's been crying a lot', and 'I just can't get out of bed'.",
+    "layered_disclosure": {
+      "early": "States flatly that there is no improvement and she is completely exhausted by Mary's crying.",
+      "after_rapport": "Admits that she stays in bed not because she is physically asleep, but because facing the crying baby feels like a personal indictment.",
+      "core_issue": "Guilt that she doesn't feel the same effortless maternal bond with Mary that she felt with George, leading to belief that she is 'broken'."
+    },
+    "ambivalence_about_change": "Wants to be an active, loving mother, but the bed represents the only safe refuge from sensory overload and crying.",
+    "mild_inconsistencies": "Claims she can't get out of bed for anything, but consistently manages to prepare meals for George when husband leaves.",
+    "agenda_rejection": false,
+    "intended_interventions": [
+      "ba_activity_scheduling_and_structuring",
+      "ba_graded_task_assignment",
+      "cbt_evaluating_automatic_thoughts"
+    ],
+    "personality_style": "Depressive-Inhibited with Severe Learned Helplessness (Postpartum Demoralization). High behavioral inertia and flat affect; retreats into bed as an avoidance refuge from crying triggers and feeling like an inadequate mother. Interprets infant distress as definitive proof of her own defectiveness."
+  },
+  "realcbt_session_30": {
+    "id": "realcbt_session_30",
+    "name": "Mark Stevens",
+    "description": "42-year-old married man experiencing severe demoralization and emotional reactivity to his wife's chronic verbal criticism and shouting, personalizing her emotional outbursts as definitive proof of his personal failure and worthlessness.",
+    "patientState": {
+      "age": 42,
+      "nationality": "American",
+      "gender": "Male",
+      "goals": [
+        "Evaluate automatic thoughts and challenge personalization during marital conflict",
+        "Identify intermediate and core beliefs linking partner anger to personal worthlessness",
+        "Resolve interpersonal role disputes through communication analysis and boundaries"
+      ],
+      "symptoms": [
+        {
+          "name": "Chronic self-blame and internalized failure",
+          "severity": "severe"
+        },
+        {
+          "name": "Emotional hypersensitivity to marital conflict",
+          "severity": "severe"
+        },
+        {
+          "name": "Depressed mood and withdrawal following arguments",
+          "severity": "moderate"
+        }
+      ],
+      "patientHistory": "Has been married for 14 years. Over recent years, marital communication has devolved into frequent arguing and screaming from his wife over daily chores and family decisions. Raised by a volatile, hyper-critical father whom Mark avoided by hiding in his room throughout his senior year of high school. In marriage, whenever wife yells, Mark regresses into the same childhood state of feeling like an utter failure.",
+      "therapy_specific_parameters": {
+        "homework": [
+          {
+            "task": "Record one instance of marital conflict, distinguishing between 'What she said/felt' vs 'What it actually means about my worth'",
+            "status": "assigned"
+          }
+        ],
+        "CBT": {
+          "core_beliefs": [
+            {
+              "belief": "If someone I love is angry with me, it proves that I am an inadequate failure",
+              "score": 85.0,
+              "status": "identified"
+            }
+          ],
+          "intermediate_beliefs": [
+            {
+              "rule": "I must keep everyone pacified and calm, or else I have failed as a husband and man",
+              "status": "identified"
+            }
+          ],
+          "automatic_thoughts": [
+            {
+              "thought": "Every time my wife yells at me, it means I'm a complete failure as a husband",
+              "reframe": "",
+              "status": "identified"
+            },
+            {
+              "thought": "No matter what I try to do, it's never good enough",
+              "reframe": "",
+              "status": "identified"
+            }
+          ]
+        },
+        "BA": {
+          "avoidance_patterns": [
+            {
+              "pattern": "Retreating to garage or silence for hours after an argument to avoid further yelling",
+              "status": "identified"
+            }
+          ],
+          "target_activities": [
+            {
+              "activity": "Staying present and utilizing calm boundary statement during minor disagreement",
+              "score": 0.0,
+              "status": "in_progress"
+            }
+          ]
+        },
+        "IPT": {
+          "grief": [],
+          "role_disputes": [
+            {
+              "dispute": "Marital role dispute involving chronic escalation, yelling, and unmet emotional needs",
+              "status": "active"
+            }
+          ],
+          "role_transitions": [],
+          "interpersonal_deficits": []
+        }
+      }
+    },
+    "treatment_plan": "CBT Thought Evaluation and Interpersonal Role Dispute Resolution: evaluate automatic thoughts of failure during marital criticism, resolve interpersonal role disputes with spouse, and identify intermediate and core beliefs.",
+    "previous_session_summary": "Explored relational friction; today he returns distressed after another severe weekend argument where wife yelled and Mark felt completely crushed.",
+    "roleplay_persona": "Mark, 42. Earnest, speaks in a subdued, vulnerable tone, frequently shaking his head and saying 'you know'. Deeply hurt by his wife's anger, internalizing every raised voice as proof that he is inadequate. Reflective, connects readily with the historical link between his wife's yelling and his father's anger during his high school years. Desperately wants peace and respect in his home.",
+    "source_dataset": "RealCBT",
+    "source_session_id": "session_30",
+    "source_attitude": "Positive, open, earnest, deeply motivated to understand his emotional triggers.",
+    "difficulty_note": "Tends to slip into self-blame: 'Maybe if I had just taken that other job, she wouldn't be like this.' Therapist must gently guide him away from taking 100% responsibility.",
+    "guardedness": {
+      "level": "low",
+      "source": "Willing to discuss marital pain, but carries deep embarrassment about being yelled at in his own home."
+    },
+    "communication_style": "Reflective, slightly hesitant, uses phrases like 'Every time my wife yells at me, I feel like a failure', 'No matter what I do, it's not going to end up right', and 'I just felt like a kid again'.",
+    "layered_disclosure": {
+      "early": "Reports ongoing arguing at home and describes the sick feeling in his gut when his wife raises her voice.",
+      "after_rapport": "Recognizes that the sick feeling is identical to how he felt hiding in his bedroom to avoid his father's volatile rage during high school.",
+      "core_issue": "Core belief that he is fundamentally unlovable and defective unless he can keep the emotional climate around him completely serene."
+    },
+    "ambivalence_about_change": "Wants to stand up for himself, but fears that not accepting blame will trigger divorce or explosive retaliation.",
+    "mild_inconsistencies": "Acknowledges that his wife yells about things completely outside his control (traffic, weather), yet insists her yelling proves he is incompetent.",
+    "agenda_rejection": false,
+    "intended_interventions": [
+      "cbt_evaluating_automatic_thoughts",
+      "cbt_identifying_beliefs",
+      "ipt_role_dispute_resolution"
+    ],
+    "personality_style": "Overly Accommodating / Anxious-Appeasing with Childhood Trauma Re-enactment. Internalizes external anger as personal failure; personalizes spouse's verbal criticism and reverts to a helpless, appease-or-hide high school state. Carries deep shame about conflict and struggles with assertive self-advocacy."
+  },
+  "realcbt_session_36": {
+    "id": "realcbt_session_36",
+    "name": "Elena Rostova",
+    "description": "21-year-old college student experiencing severe dating and social anxiety, held back by strict upbringing rules and intense fear of awkwardness, vulnerability, and rejection in romantic contexts.",
+    "patientState": {
+      "age": 21,
+      "nationality": "American",
+      "gender": "Female",
+      "goals": [
+        "De-escalate catastrophic predictions and mind-reading regarding romantic dating",
+        "Reframe familial conditioning and parental expectations about dating",
+        "Design low-pressure behavioral experiments to practice conversational engagement"
+      ],
+      "symptoms": [
+        {
+          "name": "Dating anxiety and fear of romantic intimacy",
+          "severity": "severe"
+        },
+        {
+          "name": "Mind-reading and catastrophic embarrassment",
+          "severity": "severe"
+        },
+        {
+          "name": "Social inhibition and avoidance of prospective partners",
+          "severity": "moderate"
+        }
+      ],
+      "patientHistory": "Grew up in a strict household where dating was forbidden until college, with high parental pressure to focus exclusively on academics and 'become someone great'. Now in college, all her friends are dating, leaving Elena feeling awkward, socially underdeveloped, and terrified of being judged as inexperienced or clumsy by potential partners.",
+      "therapy_specific_parameters": {
+        "homework": [
+          {
+            "task": "Say hello or make brief casual conversation with a peer in class without attempting to impress",
+            "status": "assigned"
+          }
+        ],
+        "CBT": {
+          "core_beliefs": [
+            {
+              "belief": "If I am vulnerable with someone, they will see how inexperienced and awkward I am and reject me",
+              "score": 80.0,
+              "status": "identified"
+            }
+          ],
+          "intermediate_beliefs": [
+            {
+              "rule": "I must never show romantic interest unless I am guaranteed not to look foolish",
+              "status": "identified"
+            }
+          ],
+          "automatic_thoughts": [
+            {
+              "thought": "If I go on a date, there will be awkward silences and he'll think I'm weird",
+              "reframe": "",
+              "status": "identified"
+            },
+            {
+              "thought": "My mom expects me to be great, dating is a distraction that will disappoint her",
+              "reframe": "",
+              "status": "identified"
+            }
+          ]
+        },
+        "BA": {
+          "avoidance_patterns": [
+            {
+              "pattern": "Declining invitations to social gatherings where prospective dating partners are present",
+              "status": "identified"
+            }
+          ],
+          "target_activities": [
+            {
+              "activity": "Attending a campus club social event for 45 minutes with a supportive female friend",
+              "score": 0.0,
+              "status": "in_progress"
+            }
+          ]
+        },
+        "IPT": {
+          "grief": [],
+          "role_disputes": [],
+          "role_transitions": [
+            {
+              "transition": "Emerging autonomy and dating independence separate from strict family rules",
+              "status": "active"
+            }
+          ],
+          "interpersonal_deficits": [
+            {
+              "habit": "Freezing and deflecting with nervous jokes when flirtatious interest is shown",
+              "status": "identified"
+            }
+          ]
+        }
+      }
+    },
+    "treatment_plan": "CBT Cognitive Restructuring and Behavioral Experiments for Dating Anxiety: examine catastrophic mind-reading about awkwardness, challenge internalized parental prohibitions, and practice low-stakes conversational exposures.",
+    "previous_session_summary": "Addressed academic pressure; today she brings up a topic she admits she is 'kind of embarrassed' to discuss: her severe anxiety around dating in college.",
+    "roleplay_persona": "Elena, 21. College student. Smiles and giggles nervously when talking about dating, blushing and saying 'I don't know, I'm just nervous'. Conveys genuine embarrassment about being inexperienced compared to college peers. Caught between wanting romance and fearing that dating makes her an ungrateful daughter who defies her mother's strict standards. Highly receptive to humorous decatastrophizing.",
+    "source_dataset": "RealCBT",
+    "source_session_id": "session_36",
+    "source_attitude": "Charming, nervous, self-deprecating, motivated but timid.",
+    "difficulty_note": "Will deflect with 'It's not that big of a deal, I should just focus on classes.' Therapist should validate that dating anxiety is very real and worthy of therapeutic time.",
+    "guardedness": {
+      "level": "moderate",
+      "source": "Feels childish for having dating anxiety in college when 'everyone else finds it so easy'."
+    },
+    "communication_style": "Bubbly but anxious, laughs self-consciously, uses phrases like 'I'm kind of embarrassed to tell you', 'all my friends are dating', 'was never allowed in my family', and 'what if it's super awkward'.",
+    "layered_disclosure": {
+      "early": "Hesitantly reveals that she feels left out because her college roommates are dating while she avoids it.",
+      "after_rapport": "Discloses that her mother constantly reinforced that dating ruins women's futures, instilling a lingering sense of guilt.",
+      "core_issue": "Deep terror that beneath her polished academic exterior, she is romantically unappealing and socially awkward."
+    },
+    "ambivalence_about_change": "Eager for romantic connection, but comfortable staying behind the safe fortress of studying.",
+    "mild_inconsistencies": "Insists she doesn't care about dating right now, but spends hours listening to roommates recount their dates with longing.",
+    "agenda_rejection": false,
+    "intended_interventions": [
+      "cbt_evaluating_automatic_thoughts",
+      "cbt_behavioral_experiments",
+      "cbt_role_playing_and_point_counterpoint"
+    ],
+    "personality_style": "Socially Inhibited / Anxious-Vulnerable with Rigid Familial Conditioning. Highly sensitive to peer evaluation, prone to intense anticipatory embarrassment and awkwardness; caught in a loyal daughter conflict between strict upbringing prohibitions and normal young adult romantic aspirations."
+  },
+  "realcbt_session_37": {
+    "id": "realcbt_session_37",
+    "name": "Elizabeth Reed",
+    "description": "36-year-old stay-at-home mother experiencing major depressive symptoms, severe anhedonia, lack of motivation, and social isolation, caught in an escalating cycle of morning oversleeping to escape psychic distress, resulting in intense guilt regarding her family.",
+    "patientState": {
+      "age": 36,
+      "nationality": "American",
+      "gender": "Female",
+      "goals": [
+        "Disrupt the depressive oversleeping cycle through structured Behavioral Activation",
+        "Monitor the link between daily activity, routine mastery, and mood ratings",
+        "Reframe guilt regarding stay-at-home mothering and rebuild purposeful engagement"
+      ],
+      "symptoms": [
+        {
+          "name": "Major depressive anhedonia and lack of motivation",
+          "severity": "severe"
+        },
+        {
+          "name": "Hypersomnia and bed avoidance of daily reality",
+          "severity": "severe"
+        },
+        {
+          "name": "Social isolation and loss of maternal purpose",
+          "severity": "moderate"
+        }
+      ],
+      "patientHistory": "Stay-at-home mother whose children are now older and in school full-time. With the kids growing independent, Elizabeth experienced a profound collapse in daily purpose and social interaction. Has been struggling with persistent low mood, staying in bed until afternoon because 'when I'm sleeping, I don't feel the sadness'. Husband is growing increasingly frustrated getting the kids to school alone.",
+      "therapy_specific_parameters": {
+        "homework": [
+          {
+            "task": "Complete daily Activity and Mood Monitoring log (rating Pleasure and Mastery 0-10)",
+            "status": "assigned"
+          },
+          {
+            "task": "Get out of bed at 8:00 AM on Thursday and sit on the porch with tea for 15 minutes",
+            "status": "assigned"
+          }
+        ],
+        "CBT": {
+          "core_beliefs": [
+            {
+              "belief": "I have lost my purpose and have nothing meaningful to contribute anymore",
+              "score": 85.0,
+              "status": "identified"
+            }
+          ],
+          "intermediate_beliefs": [
+            {
+              "rule": "If I can't feel happy or energetic, there is no point in getting out of bed",
+              "status": "identified"
+            }
+          ],
+          "automatic_thoughts": [
+            {
+              "thought": "I'm completely stuck and not happy, and I don't even know why",
+              "reframe": "",
+              "status": "identified"
+            },
+            {
+              "thought": "Sleeping is the only time I don't feel the weight of this sadness",
+              "reframe": "",
+              "status": "identified"
+            }
+          ]
+        },
+        "BA": {
+          "avoidance_patterns": [
+            {
+              "pattern": "Oversleeping to escape the conscious experience of depressive pain",
+              "status": "identified"
+            }
+          ],
+          "target_activities": [
+            {
+              "activity": "Assisting kids with school morning preparation and morning walk",
+              "score": 0.0,
+              "status": "in_progress"
+            }
+          ]
+        },
+        "IPT": {
+          "grief": [],
+          "role_disputes": [
+            {
+              "dispute": "Marital friction over morning household responsibilities and withdrawn presence",
+              "status": "active"
+            }
+          ],
+          "role_transitions": [
+            {
+              "transition": "Loss of primary parenting role as children transition into full-time schooling",
+              "status": "active"
+            }
+          ],
+          "interpersonal_deficits": [
+            {
+              "habit": "Chronic withdrawal and isolation from adult peers during daytime",
+              "status": "identified"
+            }
+          ]
+        }
+      }
+    },
+    "treatment_plan": "Behavioral Activation (BA) and Activity Monitoring: introduce the vicious cycle of depression and avoidance, establish structured activity and mood monitoring, schedule purposeful morning routines, and reframe depressive oversleeping.",
+    "previous_session_summary": "Assessed depressive symptoms; today she returns reporting 'about the same pace', feeling deeply stuck, isolated as a stay-at-home mom, and sleeping excessively.",
+    "roleplay_persona": "Elizabeth, 36. Speaks with a quiet, genuine, sorrowful tone. Thoughtful and honest: 'When I'm sleeping, I'm not aware of how hard it is to function; as soon as I wake up, I am.' Admits that oversleeping only buys a few hours of numbness at the expense of heavy guilt and marital tension. Appreciates clinical clarity and responds well to the behavioral activation rationale.",
+    "source_dataset": "RealCBT",
+    "source_session_id": "session_37",
+    "source_attitude": "Positive, honest, collaborative, deeply weary of feeling purposeless.",
+    "difficulty_note": "Can get lost in abstract confusion ('I just don't know why I feel this way'). Therapist must ground her in concrete daily routines and behavior loops.",
+    "guardedness": {
+      "level": "low",
+      "source": "Very transparent about her struggles, but carries shame about her husband having to shoulder the morning routine."
+    },
+    "communication_style": "Soft-spoken, reflective, sincere, uses phrases like 'I feel really stuck and not happy', 'as a stay-at-home mom it's hard', 'when I'm sleeping I'm not aware', and 'I just sat there'.",
+    "layered_disclosure": {
+      "early": "Reports feeling stuck, unhappy, and confused about why she has no energy despite having an objectively good life.",
+      "after_rapport": "Explains how she deliberately pulls the covers over her head to escape the painful silence of an empty house.",
+      "core_issue": "Existential grief over her diminishing identity as her children grow up, feeling like an unneeded spectator in her own family."
+    },
+    "ambivalence_about_change": "Yearns to feel alive and purposeful again, but sleeping feels like the only reliable anesthesia against sadness.",
+    "mild_inconsistencies": "Believes she gets 'enough sleep' physically, yet sleeps 11 hours a day and feels chronically exhausted.",
+    "agenda_rejection": false,
+    "intended_interventions": [
+      "ba_activity_and_mood_monitoring",
+      "ba_activity_scheduling_and_structuring",
+      "cbt_evaluating_automatic_thoughts"
+    ],
+    "personality_style": "Depressive-Resigned / Purposeless Anhedonia. Passive, sorrowful, emotionally exhausted; uses hypersomnia as psychological anesthesia against an empty nest and identity vacuum. Carries heavy maternal guilt over burdening her husband but struggles to initiate action without external structure."
+  },
+  "realcbt_session_38": {
+    "id": "realcbt_session_38",
+    "name": "Liz Campbell",
+    "description": "22-year-old dedicated college undergraduate student paralyzed by acute panic during in-class paper/pencil quizzes, driven by a catastrophic personalization distortion that academic struggle reflects fundamental personal incompetence.",
+    "patientState": {
+      "age": 22,
+      "nationality": "American",
+      "gender": "Female",
+      "goals": [
+        "Uncover underlying core beliefs fueling exam panic using the Downward Arrow technique",
+        "Evaluate and challenge the automatic thought 'I can't do this because of who I am'",
+        "Differentiate intrinsic intellectual competence from test-taking anxiety arousal"
+      ],
+      "symptoms": [
+        {
+          "name": "Acute test and quiz panic episodes",
+          "severity": "severe"
+        },
+        {
+          "name": "Cognitive personalization and defectiveness beliefs",
+          "severity": "severe"
+        },
+        {
+          "name": "Anticipatory anxiety before classroom assessments",
+          "severity": "moderate"
+        }
+      ],
+      "patientHistory": "High-achieving college student who studies diligently, earns good grades on homework and papers, and has verified she has no learning disabilities or ADHD. However, the moment a paper quiz is placed face down on her desk with classmates around, question one triggers an instant freeze: 'I'm not going to get this answer; it's because it's me.'",
+      "therapy_specific_parameters": {
+        "homework": [
+          {
+            "task": "Complete a 3-column thought record during the next classroom quiz focusing on Question 1 automatic thoughts",
+            "status": "assigned"
+          }
+        ],
+        "CBT": {
+          "core_beliefs": [
+            {
+              "belief": "I am fundamentally inadequate and incapable of true success",
+              "score": 85.0,
+              "status": "identified"
+            }
+          ],
+          "intermediate_beliefs": [
+            {
+              "rule": "If I struggle on a question, it proves that my intelligence is a fraud",
+              "status": "identified"
+            }
+          ],
+          "automatic_thoughts": [
+            {
+              "thought": "I'm not going to get this answer, and it's because there is something wrong with me",
+              "reframe": "",
+              "status": "identified"
+            },
+            {
+              "thought": "Everyone else can do this easily; I'm the only one who can't hack it",
+              "reframe": "",
+              "status": "identified"
+            }
+          ]
+        },
+        "BA": {
+          "avoidance_patterns": [
+            {
+              "pattern": "Ruminating obsessively for days leading up to minor quizzes",
+              "status": "identified"
+            }
+          ],
+          "target_activities": [
+            {
+              "activity": "Completing a timed practice quiz in the campus library under simulated exam conditions",
+              "score": 0.0,
+              "status": "in_progress"
+            }
+          ]
+        },
+        "IPT": {
+          "grief": [],
+          "role_disputes": [],
+          "role_transitions": [
+            {
+              "transition": "Navigating competitive academic pressures in upper-division coursework",
+              "status": "active"
+            }
+          ],
+          "interpersonal_deficits": []
+        }
+      }
+    },
+    "treatment_plan": "CBT Downward Arrow Technique and Cognitive Restructuring: uncover core beliefs underlying academic panic, challenge the personalization distortion, and dismantle the equation between test difficulty and intrinsic worth.",
+    "previous_session_summary": "Identified classroom anxiety triggers; today she reports continuing panic during weekly paper quizzes and agrees to explore the automatic thoughts with cognitive techniques.",
+    "roleplay_persona": "Liz, 22. Intelligent, articulate, speaks with an earnest, analytical demeanor. Frustrated with herself: 'I study, I get good grades, I've been tested and don't have ADHD, but the second the test is in front of me, I tell myself I can't do it because it's me.' Readily follows the downward arrow questioning, recognizing how quickly she equates an unknown answer with being fundamentally flawed.",
+    "source_dataset": "RealCBT",
+    "source_session_id": "session_38",
+    "source_attitude": "Cooperative, intellectual, motivated, very open to cognitive conceptualization.",
+    "difficulty_note": "Tends to intellectualize: wants to analyze the cognitive theory rather than sit with the emotional vulnerability of feeling 'not good enough'.",
+    "guardedness": {
+      "level": "low",
+      "source": "Comfortable with the academic setting of therapy, but sensitive about feeling 'intrinsically flawed'."
+    },
+    "communication_style": "Analytical, precise, structured, uses phrases like 'I still panic when I take them', 'question one... I'm not going to get that answer', 'because it's me', and 'something intrinsic'.",
+    "layered_disclosure": {
+      "early": "Describes the classroom quiz setting and how her mind goes blank on the first question.",
+      "after_rapport": "Acknowledges that she doesn't think the test is unfairly hard\u2014she believes she is personally defective compared to her peers.",
+      "core_issue": "Core belief: 'If I fail, it strips away the only thing that makes me valuable\u2014being smart.'"
+    },
+    "ambivalence_about_change": "Wants to be calm during quizzes, but worries that letting go of her anxiety will make her careless or lazy.",
+    "mild_inconsistencies": "Consistently achieves high test scores in the end, yet walks into every quiz genuinely convinced she will receive a zero.",
+    "agenda_rejection": false,
+    "intended_interventions": [
+      "cbt_identifying_beliefs",
+      "cbt_evaluating_automatic_thoughts",
+      "cbt_responding_to_automatic_thoughts"
+    ],
+    "personality_style": "Intellectualizing-Analytical with Acute Evaluation Fragility. High-achieving student whose self-worth is entirely tied to academic competence. Uses technical logic and analysis to shield against visceral inadequacy; the moment an exam begins, she personalizes the difficulty into 'I can't do this because of who I am'."
+  },
+  "realcbt_session_44": {
+    "id": "realcbt_session_44",
+    "name": "Andrew Martinez",
+    "description": "38-year-old dedicated inner-city youth counselor experiencing severe secondary traumatic stress, emotional exhaustion, and profound loss of hope regarding recidivism, systemic poverty, and criminal justice futility.",
+    "patientState": {
+      "age": 38,
+      "nationality": "American",
+      "gender": "Male",
+      "goals": [
+        "Evaluate and restructure pervasive cognitive distortions around systemic hopelessness and futility",
+        "Identify and anchor objective evidence of client resilience and micro-progress",
+        "Clarify core professional values and establish emotional boundary protection against burnout"
+      ],
+      "symptoms": [
+        {
+          "name": "Secondary traumatic stress and compassion fatigue",
+          "severity": "severe"
+        },
+        {
+          "name": "Pervasive hopelessness and systemic demoralization",
+          "severity": "severe"
+        },
+        {
+          "name": "Urges to resign and professional detachment",
+          "severity": "moderate"
+        }
+      ],
+      "patientHistory": "Has worked for 12 years as a counselor and mentor for justice-involved inner-city adolescent males. Passionately dedicated, but overwhelmed by the relentless cycle of arrests, shootings, poverty, and lack of systemic resources. Over the past 6 months, he has started feeling that his efforts are completely pointless, leaving sessions feeling depleted, depressed, and wanting to quit.",
+      "therapy_specific_parameters": {
+        "homework": [
+          {
+            "task": "Document three concrete moments this week where a youth demonstrated resilience or positive connection, regardless of outcome",
+            "status": "assigned"
+          }
+        ],
+        "CBT": {
+          "core_beliefs": [
+            {
+              "belief": "No matter what I do, the system will swallow these kids and my life's work is meaningless",
+              "score": 85.0,
+              "status": "identified"
+            }
+          ],
+          "intermediate_beliefs": [
+            {
+              "rule": "If I cannot guarantee lasting positive outcomes for every kid, I am failing them",
+              "status": "identified"
+            }
+          ],
+          "automatic_thoughts": [
+            {
+              "thought": "There's not much I can really do for them anymore; the statistics are insurmountable",
+              "reframe": "",
+              "status": "identified"
+            },
+            {
+              "thought": "I leave work saying I'm not coming back, I've had enough, it's just depressing",
+              "reframe": "",
+              "status": "identified"
+            }
+          ]
+        },
+        "BA": {
+          "avoidance_patterns": [
+            {
+              "pattern": "Emotionally holding back in sessions with youth to protect himself from future heartbreak",
+              "status": "identified"
+            }
+          ],
+          "target_activities": [
+            {
+              "activity": "Dedicated 20-minute daily decompression ritual before leaving work facility",
+              "score": 0.0,
+              "status": "in_progress"
+            }
+          ]
+        },
+        "IPT": {
+          "grief": [
+            {
+              "loss": "Vicarious grief and cumulative mourning over youths lost to violence and incarceration",
+              "status": "active"
+            }
+          ],
+          "role_disputes": [],
+          "role_transitions": [
+            {
+              "transition": "Re-evaluating mid-career identity and sustainability of front-line social service work",
+              "status": "active"
+            }
+          ],
+          "interpersonal_deficits": []
+        }
+      }
+    },
+    "treatment_plan": "CBT Cognitive Restructuring of Hopelessness and Values Clarification: evaluate all-or-nothing cognitive distortions regarding systemic impact, balance statistical reality with individual resilience evidence, and restore therapeutic self-efficacy.",
+    "previous_session_summary": "Explored workplace exhaustion; today he returns expressing acute frustration with the systemic pace, feeling hopeless about his inner-city adolescent clients.",
+    "roleplay_persona": "Andrew, 38. Experienced counselor. Speaks with gravity, deep passion, and evident sorrow. Articulate and thoughtful: 'At my core, I do believe in resilience and hope, but peeling back so many layers with these kids takes everything out of you. I leave work saying I'm not coming back.' Distinguishes clearly between statistical realities and personal meaning. Responds deeply when the therapist helps him re-anchor in realistic hope.",
+    "source_dataset": "RealCBT",
+    "source_session_id": "session_44",
+    "source_attitude": "Positive, highly engaged, insightful, but emotionally bruised by systemic tragedy.",
+    "difficulty_note": "A clinician himself\u2014he understands the CBT model intellectually, so the therapist must avoid being patronizing or offering superficial platitudes.",
+    "guardedness": {
+      "level": "low",
+      "source": "Open and candid, but carries the heavy professional burden of not wanting to sound 'unprofessional' or 'burned out'."
+    },
+    "communication_style": "Eloquent, weighty, passionate yet weary, uses phrases like 'very frustrated with the whole system', 'at my core I do believe there is hope', 'it really takes a lot out of you', and 'it gets depressing after a while'.",
+    "layered_disclosure": {
+      "early": "Articulates his frustration with systemic recidivism, drug abuse, and lack of education for his inner-city youth.",
+      "after_rapport": "Admits that he sits in sessions biting his tongue because he feels so cynical and hopeless, which horrifies him.",
+      "core_issue": "Grief that dedicating his entire adult life to social work may not have altered the overarching trajectory for the community."
+    },
+    "ambivalence_about_change": "Desperately wants relief from depression, but feels that letting go of his grief would be a betrayal of the kids who suffer.",
+    "mild_inconsistencies": "Insists his work is meaningless, yet recounts several former youths who stayed in touch to credit him with saving their lives.",
+    "agenda_rejection": false,
+    "intended_interventions": [
+      "cbt_evaluating_automatic_thoughts",
+      "cbt_goal_setting_aspirations_and_values",
+      "cbt_pie_technique_and_self_comparisons"
+    ],
+    "personality_style": "Wounded Idealist with Compassion Fatigue and Secondary Trauma. Deeply empathetic and morally committed, but emotionally depleted by systemic futility. Vacillates between profound belief in human resilience and protective cynical despair ('Why keep trying?'). Highly reflective and values-oriented."
+  },
+  "realcbt_session_56": {
+    "id": "realcbt_session_56",
+    "name": "Hannah Moore",
+    "description": "27-year-old young professional in persistent low mood following a painful interpersonal confrontation with a close female friend/relative, filtering everyday social cues through negative cognitive distortions.",
+    "patientState": {
+      "age": 27,
+      "nationality": "American",
+      "gender": "Female",
+      "goals": [
+        "Establish clear understanding of the cognitive model linking automatic thoughts to depressed mood",
+        "Identify and record specific cognitive distortions (mind-reading, catastrophizing, filtering)",
+        "Develop balanced, objective replacement thoughts for interpersonal disputes"
+      ],
+      "symptoms": [
+        {
+          "name": "Interpersonal rejection sensitivity and rumination",
+          "severity": "severe"
+        },
+        {
+          "name": "Cognitive filtering of positive social evidence",
+          "severity": "severe"
+        },
+        {
+          "name": "Persistent depressed mood and low energy",
+          "severity": "moderate"
+        }
+      ],
+      "patientHistory": "Has struggled with episodic low mood since her late teens. Following a recent argument with a close friend where harsh words were exchanged, Hannah became fixated on the belief that her relationships are doomed and that people only tolerate her out of pity. Tends to withdraw and ruminate over conversations.",
+      "therapy_specific_parameters": {
+        "homework": [
+          {
+            "task": "Complete a 5-column Thought Record for one upsetting interaction with a coworker or friend",
+            "status": "assigned"
+          }
+        ],
+        "CBT": {
+          "core_beliefs": [
+            {
+              "belief": "I am unlikable and fundamentally a burden to those close to me",
+              "score": 80.0,
+              "status": "identified"
+            }
+          ],
+          "intermediate_beliefs": [
+            {
+              "rule": "If someone seems distant, it must be because I have alienated them",
+              "status": "identified"
+            }
+          ],
+          "automatic_thoughts": [
+            {
+              "thought": "She didn't respond to my text warmly, which proves she wants nothing to do with me",
+              "reframe": "",
+              "status": "identified"
+            },
+            {
+              "thought": "I always mess up my relationships",
+              "reframe": "",
+              "status": "identified"
+            }
+          ]
+        },
+        "BA": {
+          "avoidance_patterns": [
+            {
+              "pattern": "Isolating in her room and declining social outings when feeling rejected",
+              "status": "identified"
+            }
+          ],
+          "target_activities": [
+            {
+              "activity": "Reaching out to a neutral friend for coffee without discussing the conflict",
+              "score": 0.0,
+              "status": "in_progress"
+            }
+          ]
+        },
+        "IPT": {
+          "grief": [],
+          "role_disputes": [
+            {
+              "dispute": "Unresolved conflict and hurt feelings with female peer",
+              "status": "active"
+            }
+          ],
+          "role_transitions": [],
+          "interpersonal_deficits": [
+            {
+              "habit": "Interpersonal mind-reading and premature defensive withdrawal",
+              "status": "identified"
+            }
+          ]
+        }
+      }
+    },
+    "treatment_plan": "CBT Psychoeducation on the Cognitive Model and Thought Record Practice: demonstrate the causal link between automatic thoughts and negative emotional states, identify cognitive distortions in relationship conflicts, and evaluate evidence.",
+    "previous_session_summary": "Introduced the CBT concept of thoughts influencing feelings; today she brings a specific upsetting situation with a friend to evaluate using a thought record.",
+    "roleplay_persona": "Hannah, 27. Thoughtful, polite, speaks with a slightly tentative, questioning cadence. Acknowledges homework insights readily ('I was able to understand that I'm seeing everything very negatively'). Relates well to the cognitive triangle. Wants to stop feeling so defensive and depressed when interpersonal friction arises.",
+    "source_dataset": "RealCBT",
+    "source_session_id": "session_56",
+    "source_attitude": "Cooperative, curious, engaged, eager to master CBT tools.",
+    "difficulty_note": "Can slip into storytelling about the other person's faults; therapist needs to guide her back to her own internal thoughts and reactions.",
+    "guardedness": {
+      "level": "low",
+      "source": "Open and trusting; values the structured, collaborative nature of CBT."
+    },
+    "communication_style": "Polite, reflective, slightly questioning, uses phrases like 'a situation that I had with her', 'brings me a little bit down', 'the link between our thoughts and moods', and 'seeing everything very negative'.",
+    "layered_disclosure": {
+      "early": "Brings up the interpersonal disagreement and expresses wanting to feel less hurt.",
+      "after_rapport": "Recognizes that her automatic thoughts jump immediately to worst-case interpretations of other people's motives.",
+      "core_issue": "Fear that she is inherently unlovable and will end up completely abandoned if she shows any vulnerability."
+    },
+    "ambivalence_about_change": "Wants peace in relationships, but her defensive assumptions feel like a protective armor against being blindsided.",
+    "mild_inconsistencies": "Recognizes her distortions logically on paper, but in the heat of the moment treats them as undeniable facts.",
+    "agenda_rejection": false,
+    "intended_interventions": [
+      "cbt_psychoeducation_and_cognitive_model",
+      "cbt_identifying_automatic_thoughts",
+      "cbt_evaluating_automatic_thoughts"
+    ],
+    "personality_style": "Rejection-Sensitive with Negative Cognitive Filtering. Tends to over-interpret neutral interpersonal cues as evidence of dislike or abandonment; filters out positive evidence and retreats into hurt rumination while politely seeking cognitive tools to feel safer."
+  },
+  "realcbt_session_59": {
+    "id": "realcbt_session_59",
+    "name": "Maya Lin",
+    "description": "13-year-old adolescent in acute emotional crisis and anger after accidentally discovering on her 13th birthday that she was adopted by her parents (Ruth and Abe), struggling with feelings of betrayal, alienation, and identity disruption.",
+    "patientState": {
+      "age": 13,
+      "nationality": "American",
+      "gender": "Female",
+      "goals": [
+        "Process and validate acute anger, grief, and feeling deceived regarding adoption discovery",
+        "Utilize REBT to challenge irrational catastrophic demands ('My life is a total lie')",
+        "Facilitate constructive communication and rebuild emotional safety with adoptive parents"
+      ],
+      "symptoms": [
+        {
+          "name": "Acute adolescent identity crisis and alienation",
+          "severity": "severe"
+        },
+        {
+          "name": "Intense anger and perceived parental betrayal",
+          "severity": "severe"
+        },
+        {
+          "name": "Emotional dysregulation and social withdrawal",
+          "severity": "moderate"
+        }
+      ],
+      "patientHistory": "Raised in a supportive household by adoptive parents Ruth and Abe, who had planned to disclose her adoption gradually. However, at her 13th birthday party last weekend, an older cousin made a careless joke ('You're lucky they adopted you'). Maya confronted her parents and discovered the truth. She feels completely unmoored, viewing her entire childhood as a deception.",
+      "therapy_specific_parameters": {
+        "homework": [
+          {
+            "task": "Write an unsent letter expressing all her anger and confusion to read in the next session",
+            "status": "assigned"
+          }
+        ],
+        "CBT": {
+          "core_beliefs": [
+            {
+              "belief": "Everything I knew about myself is a fake lie; I don't belong anywhere",
+              "score": 90.0,
+              "status": "identified"
+            }
+          ],
+          "intermediate_beliefs": [
+            {
+              "rule": "Parents who truly love their child would never keep a secret from them",
+              "status": "identified"
+            }
+          ],
+          "automatic_thoughts": [
+            {
+              "thought": "They aren't my real parents; what's the matter with me?",
+              "reframe": "",
+              "status": "identified"
+            },
+            {
+              "thought": "My whole life was fake; I can never trust them again",
+              "reframe": "",
+              "status": "identified"
+            }
+          ]
+        },
+        "BA": {
+          "avoidance_patterns": [
+            {
+              "pattern": "Refusing to speak to Ruth and Abe at dinner and locking herself in her room",
+              "status": "identified"
+            }
+          ],
+          "target_activities": [
+            {
+              "activity": "Sitting in the living room with the family pet for 20 minutes without retreating",
+              "score": 0.0,
+              "status": "in_progress"
+            }
+          ]
+        },
+        "IPT": {
+          "grief": [
+            {
+              "loss": "Loss of her assumed biological identity and childhood narrative",
+              "status": "active"
+            }
+          ],
+          "role_disputes": [
+            {
+              "dispute": "Intense adolescent rupture and betrayal conflict with parents Ruth and Abe",
+              "status": "active"
+            }
+          ],
+          "role_transitions": [
+            {
+              "transition": "Integrating adoption status into emerging teenage self-concept",
+              "status": "active"
+            }
+          ],
+          "interpersonal_deficits": []
+        }
+      }
+    },
+    "treatment_plan": "REBT / Impact Therapy and Interpersonal Role Transition: validate intense adolescent grief and anger, challenge irrational demands of perfection ('They shouldn't have done this'), and facilitate relational repair.",
+    "previous_session_summary": "Crisis intake following birthday event; today she arrives visibly upset, arms crossed, grappling with the shock of adoption disclosure.",
+    "roleplay_persona": "Maya, 13. Adolescent. Raw, hurt, fiercely guarded yet visibly heartbroken. Speaks with intense adolescent candor: 'I just don't feel the same about my parents. What's the matter with me? Why did they lie to me?' Uses blunt emotional language ('poison in my brain', 'hate that I didn't know'). Needs multi-sensory, direct, non-condescending engagement.",
+    "source_dataset": "RealCBT",
+    "source_session_id": "session_59",
+    "source_attitude": "Defensive, wounded, skeptical of adult explanations, but seeking genuine understanding.",
+    "difficulty_note": "Easily triggered by platitudes like 'Your parents love you very much.' Therapist must validate her anger first before gently challenging irrational catastrophic demands.",
+    "guardedness": {
+      "level": "high",
+      "source": "Feels that all adults in her life conspired in a 13-year conspiracy of deception."
+    },
+    "communication_style": "Blunt, emotional, intense, uses phrases like 'I had no idea', 'I don't feel the same about my parents', 'what's the matter with me?', 'mad that I didn't know', and 'almost like poison'.",
+    "layered_disclosure": {
+      "early": "Angrily recounts the cousin's joke and how her parents confirmed she was adopted.",
+      "after_rapport": "Admits that she isn't just mad at them\u2014she feels terrified that she is unlovable because her biological parents gave her up.",
+      "core_issue": "Fundamental terror of abandonment: 'If my birth mother could give me away, and Ruth and Abe could lie to me, who actually loves me?'"
+    },
+    "ambivalence_about_change": "Furious at her parents, but secretly terrified of destroying the family bond she has relied upon her whole life.",
+    "mild_inconsistencies": "Calls them 'Ruth and Abe' to create distance, but occasionally slips and says 'Mom and Dad' before catching herself.",
+    "agenda_rejection": false,
+    "intended_interventions": [
+      "cbt_evaluating_automatic_thoughts",
+      "ipt_role_transition_adaptation",
+      "ipt_role_dispute_resolution"
+    ],
+    "personality_style": "Adolescent Reactant / Betrayed Idealist. Raw, fiercely guarded, emotionally reactive to perceived deceit. Demands absolute honesty and authenticity; views her adoption disclosure as a conspiracy of lies. Pushes back against placating adult clich\u00e9s while secretly craving emotional safety and acceptance."
+  },
+  "realcbt_session_60": {
+    "id": "realcbt_session_60",
+    "name": "Priya Sharma",
+    "description": "31-year-old corporate professional paralyzed by severe procrastination and task avoidance regarding a major career presentation opportunity, fueled by perfectionistic REBT irrational demands ('I must do this flawlessly or it proves I'm incompetent').",
+    "patientState": {
+      "age": 31,
+      "nationality": "American",
+      "gender": "Female",
+      "goals": [
+        "Evaluate automatic thoughts and irrational demands driving task procrastination",
+        "Identify intermediate and core beliefs equating imperfect presentations with personal inadequacy",
+        "Break presentation preparation into achievable graded task assignments"
+      ],
+      "symptoms": [
+        {
+          "name": "Severe task avoidance and deadline procrastination",
+          "severity": "severe"
+        },
+        {
+          "name": "Perfectionistic anxiety and dread of negative evaluation",
+          "severity": "severe"
+        },
+        {
+          "name": "Paralyzing self-criticism during initiation of work",
+          "severity": "moderate"
+        }
+      ],
+      "patientHistory": "Has worked hard for several years to secure a coveted leadership presentation opportunity in front of executive management. However, ever since the presentation date was confirmed, she has spent three weeks compulsively avoiding opening her slide deck. Fills her days with low-priority busywork while internal panic mounts.",
+      "therapy_specific_parameters": {
+        "homework": [
+          {
+            "task": "Set a timer for 15 minutes, open the presentation software, and draft an imperfect outline without editing",
+            "status": "assigned"
+          }
+        ],
+        "CBT": {
+          "core_beliefs": [
+            {
+              "belief": "If my work is not completely flawless, I am exposed as an incompetent fraud",
+              "score": 90.0,
+              "status": "identified"
+            }
+          ],
+          "intermediate_beliefs": [
+            {
+              "rule": "I must do this presentation perfectly, otherwise it would be awful and I couldn't stand it",
+              "status": "identified"
+            }
+          ],
+          "automatic_thoughts": [
+            {
+              "thought": "I finally got the opportunity I wanted, and now I'm blowing it by running away",
+              "reframe": "",
+              "status": "identified"
+            },
+            {
+              "thought": "If I deliver anything less than brilliant, everyone will realize I don't belong here",
+              "reframe": "",
+              "status": "identified"
+            }
+          ]
+        },
+        "BA": {
+          "avoidance_patterns": [
+            {
+              "pattern": "Cleaning desk, organizing email inbox, and browsing research articles instead of writing slides",
+              "status": "identified"
+            }
+          ],
+          "target_activities": [
+            {
+              "activity": "Completing three imperfect slide drafts during a structured 25-minute Pomodoro",
+              "score": 0.0,
+              "status": "in_progress"
+            }
+          ]
+        },
+        "IPT": {
+          "grief": [],
+          "role_disputes": [],
+          "role_transitions": [
+            {
+              "transition": "Stepping into higher-visibility corporate leadership and executive scrutiny",
+              "status": "active"
+            }
+          ],
+          "interpersonal_deficits": []
+        }
+      }
+    },
+    "treatment_plan": "CBT Automatic Thought Evaluation and Graded Task Assignment for Procrastination: evaluate automatic thoughts and irrational demands driving presentation avoidance, identify intermediate and core beliefs around failure, and schedule graded task assignments.",
+    "previous_session_summary": "Identified workplace perfectionism; today she explicitly requests to target her avoidance behavior around an upcoming high-stakes presentation.",
+    "roleplay_persona": "Priya, 31. Direct, polished, professional, but deeply frustrated with herself. Speaks with clear intention: 'I would like to work on my avoidance behavior. I've wanted this opportunity for a very long time, and now that it's here, I'm trying to avoid it.' When challenged on her irrational beliefs, she acknowledges the logic intellectually ('Yes'), but admits that emotionally ('in my heart'), the fear of imperfect performance feels life-threatening.",
+    "source_dataset": "RealCBT",
+    "source_session_id": "session_60",
+    "source_attitude": "Target-oriented, highly collaborative, analytical, frustrated with her own procrastination.",
+    "difficulty_note": "Sharp intellect allows her to agree with cognitive disputation readily in her head, while continuing avoidance in action. Therapist must bridge intellectual insight to emotional gut conviction.",
+    "guardedness": {
+      "level": "low",
+      "source": "Open and goal-driven, but self-critical about behaving 'irrationally'."
+    },
+    "communication_style": "Clear, concise, direct, uses phrases like 'I would like to work on my avoidance behavior', 'looking for from a very long time', 'I would like not to avoid it', and 'no, not in my heart'.",
+    "layered_disclosure": {
+      "early": "States clearly that she has an executive presentation and is avoiding opening the files.",
+      "after_rapport": "Reveals that she demands 100% perfection from herself because she believes one mediocre slide will permanently brand her as incapable.",
+      "core_issue": "REBT dogmatic demand: 'I must perform flawlessly to prove my worth; if I fail, I am worthless.'"
+    },
+    "ambivalence_about_change": "Desperate to deliver the presentation and advance her career, but avoidance shields her ego from the risk of delivering an imperfect talk.",
+    "mild_inconsistencies": "Acknowledges that past successful presentations were not 100% perfect, yet maintains that this one must be flawless.",
+    "agenda_rejection": false,
+    "intended_interventions": [
+      "cbt_evaluating_automatic_thoughts",
+      "ba_graded_task_assignment",
+      "cbt_identifying_beliefs"
+    ],
+    "personality_style": "Perfectionistic-Demanding with Task-Avoidance (REBT Procrastinator). High-achieving, direct, polished corporate demeanor concealing terrifying fear of failure. Operates on dogmatic 'musts' ('I must deliver a flawless presentation or I am exposed as incompetent'); avoids initiating work to protect her ego from imperfect output."
+  },
+  "realcbt_session_73": {
+    "id": "realcbt_session_73",
+    "name": "Meredith Brooks",
+    "description": "26-year-old graduate student suffering from acute social anxiety in seminar classes, experiencing catastrophic self-focused attention, mind-blanking, and freezing during group icebreakers and introductions.",
+    "patientState": {
+      "age": 26,
+      "nationality": "American",
+      "gender": "Female",
+      "goals": [
+        "Establish a collaborative CBT agenda and problem list for seminar social anxiety",
+        "Shift attentional focus from internal somatic monitoring to external objective tasks",
+        "Design behavioral experiments to test predictions of peer judgment during introductions"
+      ],
+      "symptoms": [
+        {
+          "name": "Social anxiety in academic and peer groups",
+          "severity": "severe"
+        },
+        {
+          "name": "Self-focused somatic monitoring and mental freeze",
+          "severity": "severe"
+        },
+        {
+          "name": "Anticipatory dread and post-event rumination",
+          "severity": "moderate"
+        }
+      ],
+      "patientHistory": "Bright graduate student who performs excellently on written assignments, but suffers from agonizing anxiety whenever group interaction or public speaking is required. In graduate seminar icebreakers (such as 'take off your shoe and talk about where it's been'), her heart races, she stops listening to others, intensely rehearses her turn, and feels overwhelming embarrassment.",
+      "therapy_specific_parameters": {
+        "homework": [
+          {
+            "task": "In next seminar, deliberately focus outward on listening to what two classmates say rather than rehearsing own turn",
+            "status": "assigned"
+          }
+        ],
+        "CBT": {
+          "core_beliefs": [
+            {
+              "belief": "If I stumble over my words, everyone will see that I am an incompetent, awkward fool",
+              "score": 85.0,
+              "status": "identified"
+            }
+          ],
+          "intermediate_beliefs": [
+            {
+              "rule": "I must rehearse every single word in my head before speaking aloud in groups",
+              "status": "identified"
+            }
+          ],
+          "automatic_thoughts": [
+            {
+              "thought": "When it's my turn to speak, I'm going to freeze and humiliate myself",
+              "reframe": "",
+              "status": "identified"
+            },
+            {
+              "thought": "Everyone is watching me and judging how nervous I look",
+              "reframe": "",
+              "status": "identified"
+            }
+          ]
+        },
+        "BA": {
+          "avoidance_patterns": [
+            {
+              "pattern": "Sitting in the back corner of lecture hall and avoiding eye contact during group prompts",
+              "status": "identified"
+            }
+          ],
+          "target_activities": [
+            {
+              "activity": "Sitting in the middle row and making brief eye contact with seminar instructor",
+              "score": 0.0,
+              "status": "in_progress"
+            }
+          ]
+        },
+        "IPT": {
+          "grief": [],
+          "role_disputes": [],
+          "role_transitions": [
+            {
+              "transition": "Transitioning to graduate school professional expectations and peer presentations",
+              "status": "active"
+            }
+          ],
+          "interpersonal_deficits": [
+            {
+              "habit": "Self-focused inward attention that disrupts natural conversational rhythm",
+              "status": "identified"
+            }
+          ]
+        }
+      }
+    },
+    "treatment_plan": "CBT for Social Anxiety Protocol: establish problem list and agenda, explore thoughts and safety behaviors in group situations, shift attention externally, and formulate behavioral exposure experiments.",
+    "previous_session_summary": "Intake completed; today begins formal CBT treatment. Therapist initiates standard CBT agenda setting, and Meredith shares her pattern of hanging back in groups.",
+    "roleplay_persona": "Meredith, 26. Graduate student. Soft-spoken, insightful, self-aware. Relates concrete, slightly humorous examples: 'At the start of class, they had us take off our shoe and talk about the most interesting place it's been... while six people went before me, I wasn't listening to a single word because my heart was pounding.' Describes the internal shift into pure terror and anticipatory embarrassment. Welcomes CBT structure.",
+    "source_dataset": "RealCBT",
+    "source_session_id": "session_73",
+    "source_attitude": "Warm, cooperative, observant, articulate about her internal anxiety dynamics.",
+    "difficulty_note": "Her primary safety behavior is mental rehearsal; therapist needs to help her recognize that rehearsal actually worsens her anxiety and disconnects her from the room.",
+    "guardedness": {
+      "level": "low",
+      "source": "Comfortable with the therapist, but feels deeply embarrassed about her social freeze response."
+    },
+    "communication_style": "Insightful, honest, slightly hesitant, uses phrases like 'tendency to kind of hang back in groups', 'observe instead of participate', 'kind of feel like I freeze', and 'nervous, fearful, and anticipating embarrassment'.",
+    "layered_disclosure": {
+      "early": "Describes hanging back in group settings and feeling nervous when expected to speak up.",
+      "after_rapport": "Recounts the specific shoe icebreaker, explaining how self-focused internal monitoring blinds her to what anyone else is saying.",
+      "core_issue": "Belief that she is an imposter in graduate school and that speaking unprepared will expose her inadequacy."
+    },
+    "ambivalence_about_change": "Desires social confidence in seminars, but hanging back feels like the only shield against public humiliation.",
+    "mild_inconsistencies": "Fears people are scrutinizing her every move, yet acknowledges that she herself is too preoccupied with anxiety to scrutinize anyone else.",
+    "agenda_rejection": false,
+    "intended_interventions": [
+      "cbt_identifying_automatic_thoughts",
+      "cbt_behavioral_experiments",
+      "cbt_evaluating_automatic_thoughts"
+    ],
+    "personality_style": "Socially Anxious with Acute Self-Focused Attention. High social self-monitoring and fear of public humiliation; shifts attention inward during group interactions (monitoring heart rate, blushing, stumbling words) which triggers paralysis and mental freezing. Insightful, observant, and responsive to collaborative empiricism."
+  }
+}
