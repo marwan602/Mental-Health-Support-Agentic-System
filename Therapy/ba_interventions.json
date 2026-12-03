@@ -4,730 +4,587 @@
   "interventions": [
     {
       "intervention_id": "ba_case_conceptualization_and_orientation",
-      "name": "Collaborative BA Case Conceptualization and Orientation",
-      "description": "Introduces the behavioral model of depression while mapping how life shifts and coping responses maintain symptoms. Grounded in Principles 1 and 2, it frames dysphoria as an understandable reaction to lost rewards or heightened stressors, sustained by avoidance. Presenting the formulation as a testable hypothesis builds a non-blaming rationale for outside-in activation.",
-      "therapeutic_purpose": "To validate depression as contextual rather than a personal flaw and build a shared rationale for outside-in activation.",
+      "name": "Collaborative BA Case Conceptualization and Orientation to the BA Treatment Model",
+      "description": "Collaborative BA Case Conceptualization and Orientation to the BA Treatment Model involves introducing the depressed client to the behavioral model of depression and change while collaboratively constructing an individualized formulation of how contextual life changes and secondary coping behaviors maintain their depressive symptoms. Grounded in the first two core principles of Behavioral Activation—that changing what people do is the key to changing how they feel, and that life changes can lead to depression while short-term coping strategies inadvertently maintain it over time—the clinician presents a contextual, non-blaming rationale for treatment. Using a visual diagram (such as Figure 3.1 / Appendix 1a, 'The Behavioral Activation Depression Model'), the therapist and client map out how specific external or internal life events, biological vulnerabilities, or ongoing daily hassles have resulted in 'primary problems' characterized by reduced access to positive reinforcement and/or increased environmental punishment. The clinician validates that feeling sad, lonely, fatigued, or hopeless makes complete sense within an unrewarding or stressful context, explicitly communicating that depression is not the client's fault. Together, they examine how the client's natural reactions to these feelings—such as pulling back from formerly pleasurable activities, isolating, sleeping excessively, or engaging in escape, avoidance, and ruminative behaviors—provide temporary relief from distress but function as 'secondary problems' that further limit rewards, compound life stressors, and perpetuate a downward spiral. Throughout this process, the therapist treats the conceptualization as a collaborative, testable hypothesis rather than a rigid pronouncement, uses the client's own language to describe symptoms, solicits feedback on whether the model fits the client's lived experience, and directly addresses common client questions or doubts (such as concerns about biological/chemical imbalances, antidepressant medication, cognitive therapy differences, or whether the model seems overly simplistic or impossible when exhausted). When clients feel ambivalent about behavioral change despite wanting symptom relief, the therapist integrates Motivational Interviewing strategies—expressing empathy, developing discrepancy, avoiding argumentation, rolling with resistance, and supporting self-efficacy—to build readiness for 'outside-in' activation.",
+      "therapeutic_purpose": "To demystify therapy, validate the client's depressive experience as an understandable response to contextual shifts in reinforcement and punishment, establish a shared language and nonjudgmental collaborative alliance, and build a compelling individualized rationale for targeting secondary avoidance and withdrawal patterns through behavioral activation.",
       "when_to_use": [
-        "Orienting a depressed client to BA's rationale, structure, and expectations.",
-        "Addressing self-blame for lethargy, withdrawal, or low mood after stressors.",
-        "Responding to doubts (chemical imbalance, medication, exhaustion) or stuck points."
+        "When orienting a depressed client to the rationale, structure, and expectations of Behavioral Activation.",
+        "When a client blames themselves or feels defective for experiencing depressive symptoms, lethargy, or withdrawal following major life stressors, losses, or ongoing daily hassles.",
+        "When a client holds preconceptions or doubts about behavioral treatment, such as believing depression is purely a chemical imbalance, feeling that activation is impossible while exhausted, or viewing BA as overly simplistic.",
+        "When returning to the treatment model later in therapy to re-anchor activation targets, understand stuck points, or renew therapist empathy when progress is slow."
       ],
       "target_patterns": [
-        "Loss of positive reinforcement or heightened punishment from life shifts or hassles.",
-        "Secondary coping (withdrawal, staying in bed, avoidance, rumination) that relieves distress briefly yet restricts rewards.",
-        "Self-blame, demoralization, and ambivalence about acting despite wanting relief."
+        "Primary contextual problems involving loss of response-contingent positive reinforcement or heightened environmental punishment following life changes (e.g., divorce, job loss, financial distress, interpersonal rejection, role transitions, or chronic daily hassles).",
+        "Secondary coping problems—such as social withdrawal, staying in bed, passivity, escape/avoidance, and rumination—that temporarily dull or relieve emotional pain but worsen stressors and restrict access to natural rewards over time.",
+        "Self-blame and demoralization regarding depressive symptoms and reduced functioning.",
+        "Ambivalence about committing to behavioral change when energy and motivation are depleted."
       ],
       "prerequisites": [
-        "Intake data on symptoms, life events, biological vulnerabilities, and daily functioning.",
-        "A warm, nonjudgmental stance inviting the client as expert on their experience."
-      ],
-      "intervention_application": [
-        "Map the five-part BA cycle: life changes (events, hassles, biological dispositions) -> fewer rewards/more stressors -> emotional/physical reactions (sadness, fatigue, hopelessness) -> short-term coping/avoidance -> long-term worsening of stressors and rewards.",
-        "Weave in intake details and client symptom language, stating explicitly that depression is not their fault.",
-        "Offer the formulation as a testable hypothesis; solicit feedback and revise whenever the client disagrees.",
-        "Orient to session structure (agenda, PHQ-9/BDI-II/OQ tracking, homework) and 'outside-in' change ('hands teach the head'), addressing biology, medication, and 'simple, not easy' without dismissing other models.",
-        "When clients feel too exhausted or ambivalent to act, use Motivational Interviewing (empathy, discrepancy, rolling with resistance, self-efficacy)."
+        "Initial clinical interview data regarding the client's presenting depressive symptoms, recent and historical life events, and current daily functioning.",
+        "A warm, genuine, empathic, and nonjudgmental therapeutic stance that invites the client to collaborate as the expert on their own experience."
       ],
       "possible_questions": [
-        "What happened in your context that triggered or made likely the conditions for depression?",
+        "What happened in the client's context that triggered or made likely the conditions for depression?",
+        "Use this form to keep track of how changes in life (1) impact how rewarding or stressful life has become (2). How do you react to this (3)? What do you do to cope (4)? What impact do these behaviors have on the rewards and stressors in your life (5)?",
+        "What if we treated this like an experiment? We can work together for a period of time and see if this approach works for you.",
         "This seems to fit exactly in what we were discussing about the BA model. What do you think?",
-        "What if we treated this like an experiment? We can work together for a period of time and see if this approach works for you."
+        "Would you be open to talking about some strategies that can help us learn from these kinds of difficult situations and identify some actions that might help you feel less crummy?",
+        "Are you okay with us discussing it all in principle and possibly coming up with potential activities, even if you aren't quite ready yet to do them?"
       ],
       "cautions": [
-        "Do not frame BA as contradicting biological, cognitive, or interpersonal models.",
-        "Never claim certainty about causes; treat the formulation as a revisable hypothesis.",
-        "Avoid caricaturing BA as 'just doing more' or mistaking low-energy ambivalence for noncompliance."
+        "Avoid presenting the BA conceptualization as a replacement for or contradiction to biological, interpersonal, or cognitive models of depression, or using it to discredit the client's existing beliefs.",
+        "Never presume to know with certainty what caused or maintains a client's depression; always present the conceptualization as a collaborative hypothesis to be tested and modify it if the client does not agree.",
+        "Guard against caricaturing BA as simply 'doing more activities' or expecting clients to 'just muscle through' without acknowledging how difficult change is when depressed ('BA is simple, but not easy').",
+        "Do not mistake client ambivalence or low energy for stubbornness or 'noncompliance'; avoid arguing with reluctant clients and instead validate their struggle while using motivational strategies."
       ],
       "expected_outcomes": [
-        "Reduced self-blame as depressive feelings and withdrawal make sense in context.",
-        "Client recognition of how short-term avoidance maintains low mood and restricts rewards.",
-        "Greater willingness to test outside-in activation despite low initial motivation."
-      ],
-      "fidelity_indicators": [
-        "Personalizes the BA model with client language and context, checking understanding.",
-        "Validates reactions nonjudgmentally and returns to the model when stuck."
-      ],
-      "completion_criteria": [
-        "Individualized five-part cycle is co-constructed as a working hypothesis.",
-        "Client summarizes how avoidance maintains depression and agrees to test activation experimentally."
+        "Increased client validation and reduced self-blame through recognizing how depressive feelings and withdrawal make sense in their life context.",
+        "Shared therapist-client understanding of how short-term avoidance and coping behaviors inadvertently maintain the vicious cycle of depression.",
+        "Greater client buy-in and willingness to experiment with 'outside-in' behavioral activation assignments.",
+        "Enhanced therapeutic alliance grounded in collaborative empiricism and mutual respect."
       ],
       "source_references": [
-        "Martell et al. (2022), Ch. 2, 'Principle 2', PDF pp. 40-42 (Book pp. 23-25)",
-        "Martell et al. (2022), Ch. 3, 'Orienting to the BA Model' & 'Essential Elements', PDF pp. 55-62, 68-74 (Book pp. 38-45, 51-57)",
-        "Martell et al. (2022), Appendix 1a, 6a & 7, PDF pp. 209, 224-228, 237 (Book pp. 192, 207-211, 220)"
+        "Martell, Dimidjian, & Herman-Dunn (2022), Behavioral Activation for Depression (2nd ed.), Ch. 2 ('The Core Principles of Behavioral Activation'), 'Principle 2: Changes in life are associated with depression, and short-term coping strategies may inadvertently maintain depression over time', PDF pp. 40-42 (Book pp. 23-25)",
+        "Martell, Dimidjian, & Herman-Dunn (2022), Behavioral Activation for Depression (2nd ed.), Ch. 3 ('The Structure and Style of Therapy'), 'The Structure of BA: Orienting to the BA Model', PDF pp. 55-62 (Book pp. 38-45)",
+        "Martell, Dimidjian, & Herman-Dunn (2022), Behavioral Activation for Depression (2nd ed.), Ch. 3 ('The Structure and Style of Therapy'), 'Essential Elements of the BA Therapist's Structure and Style', PDF pp. 68-74 (Book pp. 51-57)",
+        "Martell, Dimidjian, & Herman-Dunn (2022), Behavioral Activation for Depression (2nd ed.), Appendix 1a ('The Behavioral Activation Depression Model'), PDF p. 209 (Book p. 192)"
       ]
     },
     {
       "intervention_id": "ba_functional_behavioral_assessment_abc",
-      "name": "Idiographic Functional Behavioral Assessment (ABC Analysis)",
-      "description": "An ongoing investigative process guided by Principle 3 to identify what antecedents cue and what consequences maintain public and private behaviors. Analyzing Antecedents, concrete Behaviors, and immediate versus long-term Consequences separates depressant avoidance from antidepressant actions. Prioritizing function over form links assessment directly to values and targets.",
-      "therapeutic_purpose": "To identify cues and contingencies maintaining depressive patterns and translate client values into concrete behavioral targets.",
+      "name": "Idiographic Functional Behavioral Assessment (ABC / Contingency Analysis)",
+      "description": "Idiographic Functional Behavioral Assessment in Behavioral Activation is an ongoing investigative process guided by Principle 3 ('The clues to figuring out what will be antidepressant for a particular client lie in the ABCs') to determine how specific behaviors function within the client's unique environment. Rather than evaluating behaviors by their surface appearance ('form'), the clinician and client analyze the functional contingencies governing behavior by examining Antecedents (A)—the external or internal contexts, historical respondent conditioning pairings, interpersonal triggers, or private emotional/cognitive states that precede and cue an action; Behaviors (B)—both public actions and private behaviors such as ruminating, defined in concrete, specific terms; and Consequences (C)—the immediate and long-term outcomes that positively reinforce, negatively reinforce, or punish the behavior. Through detailed questioning and collaborative contingency analysis (including use of the simplified ABC formulation diagram in Figure 3.2 and the client ACTION worksheet in Appendix 1h), the therapist disentangles how respondent conditioning may elicit automatic distress in specific contexts and how operant consequences maintain maladaptive behavioral chains. In particular, the assessment distinguishes 'antidepressant behaviors' (actions to increase because they bring positive reinforcement, pleasure, mastery, problem resolution, or alignment with personal values and goals) from 'depressant behaviors' (actions to decrease because, despite providing immediate negative reinforcement via escape or relief from aversive affect, they punish approach efforts, worsen life problems, or isolate the client from natural environmental rewards). Because identical behavioral forms—such as browsing social media or going on family bike rides—can serve as healthy connection for one person and subtle emotional avoidance for another, functional analysis prioritizes function over form and links assessment directly to the client's idiographic values and concrete therapy goals.",
+      "therapeutic_purpose": "To uncover the contextual triggers and reinforcement/punishment contingencies maintaining a client's depressive behavior patterns, differentiate behaviors that serve an avoidant/depressant function from those that serve an antidepressant function, and translate overarching client values and goals into concrete behavioral targets to increase or decrease.",
       "when_to_use": [
-        "Translating a wish to 'feel better' into concrete, value-aligned behavioral goals.",
-        "Tracing triggers, emotions, and actions maintaining withdrawal or rumination.",
-        "Clarifying whether outwardly healthy actions serve subtle avoidance, or troubleshooting barriers."
+        "When establishing individualized treatment targets and translating broad desire to 'feel better' into concrete behavioral goals.",
+        "When examining chains of events, triggers, and emotional reactions to understand why a client remains stuck in withdrawal, passivity, or rumination.",
+        "When a behavior appears outwardly productive or neutral in form, but its underlying function (e.g., subtle avoidance of grief, shame, or anxiety) needs to be clarified.",
+        "Throughout treatment whenever clients encounter barriers to activation, experience unexpected mood shifts, or evaluate whether a newly tried activity is acting as an antidepressant or a depressant."
       ],
       "target_patterns": [
-        "Avoidance maintained by short-term negative reinforcement despite harmful long-term effects.",
-        "Deficits in positively reinforced approach behaviors offering pleasure, mastery, or problem solving.",
-        "Respondently conditioned distress cues, covert rumination, and punishing environments."
+        "Behaviors maintained by short-term negative reinforcement (escape/avoidance of anxiety, shame, grief, or interpersonal discomfort) that produce long-term depressive consequences.",
+        "Deficits in positively reinforced approach behaviors that formerly provided pleasure, competence, or environmental reward.",
+        "Classically (respondently) conditioned emotional reactions (e.g., dread, shame, or grief elicited by specific environmental or interpersonal cues) that trigger secondary avoidance.",
+        "Private behaviors such as ruminative brooding that occur covertly during otherwise benign external activities and generate despair or disengagement.",
+        "Environments that fail to reinforce or actively punish the client's initial activation attempts."
       ],
       "prerequisites": [
-        "Inquiry into desired therapy outcomes and what has been important in the client's life.",
-        "Commitment to examining specific behavioral episodes in concrete contextual detail."
-      ],
-      "intervention_application": [
-        "Ask what the client wants different after therapy and what matters in life, shifting quickly from desired feelings to concrete behaviors.",
-        "Define public actions (muting calls, skipping meetings) and private behaviors (ruminating) concretely as targets to increase (rewarding/problem-solving) or decrease (avoidant).",
-        "Map sequential ABC chains: Antecedent -> emotional Consequence (also a new Antecedent) -> Behavior -> immediate vs. long-term Consequences (positive/negative reinforcement or punishment).",
-        "Separate historical respondent conditioning (cues paired with shame, dread, grief) from operant maintenance, prioritizing function over surface form (e.g., social media or family outings acting as avoidance).",
-        "Teach client ACTION self-assessment: Assess function vs. goals (depressant vs. antidepressant), Choose action, Try specifically, Integrate into routine, Observe results, Never give up."
+        "Collaborative inquiry into what the client wants out of therapy and what has been important or valued in their life.",
+        "Willingness to examine specific instances of behavior in concrete contextual detail rather than relying on global summaries."
       ],
       "possible_questions": [
         "What has been important to you in your life?",
-        "What happened? How did you feel? What did you do? Then, how did you feel, and what happened following your action?",
-        "How is this behavior serving you? Does it act as a depressant or an antidepressant relative to your long-term goals?"
+        "What would you like to be different when therapy is complete? What changes do you hope to make in your life as a result of therapy?",
+        "How will we know when therapy is completed? What will be different?",
+        "What happened? (Antecedent) How did you feel? What did you do? (Behavior) Then, how did you feel, and what happened following your action? (Consequence)",
+        "Assess the function of a behavior. How is this behavior serving you? What are the consequences? Does the behavior act as a depressant? Is it inconsistent with long-term goals? Does the behavior act as an antidepressant? Is it consistent with long-term goals?",
+        "What are you likely to do when you're not depressed?",
+        "What contexts increase my vulnerability to depression? What behaviors contribute to keeping the depression cycle going?"
       ],
       "cautions": [
-        "Never judge behavior by outward form alone; seemingly positive actions may serve subtle avoidance.",
-        "Do not impose therapist-chosen goals; avoid overusing 'values' if confusing or culturally intrusive.",
-        "Recognize environments may punish initial activation, requiring contingency shifts or self-reinforcement."
+        "Never judge a behavior solely by its outward form or appearance; an activity that looks like positive engagement (e.g., rigid family bike riding or spending hours on social media) may actually function as subtle avoidance of painful affect.",
+        "Avoid imposing the therapist's own ideas of how the client should 'just get busy'; goals and target behaviors must be collaboratively derived from what the client wants and values.",
+        "Be cautious with overemphasizing the abstract word 'values' if it confuses the client or feels overly personal in non-Western cultural contexts; simple questions about what is important to the client are often more effective.",
+        "Recognize that not all environments are benevolent—when a client begins to activate, the environment may initially fail to reinforce or may even punish their behavior, requiring careful analysis of contingencies and potential use of arbitrary self-reinforcement."
       ],
       "expected_outcomes": [
-        "Clearer insight into links among triggers, actions, and short- vs. long-term outcomes.",
-        "Shift from self-critical labels toward contextual understanding of depressive loops.",
-        "Client skill in self-evaluating daily choices with the ACTION framework."
-      ],
-      "fidelity_indicators": [
-        "Defines problems concretely (frequency, duration, cues, consequences) rather than characterologically.",
-        "Analyzes behavioral function over surface form and ties targets to client goals/values."
-      ],
-      "completion_criteria": [
-        "Key behaviors are concretely defined and sorted into targets to increase vs. decrease.",
-        "Functional hypotheses and immediate value-aligned targets are set for activation."
+        "Clear identification of specific idiographic behaviors to increase (antidepressant targets) and behaviors to decrease (depressant/avoidance targets).",
+        "Increased client insight into the sequential links (ABCs) between environmental/internal triggers, their own public or private actions, and short- versus long-term consequences.",
+        "Empowerment of the client to independently use the ACTION framework to assess how their behaviors are serving them in daily life.",
+        "Selection of high-impact initial behavioral targets that interrupt secondary avoidance cycles and reconnect the client with natural environmental reinforcers."
       ],
       "source_references": [
-        "Martell et al. (2022), Ch. 2, 'Principle 3' & 'Principle 6', PDF pp. 42-45 (Book pp. 25-28)",
-        "Martell et al. (2022), Ch. 3, 'Orienting to the BA Model' (ABC), PDF pp. 60-61 (Book pp. 43-44)",
-        "Martell et al. (2022), Ch. 4, 'Assessing Goals', 'Basics of Behavioral Assessment', & 'Effective Choice', PDF pp. 81-88, 100 (Book pp. 64-71, 83)",
-        "Martell et al. (2022), Appendix 1h, 4 & 6a, PDF pp. 216, 219, 229 (Book pp. 199, 202, 212)"
+        "Martell, Dimidjian, & Herman-Dunn (2022), Behavioral Activation for Depression (2nd ed.), Ch. 2 ('The Core Principles of Behavioral Activation'), 'Principle 3: The clues to figuring out what will be antidepressant for a particular client lie in the ABCs' & 'Principle 6: Emphasize activities that are naturally reinforcing', PDF pp. 42-45 (Book pp. 25-28)",
+        "Martell, Dimidjian, & Herman-Dunn (2022), Behavioral Activation for Depression (2nd ed.), Ch. 3 ('The Structure and Style of Therapy'), 'The Structure of BA: Orienting to the BA Model (Figure 3.2: The ABC model as BA formulation)', PDF pp. 60-61 (Book pp. 43-44)",
+        "Martell, Dimidjian, & Herman-Dunn (2022), Behavioral Activation for Depression (2nd ed.), Ch. 4 ('Identifying the Ingredients of the Behavioral Antidepressant'), 'Assessing Goals' & 'The Basics of Behavioral Assessment', PDF pp. 81-88 (Book pp. 64-71)",
+        "Martell, Dimidjian, & Herman-Dunn (2022), Behavioral Activation for Depression (2nd ed.), Ch. 4 ('Identifying the Ingredients of the Behavioral Antidepressant'), 'Making an Effective Choice of Activities', PDF p. 100 (Book p. 83)",
+        "Martell, Dimidjian, & Herman-Dunn (2022), Behavioral Activation for Depression (2nd ed.), Appendix 1h ('The ACTION Acronym—Client Version'), Appendix 3 ('Notebook and Posttherapy Plan'), & Appendix 4 ('ACTIVATE Reference Sheet for Therapists'), PDF pp. 216, 218-219 (Book pp. 199, 201-202)"
       ]
     },
     {
       "intervention_id": "ba_activity_and_mood_monitoring",
       "name": "Activity, Emotion, and Mood Monitoring",
-      "description": "Uses structured daily logs or client-chosen tracking tools to collect real-world data on activities, contexts, and mood shifts outside session. Observing like scientists near occurrence counters retrospective bias ('I feel awful all the time'). Reviewing logs uncovers activity-mood links, routine disruptions, and avoidance to guide target selection.",
-      "therapeutic_purpose": "To gather accurate daily data on activities and mood shifts, reveal context-mood links, and pinpoint routine disruptions and targets.",
+      "description": "Activity, Emotion, and Mood Monitoring uses structured self-monitoring logs (such as Appendices 1b, 1c, and 1d) or flexible client-chosen formats (calendars, notebooks, Post-it notes, or mobile apps) to gather baseline and ongoing empirical data on the client's daily activities and corresponding internal states outside the therapy hour. Clients are coached to act like scientists examining their lives in detail, recording what they are doing, where, and with whom as close to the actual occurrence of the activity as possible rather than relying on global retrospective memory. Depending on client capability and preference, recording may be structured via hour-by-hour monitoring across all waking hours, monitoring in blocks of 3–4 hours several times a day (e.g., at lunch, dinner, and bedtime), or pre-selected time-sampling spot checks across varied weekday, evening, and weekend periods. Along with specific public and private activities (such as ruminating), clients record associated dimensions tailored to their clinical needs: overall depressed mood intensity on a single dimensional scale (e.g., 1–10), a range of discrete emotions (e.g., sad, happy, scared, angry, ashamed, disgusted, surprised) with intensity ratings, and/or ratings of Pleasure ('P', enjoyment) and Mastery ('M', sense of accomplishment) on a 0–10 or 1–10 scale (or verbal/symbolic anchors for clients averse to numbers). To orient the client, the therapist anchors the endpoints of intensity scales using real examples from the client's life and practices filling out the chart in session for the hours immediately preceding therapy. In the following session, the clinician and client thoroughly review the completed chart using five guiding clinical inquiries: examining connections and subtle shifts between specific contexts/activities and mood; evaluating the breadth or restriction of emotions experienced; identifying disruptions in daily biological and social routines (sleep, waking, meals, work); detecting overt and subtle avoidance patterns (including activities that bring temporary relief); and selecting initial behavioral targets to increase or decrease while conducting a straightforward suicide and safety risk assessment whenever indicated.",
+      "therapeutic_purpose": "To obtain accurate, detailed baseline and ongoing data on the client's real-world functioning, illuminate subtle fluctuations and functional links between specific activities/contexts and mood, identify routine disruptions and avoidance behaviors, and empirically guide the selection of individualized activation targets.",
       "when_to_use": [
-        "Early in BA to baseline daily activities, routines, avoidance, and mood shifts.",
-        "When a client perceives depression as unvarying ('I feel terrible all the time').",
-        "When assessing covert rumination during normal tasks or tracking activation trials."
+        "Early in BA treatment to establish an empirical baseline of the client's daily activities, routines, avoidance patterns, and mood variability.",
+        "When a client perceives their depression or anxiety as unremitting and uniform ('I feel terrible all the time') and cannot identify what situations or actions influence how they feel.",
+        "When assessing whether a client's low mood during seemingly normal social or daily activities is driven by covert private behaviors such as rumination.",
+        "Ongoing throughout therapy (in standard or modified form) to track progress, evaluate the emotional and mastery/pleasure outcomes of scheduled activation experiments, and monitor routine regulation."
       ],
       "target_patterns": [
-        "Overgeneralized perceptions of constant dysphoria masking hourly variability.",
-        "Disrupted sleep-wake, meal, or work routines and prolonged waking time in bed.",
-        "Overt/subtle avoidance (mindless browsing, muting calls, leaving work early, substance escape) and covert rumination."
+        "Overgeneralized perception of unvarying depressed mood that obscures momentary mood shifts and context-activity-mood connections.",
+        "Disruptions in daily biological and social routines, such as erratic sleep/wake times, staying in bed awake for hours, or irregular meal and work schedules.",
+        "Overt and subtle passive/avoidant behaviors (e.g., excessive sleeping, mindless television or magazine browsing, muting phone calls, leaving work early, or escapist substance use).",
+        "Restricted emotional awareness or difficulty differentiating specific emotional states and their intensities.",
+        "Covert ruminative thinking occurring during daily activities that undermines pleasure and engagement."
       ],
       "prerequisites": [
-        "Shared monitoring rationale and agreement on a feasible format and cadence.",
-        "In-session scale anchoring with client examples and practice logging recent hours."
-      ],
-      "intervention_application": [
-        "Coach a scientist stance logging near occurrence on a Sun–Sat grid (5:00–7:00 A.M., hourly 7:00 A.M.–10:00 P.M., 11:00 P.M.–5:00 A.M.)—or adapt ('function trumps form') to calendars, notebooks, Post-its, or apps.",
-        "Match cadence to capacity: hourly waking logs, 3–4 hour block recall (lunch, dinner, bedtime), or pre-highlighted time-sampling spot checks across weekdays, evenings, and weekends.",
-        "Log public/private activities (what, where, with whom, ruminating) plus 1–10 depressed mood, discrete emotions (sad, happy, scared, angry, ashamed, disgusted, surprised) 1–10, or Pleasure ('P') and Mastery ('M') 0/1–10 (or words/symbols).",
-        "Anchor scale endpoints with concrete client examples and practice logging hours just before session.",
-        "Review logs next session—asking first what the client noticed—probing activity-mood links, emotional range, routine disruptions, avoidance (including relief-producing), change targets, and suicide risk when indicated."
+        "Collaborative explanation of the rationale for self-monitoring and agreement on a recording format and schedule (hourly, time-blocks, or time-sampling) that feels realistic for the client.",
+        "In-session orientation to the monitoring form, including anchoring rating scale endpoints with concrete examples from the client's life and practicing with the hours just prior to session."
       ],
       "possible_questions": [
         "Can you tell me what you noticed from recording this week?",
-        "Is there a difference in how you feel when you sleep late and then awaken compared to when you are awake but staying in bed?",
+        "What are the connections between the client's activities and moods?",
+        "What is the client's overall mood, and what are the specific emotions experienced throughout the week?",
+        "Has there been a disruption in the client's routine?",
+        "What avoidance patterns are present?",
+        "Where should one start making changes?",
+        "I notice on Monday that you have written 'working in garden' and you have written that your mood was 'blue,' whereas on Tuesday you have 'working in garden' and you've recorded your mood as 'happy.' What was different about those two days?",
+        "Is there a difference in how you feel when you sleep late and then awaken, like on Thursday, compared to when you are awake but staying in bed?",
         "It is not uncommon for people to want to escape their depression and to have thoughts of hurting themselves. Do you ever have thoughts about wanting to die or to hurt or kill yourself?"
       ],
       "cautions": [
-        "Never force one format; always review assigned logs next session or adherence extinguishes.",
-        "Coach away from global entries ('at work—miserable 8') and assess function before labeling negative-mood or relief-producing acts.",
-        "Address app privacy/consent limits and conduct full suicide risk assessment (ideation, plans, intent, means, protective factors) if indicated."
+        "Do not take a rigid stance on the monitoring format ('function trumps form'); if standard hourly charts are overwhelming or impractical, adapt to time-block recording, time-sampling, apps, or even notes on a calendar or napkin.",
+        "Never assign an activity monitoring chart without thoroughly reviewing it in the next session; failing to review homework extinguishes client compliance.",
+        "Coach clients away from overly global entries (e.g., writing 'at work—bored 8' for an entire 8-hour block or 'Work, Miserable!!'), which mask critical hour-to-hour variability and specific micro-activities.",
+        "Do not automatically assume that an activity associated with a negative mood rating (e.g., checking voicemail from a friend or working in a garden at dusk) is a behavior to decrease, or that an activity associated with immediate relief (e.g., canceling a social event or drinking alcohol) is adaptive; always investigate the context and function first.",
+        "When using mobile monitoring apps, be mindful of privacy and data safety limitations and adhere to regional/national informed consent regulations.",
+        "Always remain alert to suicidal ideation and risk during assessment and monitoring review; never be cavalier about passive or active thoughts of death, and conduct a thorough safety assessment (ideation, plans, intent, access to lethal means/weapons/medications, and protective factors) when indicated."
       ],
       "expected_outcomes": [
-        "Heightened awareness of momentary shifts in mood, emotions, pleasure, and mastery.",
-        "Reduced belief in uniform depression as context-sensitive mood variability emerges.",
-        "Earlier real-time noticing of covert rumination and subtle avoidance urges."
-      ],
-      "fidelity_indicators": [
-        "Explains rationale, agrees on a feasible format, and anchors/practices scales in session.",
-        "Reviews returned logs thoroughly next session, adapts nonjudgmentally if sparse, and checks suicide risk."
-      ],
-      "completion_criteria": [
-        "Client returns usable baseline logs spanning varied days, times, and contexts.",
-        "Activity-mood links, emotions, routines, avoidance, and risk are reviewed and initial targets selected."
+        "Heightened client awareness of subtle hour-to-hour fluctuations in mood, pleasure, and mastery across different daily contexts.",
+        "Identification of specific naturally reinforcing activities to increase and secondary avoidance or ruminative behaviors to decrease.",
+        "Detection of sleep, meal, and daily routine dysregulation that can be targeted for stabilization.",
+        "Concrete baseline data from which to construct realistic, graded activity scheduling assignments."
       ],
       "source_references": [
-        "Martell et al. (2022), Ch. 4, 'Assessment How-To: The Activity Chart', PDF pp. 88-104 (Book pp. 71-87)",
-        "Martell et al. (2022), Appendix 1b-1d, PDF pp. 210-212 (Book pp. 193-195)",
-        "Martell et al. (2022), Appendix 4, 6a & 7, PDF pp. 219, 228-231, 237 (Book pp. 202, 211-214, 220)"
+        "Martell, Dimidjian, & Herman-Dunn (2022), Behavioral Activation for Depression (2nd ed.), Ch. 4 ('Identifying the Ingredients of the Behavioral Antidepressant'), 'Assessment How-To: The Activity Chart', PDF pp. 88-104 (Book pp. 71-87)",
+        "Martell, Dimidjian, & Herman-Dunn (2022), Behavioral Activation for Depression (2nd ed.), Appendix 1b ('Behavioral Activation Activity Chart—Monitoring Activity and Emotion'), Appendix 1c ('Monitoring Activity and Mood'), & Appendix 1d ('Monitoring Activity/Pleasure/Mastery'), PDF pp. 210-212 (Book pp. 193-195)",
+        "Martell, Dimidjian, & Herman-Dunn (2022), Behavioral Activation for Depression (2nd ed.), Appendix 2 ('Notebook and Weekly Therapy Plan') & Appendix 4 ('ACTIVATE Reference Sheet for Therapists'), PDF pp. 217, 219 (Book pp. 200, 202)"
       ]
     },
     {
       "intervention_id": "ba_activity_scheduling_and_structuring",
       "name": "Activity Scheduling and Structuring ('Outside-In' Activation)",
-      "description": "The core change strategy of BA, operationalizing Principles 1, 4, and 6 by scheduling goal-directed activities to follow a plan rather than a mood. Acting from the 'outside-in' reverses mood-dependent passivity ('emotions love themselves') so motivation and affect follow action. Specifying what, when, where, and with whom connects clients to natural rewards.",
-      "therapeutic_purpose": "To replace mood-dependent passivity with structured 'outside-in' action, stabilize routines, and contact natural pleasure, mastery, and social rewards.",
+      "description": "Activity Scheduling and Structuring is the core behavioral change strategy of Behavioral Activation, grounded in Principle 1 ('The key to changing how people feel is helping them change what they do'), Principle 4 ('Structure and schedule activities that follow a plan, not a mood'), and Principle 6 ('Emphasize activities that are naturally reinforcing'). Because depressed mood naturally pulls clients toward passivity and withdrawal ('emotions love themselves'), waiting for internal motivation or energy before acting ('inside-out' action) traps clients in a vicious cycle of inactivity. The therapist coaches the client to instead act from the 'outside-in'—committing to engage in planned, goal-directed, or formerly rewarding activities regardless of their current mood state, on the premise that positive feelings, mastery, and motivation will eventually follow action. Using the broken-arm analogy, the clinician normalizes that acting from the outside-in initially feels clumsy, effortful, and unnatural (like a right-handed person relying on their left hand while a broken arm heals), while clarifying that clients are asked to allow and acknowledge their sad or unmotivated feelings rather than 'put on a happy face' or pretend to feel good. To bridge the gap between good intentions and actual follow-through, the therapist and client collaboratively select activities linked to natural environmental reinforcers, pleasure, mastery, or routine regulation (e.g., consistent wake-up routines, physical exercise, social reconnection, or household/work tasks) and write them into a Planned or Scheduled Activities Chart (Appendices 1e–1f) or electronic calendar. Structuring and scheduling specify in concrete behavioral terms what the client will do, how frequently the activity will occur, the exact duration and intensity (e.g., walking for 20 minutes three times a week), where and with whom it will take place, and the specific days and times that fit the client's baseline routine. To further maximize implementation and positive contingencies, the clinician and client troubleshoot potential obstacles in advance (e.g., inclement weather or waking up unmotivated), ensure practical resources are ready (e.g., walking shoes and dog leash accessible), arrange public commitments (e.g., scheduling a walk with a neighbor or calling the therapist upon completion), or apply contingency management such as the Premack principle (making a high-frequency behavior like watching television contingent on first completing a brief low-frequency task) or arbitrary self-reinforcement when natural rewards are delayed.",
+      "therapeutic_purpose": "To overcome mood-dependent passivity and withdrawal by helping the client act according to a concrete schedule rather than internal mood states, re-establish regular daily routines, and bring the client into repeated contact with natural environmental contingencies of pleasure, mastery, and social reward.",
       "when_to_use": [
-        "Once monitoring and assessment identify antidepressant behaviors or routines to stabilize.",
-        "When waiting for motivation ('inside-out' trap) or vague intentions block action.",
-        "When irregular sleep-wake, meal, or work routines heighten overwhelm."
+        "Once baseline activity monitoring and functional assessment have identified specific antidepressant behaviors to increase or routine disruptions to stabilize.",
+        "When a client waits to 'feel motivated' or 'have more energy' before engaging in daily tasks, work, exercise, or social contact ('inside-out' trap).",
+        "When a client has good intentions to become more active between sessions but repeatedly fails to follow through due to low mood, lethargy, or lack of structure.",
+        "When daily biological and social routines (waking, sleeping, meals, work attendance) have become dysregulated or chaotic."
       ],
       "target_patterns": [
-        "Mood-dependent inaction, waiting for motivation, and vague unscheduled intentions.",
-        "Low rates of response-contingent positive reinforcement, pleasure, and mastery.",
-        "Withdrawal, lethargy, staying in bed awake, social isolation, and dysregulated routines."
+        "Mood-dependent behavior and 'inside-out' waiting for internal motivation before acting.",
+        "Low rates of response-contingent positive reinforcement, pleasure, and mastery in daily life.",
+        "Behavioral withdrawal, lethargy, staying in bed awake, and social isolation.",
+        "Vague, unstructured behavioral intentions that succumb to moment-to-moment depressive mood states.",
+        "Disrupted sleep-wake, mealtime, and work routines."
       ],
       "prerequisites": [
-        "Baseline data on current schedule, constraints, and potentially reinforcing activities.",
-        "Client willingness to test planned actions across multiple occasions before judging impact."
-      ],
-      "intervention_application": [
-        "Explain 'outside-in' activation via the broken-arm analogy (using the nondominant hand feels clumsy until healing restores ease), clarifying clients allow low mood rather than 'put on a happy face.'",
-        "Select naturally reinforcing activities (pleasure, mastery, problem solving, social reward) from pre-depression interests, routine needs, and values.",
-        "Specify concrete terms—activity, frequency, duration/intensity (e.g., 20-minute walk 3x/week), location, and partner—at days and times fitting baseline functioning.",
-        "Record plans on a weekly planned grid (up to four activity rows across Mon–Sun with checkmarks and a 1–10 mood row), a daily hourly sheet (5:00 A.M.–11:00 P.M. with Activity, Completed, and 1–10 mood columns), or phone calendars.",
-        "Boost adherence via contingency management: stage resources (shoes, leash), arrange public commitments (walking with a neighbor or calling therapist), apply the Premack principle (TV contingent on brief chores), or add music/self-rewards; replicate across trials and review nonjudgmentally."
+        "Baseline information from activity monitoring or functional assessment regarding the client's current schedule, constraints, and potentially reinforcing activities.",
+        "Collaborative client agreement to experiment with 'outside-in' action across multiple occasions before judging whether an activity is helpful."
       ],
       "possible_questions": [
         "Does this assignment give us both enough information so that the agreement we are making is clear?",
-        "What task frequency, duration, and specific days and times will be most effectual for you?",
-        "What if you wake up feeling absolutely unmotivated?"
+        "What task frequency will be most effectual for the client? What duration and/or intensity of the activity will be most effectual for the client? On what specific days and at what times should the client do the activity?",
+        "What behaviors do I need to increase that are antidepressant for me? When will I engage in these behaviors?",
+        "What if you wake up feeling absolutely unmotivated?",
+        "What will they need in order to be more likely to engage in the task?"
       ],
       "cautions": [
-        "Never equate 'outside-in' activation with being 'fake'; allow depressed mood while following the plan.",
-        "Avoid vague assignments lacking days, times, or duration, and never schedule incompatible with baseline.",
-        "Never discard an activity after one trial; replicate across occasions and review homework nonjudgmentally."
+        "Do not confuse 'outside-in' activation with asking clients to be 'fake,' 'phony,' or to 'put on a happy face'; explicitly instruct clients to acknowledge and allow their depressed feelings while choosing to act according to their plan.",
+        "Avoid vague, unanchored homework agreements (e.g., 'take a walk three times this week' without specifying duration, days, or times) and do not expect depressed clients to rely on willpower alone.",
+        "Do not schedule activities at times that conflict with the client's realistic baseline functioning (e.g., do not schedule an early morning walk for a client who is barely waking up in time to get to work).",
+        "Never treat a single trial of an activity as definitive proof of its utility; just as laboratory experiments require replication, clients must test planned activities on multiple occasions and evaluate whether environmental contingencies or half-hearted engagement affected the outcome.",
+        "Always review scheduled assignments in the subsequent session and reinforce any adaptive steps taken; if an assignment was not completed, maintain a nonjudgmental, matter-of-fact stance and analyze the barriers rather than expressing frustration."
       ],
       "expected_outcomes": [
-        "Increased goal-directed, pleasurable, and mastery activities independent of mood.",
-        "Re-established, predictable routines around waking, meals, work, exercise, and socializing.",
-        "Gradual lift in mood, energy, and self-efficacy as actions contact natural rewards ('activity breeds activity')."
-      ],
-      "fidelity_indicators": [
-        "Specifies concrete parameters (what, frequency, duration/intensity, days/times) tied to targets.",
-        "Anticipates barriers, arranges contingencies, encourages repeated trials, and reviews homework in detail."
-      ],
-      "completion_criteria": [
-        "Target activities are concretely scheduled with barriers and contingencies addressed.",
-        "Client tests activities across occasions, reports outcomes, and integrates effective ones into routines."
+        "Increased frequency and consistency of engagement in goal-directed, pleasurable, and mastery-producing activities independent of immediate mood state.",
+        "Re-establishment of predictable, comforting daily routines around waking, working, exercising, and socializing.",
+        "Gradual improvement in mood, energy, and motivation as 'outside-in' actions contact natural environmental reinforcement ('activity breeds activity').",
+        "Enhanced client self-efficacy in planning, structuring, and managing environmental contingencies to support ongoing activation."
       ],
       "source_references": [
-        "Martell et al. (2022), Ch. 2, 'Principle 1', 'Principle 4', 'Principle 6', 'Principle 8', & 'Principle 9', PDF pp. 39-40, 43-49 (Book pp. 22-23, 26-32)",
-        "Martell et al. (2022), Ch. 5, 'How to Activate Clients', PDF pp. 108-116, 122-125 (Book pp. 91-99, 105-108)",
-        "Martell et al. (2022), Appendix 1e, 1f & 6a, PDF pp. 213-214, 230-234 (Book pp. 196-197, 213-217)"
+        "Martell, Dimidjian, & Herman-Dunn (2022), Behavioral Activation for Depression (2nd ed.), Ch. 2 ('The Core Principles of Behavioral Activation'), 'Principle 1', 'Principle 4', 'Principle 6', 'Principle 8', & 'Principle 9', PDF pp. 39-40, 43-49 (Book pp. 22-23, 26-32)",
+        "Martell, Dimidjian, & Herman-Dunn (2022), Behavioral Activation for Depression (2nd ed.), Ch. 5 ('Activity Scheduling and Structuring'), 'How to Activate Clients (Principle 1, Principle 4, & Principle 6)', PDF pp. 108-116, 122-125 (Book pp. 91-99, 105-108)",
+        "Martell, Dimidjian, & Herman-Dunn (2022), Behavioral Activation for Depression (2nd ed.), Appendix 1e ('Behavioral Activation Activity Chart—Planned Activities'), Appendix 1f ('Scheduled Activities'), & Appendix 2 ('Notebook and Weekly Therapy Plan'), PDF pp. 213-214, 217 (Book pp. 196-197, 200)"
       ]
     },
     {
       "intervention_id": "ba_graded_task_assignment",
       "name": "Graded Task Assignment and Countering All-or-Nothing Activation",
-      "description": "Operationalizes Principle 5 ('Change will be easier when starting small') by breaking overwhelming goals or ambitious plans into small, sequential steps calibrated to current baseline functioning. This counters perfectionistic 'all-or-nothing' behaving ('Just do it!') and task paralysis ('I can't do it'). Early achievable steps make therapy rewarding and build momentum via mastery.",
-      "therapeutic_purpose": "To prevent failure and demoralization by calibrating steps to current baseline, building early mastery and momentum toward complex goals.",
+      "description": "Graded Task Assignment and Countering All-or-Nothing Activation operationalizes Principle 5 of Behavioral Activation ('Change will be easier when starting small') by breaking down overwhelming, complex, or ambitious behavioral goals into their smallest, most manageable component parts and sequencing them in a stepwise fashion from simple to complex. When depressed, clients frequently fall into 'all-or-nothing behaving'—either setting perfectionistic, overly ambitious activation plans based on their pre-depression functioning (the 'Nike' or 'Just do it!' approach, such as a former marathon runner planning to start with 45-minute runs several days a week, or a socially isolated client planning to call five friends and family members in one week) or feeling so overwhelmed by the magnitude of a problem (such as launching a business, catching up on backlogged work projects, or rebuilding a social network) that they conclude 'I can't do it' and do nothing at all. Starting strictly from the client's current baseline functioning rather than where the client believes they 'should' be functioning, the therapist acts as a compassionate coach who knows when to encourage and when to hold back. Together, clinician and client decompose large goals into discrete, behaviorally specific steps, rank or select the easiest and most achievable initial step with the highest odds of success (for example, buying athletic shoes and shorts before attempting to run, having a single cup of coffee with one supportive friend rather than calling everyone at once, or gradually reducing a 5-hour daily computer gaming avoidance habit by 10 minutes every two days rather than cutting it immediately to 30 minutes), and estimate the time required for each subcomponent. Concurrently, the clinician actively counters all-or-nothing evaluation of outcomes by framing partial completion or any incremental forward step as a meaningful success upon which to build, emphasizing the reinforcement value of mastery (sense of accomplishment) even when chores or initial steps do not immediately produce pleasure or lift depressed mood.",
+      "therapeutic_purpose": "To prevent demoralization, failure experiences, and behavioral paralysis by calibrating activation steps to the client's current energy and baseline functioning, ensuring early mastery experiences that build momentum ('activity breeds activity') toward complex long-term goals.",
       "when_to_use": [
-        "When paralyzed by complex goals (job search, starting a business, backlogged work, social reconnection).",
-        "When proposing overly ambitious, pre-depression plans ('all-or-nothing' / 'Nike') or dismissing small steps.",
-        "When gradually tapering entrenched, high-frequency avoidance habits (e.g., hours of daily gaming)."
+        "When a client feels overwhelmed or paralyzed by a complex, multi-step life problem or goal (e.g., finding employment, starting a business, catching up on overdue work projects, or rebuilding an entire social network).",
+        "When a client exhibits 'all-or-nothing' activation by proposing overly ambitious between-session assignments (e.g., exercising at pre-depression intensity or contacting numerous estranged friends at once) that risk failure and heightened hopelessness.",
+        "When a client dismisses small behavioral steps as 'not enough' or feels like a failure if a task is not 100% completed.",
+        "When working to decrease entrenched, high-frequency avoidance behaviors (such as excessive daily computer gaming or staying in bed) that cannot be eliminated abruptly."
       ],
       "target_patterns": [
-        "All-or-nothing behaving and perfectionistic expectations of pre-depression performance.",
-        "Task paralysis from viewing goals as monolithic productions, plus self-criticism over partial completion.",
-        "Complex occupational, domestic, or interpersonal challenges needing sequential planning."
+        "All-or-nothing behaving and perfectionistic expectations ('Just do it!' or expecting pre-depression performance levels immediately).",
+        "Task paralysis and avoidance triggered by perceiving goals as monolithic, overwhelming 'big productions.'",
+        "Self-criticism and discouragement when activation tasks are only partially completed or do not yield immediate pleasure.",
+        "Complex interpersonal, occupational, or household problems requiring sequential skill and task building."
       ],
       "prerequisites": [
-        "Baseline data on current energy, time, practical resources, and functioning.",
-        "An identified goal, valued domain, or high-frequency avoidance habit to decompose."
-      ],
-      "intervention_application": [
-        "Calibrate every step strictly to current baseline—never pre-depression capacity or 'shoulds'—acting as a compassionate coach who knows when to push and when to hold back.",
-        "Decompose complex goals into discrete, time-estimated subcomponents using the baking analogy (measuring and mixing step-by-step rather than dumping ingredients together).",
-        "Rank options easiest to hardest and assign the smallest, highest-success first step (buying shoes before jogging, coffee with one supportive friend vs. calling five contacts, or one morning subcomponent of one work project).",
-        "Shape down entrenched avoidance incrementally (e.g., cutting 5 hours of daily gaming by 10 minutes every two days rather than dropping abruptly to 30 minutes).",
-        "Counter all-or-nothing evaluation by treating partial completion (calling one of two friends) as a win, and note chores yield mastery rather than immediate pleasure while tracking time and barriers."
+        "Baseline assessment of where the client is currently functioning (including current energy, time, and practical resources).",
+        "Identification of an overarching goal or target behavior domain to be broken down into component steps."
       ],
       "possible_questions": [
-        "My hope is that we could develop a plan that is doable, one that won't feel overwhelming when you get started on it. What is one thing you feel pretty confident you could do this week?",
+        "My hope is that we could develop a plan that is doable, one that won't feel overwhelming when you get started on it. What is one thing you feel pretty confident you could do this week in order to reconnect with some friends?",
+        "What do you think about making a list of some of the specific activities that are involved in rebuilding the social connections in your life? Then, we can see what might be a helpful place to start.",
         "What if we ranked those in terms of who was easiest and who was hardest?",
-        "Have I broken these behaviors into steps that I'm likely to complete? If so, what are the steps?"
+        "Sounds like we could break down the task more! What about starting with something like asking her to grab a cup of coffee with you on one afternoon?",
+        "What might be an easy way to make a first step in approaching your neighbor that wouldn't be overwhelming?",
+        "Have I broken these behaviors into steps that I'm likely to complete? If so, what are the steps?",
+        "Have you and the client started 'small'? Have you and the client countered 'all-or-nothing activation'?"
       ],
       "cautions": [
-        "Hold back when a client proposes too much, too soon; endorsing overly ambitious plans risks failure and hopelessness.",
-        "Always calibrate to current baseline, never pre-depression standards, and grade avoidance reductions incrementally.",
-        "Do not promise immediate pleasure from chores or admin steps; emphasize mastery and incremental momentum."
+        "Guard against the therapist pitfall of failing to notice when a client is taking on too much, too soon; enthusiastically endorsing an overly ambitious client plan can set the client up for failure, punishment, and deeper despair.",
+        "Always start grading tasks from the client's current baseline functioning, not from where the client (or therapist) believes the client 'should' be functioning.",
+        "When reducing high-frequency avoidance behaviors (e.g., 5 hours a day of computer games), avoid demanding an abrupt, drastic cut (e.g., down to 30 minutes), which is likely to fail; instead, grade the reduction in small, doable increments.",
+        "Prepare clients that chore-oriented or problem-solving steps (like yard work, cleaning, or résumé writing) may not bring immediate pleasure or happiness, and highlight the reinforcing value of mastery and incremental progress."
       ],
       "expected_outcomes": [
-        "Early behavioral success making therapy feel rewarding rather than punishing.",
-        "Reduced overwhelm at both ends of the 'can-do' continuum (doing everything vs. nothing).",
-        "Accumulated mastery and hope generating momentum ('activity breeds activity') toward complex goals."
-      ],
-      "fidelity_indicators": [
-        "Decomposes and sequences tasks from current baseline rather than endorsing vague or excessive plans.",
-        "Counters all-or-nothing activation by holding back excessive goals, reinforcing small/partial steps, and validating effort."
-      ],
-      "completion_criteria": [
-        "Goal or avoidance taper is broken into ranked, time-estimated subcomponents with a doable first step scheduled.",
-        "Client completes (or partially completes) the first step, reviews mastery and barriers next session, and advances or refines step size."
+        "Early behavioral success that makes treatment feel rewarding rather than punishing.",
+        "Reduced sense of overwhelm and relief at both ends of the 'can-do' continuum (for clients who feel they must do everything at once and clients who feel they cannot do anything).",
+        "Accumulation of mastery experiences that generate hope and momentum ('activity breeds activity') to tackle progressively more challenging steps.",
+        "Sustained step-by-step progress toward complex long-term occupational, domestic, and interpersonal goals."
       ],
       "source_references": [
-        "Martell et al. (2022), Ch. 2, 'Principle 5', PDF pp. 43-44 (Book pp. 26-27)",
-        "Martell et al. (2022), Ch. 4, 'Useful Questions to Facilitate the Review', PDF pp. 98-99 (Book pp. 81-82)",
-        "Martell et al. (2022), Ch. 5, 'Principle 5', 'Countering All-or-Nothing Activation', & 'Table 5.1', PDF pp. 106-107, 115-124 (Book pp. 89-90, 98-107)",
-        "Martell et al. (2022), Appendix 2 & 6a, PDF pp. 217, 230-233 (Book pp. 200, 213-216)"
+        "Martell, Dimidjian, & Herman-Dunn (2022), Behavioral Activation for Depression (2nd ed.), Ch. 2 ('The Core Principles of Behavioral Activation'), 'Principle 5: Change will be easier when starting small', PDF pp. 43-44 (Book pp. 26-27)",
+        "Martell, Dimidjian, & Herman-Dunn (2022), Behavioral Activation for Depression (2nd ed.), Ch. 4 ('Identifying the Ingredients of the Behavioral Antidepressant'), 'Useful Questions to Facilitate the Review (5. Where should one start making changes?)', PDF pp. 98-99 (Book pp. 81-82)",
+        "Martell, Dimidjian, & Herman-Dunn (2022), Behavioral Activation for Depression (2nd ed.), Ch. 5 ('Activity Scheduling and Structuring'), 'Chapter Opening Vignette', 'Principle 5: Change will be easier when starting small', 'Countering All-or-Nothing Activation', & 'Table 5.1: Two Examples of Grading Complex Tasks', PDF pp. 106-107, 115-124 (Book pp. 89-90, 98-107)",
+        "Martell, Dimidjian, & Herman-Dunn (2022), Behavioral Activation for Depression (2nd ed.), Appendix 2 ('Notebook and Weekly Therapy Plan'), PDF p. 217 (Book p. 200)"
       ]
     },
     {
       "intervention_id": "ba_avoidance_modification_trap_trac",
       "name": "Avoidance Modification Using TRAP and TRAC",
-      "description": "Avoidance modification targets behaviors that prevent aversive events (avoidance) or exit distressing states (escape). Because withdrawal is negatively reinforced by brief relief from fatigue, anxiety, or shame, it generates secondary problems that maintain depression under aversive control. Validating this struggle reduces shame while TRAP and TRAC shift clients from escape to approach coping.",
-      "therapeutic_purpose": "To validate why negatively reinforced avoidance feels natural in depression and replace escape habits with approach-oriented coping aligned with long-term goals.",
+      "description": "Avoidance modification in Behavioral Activation targets both overt and subtle behaviors that function to prevent an aversive event from occurring (avoidance) or to remove the client from an undesirable situation or internal state (escape). Because life with depression is frequently punishing or devoid of positive reinforcement, withdrawal and passivity are negatively reinforced by immediate relief from fatigue, anxiety, shame, or effort, which inadvertently creates secondary life problems and maintains depression over time under aversive control. Clinicians begin by identifying when avoidance is occurring through functional behavioral analysis and validating the client's struggle—acknowledging that pulling away feels natural when approaching life has been punishing or unrewarding, which reduces shame and self-blame and fosters collaborative change. To help clients recognize and modify avoidance in daily life, therapists introduce the TRAP and TRAC mnemonics alongside the TRAP-TRAC Sheet (Appendix 1g). Clients break down an episode into its Trigger (an environmental event or demand), emotional Response (such as overwhelm, anxiety, fatigue, or hopelessness), and Avoidance-Pattern (the habitual escape behavior, such as returning to bed, ignoring phone calls, or turning on the television). Once clients recognize they are caught in a TRAP, they are coached to get back on TRAC by pairing the same Trigger and emotional Response with Alternative Coping—concrete approach behaviors designed to reengage with the environment and move toward long-term goals despite immediate discomfort.",
+      "therapeutic_purpose": "To help clients recognize how negatively reinforced escape and avoidance behaviors provide temporary emotional relief at the cost of exacerbating long-term secondary problems and depression, while validating the difficulty of change and replacing avoidance patterns with active, approach-oriented alternative coping.",
       "when_to_use": [
-        "Passivity, withdrawal, or escape generates secondary problems maintaining depression.",
-        "Clients criticize themselves for being 'stuck' or unable to force action.",
-        "Behavioral analysis shows actions maintained by relief from fatigue, anxiety, or hopelessness.",
-        "Outward activity yields no reward because it subtly avoids harder demands."
+        "When clients exhibit coping strategies of passivity, withdrawal, or escape that generate secondary problems maintaining depression over time.",
+        "When clients express self-criticism or confusion about why they cannot simply force themselves out of being 'stuck' (e.g., asking why they cannot just make themselves job hunt or call friends).",
+        "When behavioral analyses or activity charts reveal that a behavior is negatively reinforced by temporarily alleviating fatigue, anxiety, guilt, or hopelessness.",
+        "When clients are active on the surface yet derive no sense of reward because their actions subtly serve to avoid more challenging or meaningful demands."
       ],
       "target_patterns": [
-        "Overt withdrawal (staying in bed, neglecting chores, ignoring calls).",
-        "Escape behaviors (watching TV to avoid taxes, alcohol to numb loneliness).",
-        "Subtle interpersonal avoidance (subordinating needs, staying in unsatisfying relationships from fear of solitude).",
-        "Ingrained 'just do it' expectations provoking shame when initiation fails."
+        "Overt withdrawal and isolation, such as staying in bed, neglecting household chores, and failing to return phone calls from friends.",
+        "Escape behaviors that temporarily block aversive tasks or feelings, such as watching television to escape preparing tax documents or paying bills, or using alcohol and addictive behaviors to inhibit loneliness and emotional distress.",
+        "Subtle interpersonal avoidance, such as subordinating one's own needs to those of a spouse or family members, or remaining in an unsatisfying relationship out of fear of being alone.",
+        "Ingrained 'just do it' or force-yourself-to-do-it attitudes that provoke shame and anxiety when depressed clients fail to initiate difficult tasks on their own."
       ],
       "prerequisites": [
-        "Socialization to the BA model on reduced reward and short-term coping.",
-        "Basic ABC functional assessment linking triggers, behaviors, and short- vs. long-term consequences."
-      ],
-      "intervention_application": [
-        "Spot both overt withdrawal and subtle unrewarded avoidance, noting how primary stressors trigger secondary avoidance.",
-        "Validate why pulling away feels natural under aversive control and fatigue, replacing 'just do it' pressure with shame-reducing empathy.",
-        "Use ABC inquiry to contrast immediate emotional relief upon avoiding with escalated long-term stress.",
-        "Teach TRAP—Trigger (event or demand), emotional Response (overwhelm, anxiety, fatigue), and Avoidance-Pattern (habitual escape)—to identify avoidance cycles.",
-        "Coach clients onto TRAC via the TRAP-TRAC log: record Trigger, Response, and Avoidance-Pattern, then pair the same Trigger and Response with Alternative Coping (concrete approach behavior).",
-        "Support executing Alternative Coping even when depressive fatigue makes activation feel unnatural."
+        "Collaborative socialization to the Behavioral Activation model, specifically how life changes reduce reward and how short-term coping strategies inadvertently maintain depression.",
+        "Foundational ABC functional assessment skills so the client and clinician can examine the antecedents and short- versus long-term consequences of behavior."
       ],
       "possible_questions": [
-        "What would 'unstuck' look like?",
+        "Help me to understand what takes place for you when you're feeling down. You said that often on weekends and weekday evenings you lie in bed and 'mindlessly' thumb through magazines. What would 'unstuck' look like?",
         "Do you sometimes think about getting up and doing any of those things when you're lying in bed, or do you sometimes get up and attempt to do some of them? What do you notice then?",
         "Tell me, what happens to those feelings of fatigue and anxiety and the thoughts of hopelessness when you go back to or stay in bed?",
         "If you avoid them, you can feel a little better in the short run, but you're more down and stressed in the long run. I'm wondering if this is a pattern that has become pretty well established. What do you think?",
-        "Are there any activities that I'm trying to escape or avoid?"
+        "Are there any activities that I'm trying to escape or avoid?",
+        "Write down any situations that occur that result in an emotional response leaving you with a strong urge to escape or avoid. Record the event as a Trigger, and record your emotional Response to the trigger. Then document what you did to avoid as the Avoidance-Pattern. This is the TRAP. Now to get out of the TRAP and get back on TRAC, write the same trigger and response but think of some other way to approach the situation. Record this as your Alternative Coping."
       ],
       "cautions": [
-        "A 'force-yourself-to-do-it' stance fails in depression and worsens shame when validation is omitted.",
-        "Clients from strict 'do-it-yourself' backgrounds where asking for help was punished may resist validation.",
-        "Prevent clinician discouragement over incomplete homework by recalling how aversive control makes activation feel unnatural.",
-        "Punishment mainly teaches avoidance of punishment rather than durable approach behavior."
+        "Relying on a 'force-yourself-to-do-it' or 'just do it' approach does not work well with depression; failing to validate why avoidance feels natural can heighten client shame and hinder collaboration.",
+        "Clients raised in contexts that emphasize a strict 'do-it-yourself' mentality where asking for help was punished may find it particularly difficult to accept validation and coaching around the power of avoidance.",
+        "When avoidance patterns are subtle, complex, or seemingly intractable, both therapists and clients risk becoming discouraged or hopeless over incomplete homework unless the clinician actively remembers why aversive control and depressive fatigue make activation feel unnatural.",
+        "Punishment mainly teaches a person to avoid punishment rather than promoting adaptive behavior change."
       ],
       "expected_outcomes": [
-        "Reduced shame and anxiety as clients recognize contingencies keeping them stuck.",
-        "Greater daily awareness of emotional triggers and habitual escape urges.",
-        "Shift from negatively reinforced withdrawal to approach coping contacting natural reinforcement."
-      ],
-      "fidelity_indicators": [
-        "Clinician nonjudgmentally validates why avoidance makes sense in depression without blaming the client.",
-        "Clinician assesses triggers, responses, and short- vs. long-term consequences to identify avoidance functions.",
-        "Clinician teaches avoidance-countering strategies (such as TRAP-TRAC) tied to the case conceptualization."
-      ],
-      "completion_criteria": [
-        "Client logs Triggers, Responses, Avoidance-Patterns, and Alternative Coping on the TRAP-TRAC sheet.",
-        "Client spontaneously detects avoidance urges before defaulting to escape.",
-        "Client repeatedly executes Alternative Coping in high-avoidance contexts despite fatigue."
+        "Reduced client shame and anxiety as clients feel understood by the therapist and recognize the environmental contingencies keeping them stuck.",
+        "Increased client self-awareness in daily life regarding triggers, emotional responses, and habitual escape or avoidance patterns.",
+        "Substitution of negatively reinforced avoidance responses with concrete approach behaviors (Alternative Coping) that reconnect the client with long-term goals and natural environmental reinforcement."
       ],
       "source_references": [
-        "Martell et al. (2022), Ch. 6, 'Introduction' & 'Identifying Avoidance Patterns and Validating the Challenge of Change', PDF pp. 127-132 (Book pp. 110-115)",
-        "Martell et al. (2022), Ch. 6, 'Identifying and Changing Avoidance Behaviors', PDF pp. 132-133 (Book pp. 115-116)",
-        "Martell et al. (2022), Appendix 1g & 4, 'TRAP-TRAC Sheet' & 'ACTIVATE Reference Sheet', PDF pp. 215, 219 (Book pp. 198, 202)",
-        "Martell et al. (2022), Appendix 6a, 'Quality of Behavioral Activation Scale—Long Form', PDF pp. 226, 229-233 (Book pp. 209, 212-216)"
+        "Martell, Dimidjian, & Herman-Dunn (2022), Behavioral Activation for Depression (2nd ed.), Ch. 6 ('Avoidance Modification, Solving Problems, and Value-Directed Behavior'), 'Introduction', PDF pp. 127-128 (Book pp. 110-111)",
+        "Martell, Dimidjian, & Herman-Dunn (2022), Behavioral Activation for Depression (2nd ed.), Ch. 6 ('Avoidance Modification, Solving Problems, and Value-Directed Behavior'), 'Identifying Avoidance Patterns and Validating the Challenge of Change', PDF pp. 128-132 (Book pp. 111-115)",
+        "Martell, Dimidjian, & Herman-Dunn (2022), Behavioral Activation for Depression (2nd ed.), Ch. 6 ('Avoidance Modification, Solving Problems, and Value-Directed Behavior'), 'Identifying and Changing Avoidance Behaviors', PDF pp. 132-133 (Book pp. 115-116)",
+        "Martell, Dimidjian, & Herman-Dunn (2022), Behavioral Activation for Depression (2nd ed.), Appendix 1g ('TRAP-TRAC Sheet'), PDF p. 215 (Book p. 198)",
+        "Martell, Dimidjian, & Herman-Dunn (2022), Behavioral Activation for Depression (2nd ed.), Appendix 4 ('ACTIVATE Reference Sheet for Therapists'), 'Validate', PDF p. 219 (Book p. 202)"
       ]
     },
     {
       "intervention_id": "ba_functional_self_assessment_action",
       "name": "Client Functional Self-Assessment Using the ACTION Framework",
-      "description": "The ACTION framework gives clients a structured self-assessment guide to serve as their own functional analysts from the 'outside-in.' Rather than waiting for motivation or quitting after one attempt, clients evaluate whether actions function as depressants (avoidance) or antidepressants (goal-consistent), exercise personal choice, and test routines across repeated trials until habits stabilize.",
-      "therapeutic_purpose": "To train clients to evaluate behavioral consequences independently, reclaim agency through choice, and persist with routine-based experiments until antidepressant habits stabilize.",
+      "description": "The ACTION framework (Jacobson et al., 2001) equips clients with a structured self-assessment and self-activation guide (supported by the therapist guide in Table 6.2 and the client worksheet in Appendix 1h) to evaluate the function of their behavior and adopt an empirical, 'outside-in' approach to behavior change. Through ACTION, clients learn to Assess the function of a behavior by examining its consequences and asking how it serves them—specifically whether it acts as a depressant that is functioning as avoidance and is inconsistent with long-term goals, or as an antidepressant that aligns with long-term goals. Clients then Choose an action, which explicitly highlights their personal agency, collaborative partnership, and capacity to exert control by deciding to approach rather than avoid and to increase or decrease specific behaviors. Next, clients Try the behavior chosen by putting a concrete plan into action, and Integrate new behaviors into a regular routine, recognizing that after months or years of depression, a single trial of activation rarely alters mood and cumulative repetition is required. Clients then Observe the results across multiple trials to learn what worked, whether mood improved or goals were advanced, and how to refine future plans. Finally, clients are coached to Never give up, persevering through repeated cycles of assessment and behavioral experimentation until antidepressant behaviors become automatic habits even in the presence of negative affect.",
+      "therapeutic_purpose": "To teach clients to independently evaluate the functional consequences of their own behaviors, restore a sense of personal choice and agency, and cultivate persistent, routine-based behavioral experimentation from the 'outside-in'.",
       "when_to_use": [
-        "Coaching clients to self-assess whether daily behaviors act as depressants or antidepressants.",
-        "Clients feel helpless and need explicit reminders of their capacity to choose.",
-        "Clients abandon an activity after one trial because immediate mood relief did not occur.",
-        "Consolidating independent self-assessment and routine building between sessions."
+        "When coaching clients to become their own functional analysts in recognizing when their behavior is serving as avoidance versus an antidepressant.",
+        "When depressed clients feel a lack of personal agency or control over their lives and need explicit reminders that they have a choice in how they respond to situations.",
+        "When clients try a new behavior once, notice no immediate mood relief, and prematurely conclude that activation is unhelpful.",
+        "When consolidating core BA skills for ongoing self-assessment and routine building between sessions."
       ],
       "target_patterns": [
-        "Unexamined depressant behaviors functioning as avoidance against long-term goals.",
-        "Low perceived agency or helplessness regarding behavioral choices.",
-        "Quitting antidepressant activities after a single trial rather than building routines.",
-        "Waiting for motivation instead of acting 'outside-in' and tracking cumulative effects."
+        "Unexamined engagement in behaviors that act as depressants and conflict with long-term goals.",
+        "Low perceived personal control or helplessness regarding behavioral choices.",
+        "Abandoning potentially antidepressant activities after a single attempt rather than integrating them into a consistent routine.",
+        "Waiting to feel motivated before acting rather than acting from the 'outside-in' and observing cumulative outcomes over time."
       ],
       "prerequisites": [
-        "Grasp of the functional distinction between avoidant depressants and goal-aligned antidepressants.",
-        "Agreement to treat scheduled actions as empirical experiments across repeated trials."
-      ],
-      "intervention_application": [
-        "Introduce the ACTION acronym and client worksheet to guide independent between-session evaluation.",
-        "Coach clients to Assess behavioral function—asking how an action serves them and whether it acts as an avoidant depressant or goal-aligned antidepressant.",
-        "Emphasize Choose an action to strengthen collaboration and personal agency, highlighting choice to increase antidepressants or decrease depressants.",
-        "Plan concretely to Try the behavior chosen and Integrate it into a regular routine rather than isolated attempts.",
-        "Guide clients to Observe the results across multiple trials—tracking mood, goal progress, and routine fit—to refine plans.",
-        "Normalize persistence under Never give up, explaining that prolonged depression requires repeated activation cycles before habits turn automatic."
+        "Understanding of the distinction between behaviors that function as avoidance/depressants and behaviors that function as approach/antidepressants.",
+        "Collaborative agreement to treat activation assignments as empirical experiments in which all observed outcomes provide useful information."
       ],
       "possible_questions": [
         "How is this behavior serving you? What are the consequences?",
         "Does the behavior act as a depressant? Is it inconsistent with long-term goals?",
         "Does the behavior act as an antidepressant? Is it consistent with long-term goals?",
         "What action did you choose?",
-        "What is the outcome? Do you feel better or worse after the action you chose to take? Has the action moved you closer to any of your goals?",
+        "If you are trying something new or engaging in behavior that is opposite to your mood, it is important to try more than once before concluding whether this is helpful or not. Integrate this into a normal routine. How will you do this?",
+        "What is the outcome? Do you feel better or worse after the action you chose to take? Has the action moved you closer to any of your goals? Have you integrated a new routine into your schedule? What changes do you notice?",
         "Are there any behaviors I need to decrease because they act as a depressant for me and are inconsistent with my long-term goals?"
       ],
       "cautions": [
-        "One trial of activation rarely shifts mood after prolonged depression; warn against judging efficacy before routine repetition.",
-        "Preserve genuine client choice over selected actions rather than imposing plans unilaterally.",
-        "Link observed outcomes explicitly to long-term goals so worksheet use stays purposeful rather than mechanical."
+        "Trying a new behavior just once after months or years of depression is not sufficient for evaluating its outcome; both clinician and client must guard against judging an activity's efficacy before it has been integrated into a routine across several trials.",
+        "Because BA is a collaborative treatment, therapists must ensure clients maintain genuine choice over the actions they implement rather than imposing plans unilaterally."
       ],
       "expected_outcomes": [
-        "Greater independent skill in distinguishing depressant avoidance from antidepressant actions.",
-        "Stronger sense of personal agency and control over daily choices.",
-        "Sustained persistence and automaticity in activating despite negative mood."
-      ],
-      "fidelity_indicators": [
-        "Clinician shares responsibility and offers explicit choices so the client acts as a partner.",
-        "Clinician guides evaluation of behavioral consequences across repeated routine trials.",
-        "Clinician frames outcomes empirically to refine subsequent action plans."
-      ],
-      "completion_criteria": [
-        "Client completes ACTION self-assessments across multiple trials of chosen behaviors.",
-        "Client integrates at least one new antidepressant behavior into a regular routine.",
-        "Client independently refines action plans based on observed mood and goal outcomes."
+        "Enhanced client ability to independently assess whether daily behaviors function as depressants or antidepressants.",
+        "Increased sense of personal agency and control through explicitly choosing approach actions.",
+        "Consistent integration of chosen antidepressant behaviors into daily and weekly routines across multiple trials.",
+        "Greater persistence and automaticity in activating even amid overwhelmingly negative feelings."
       ],
       "source_references": [
-        "Martell et al. (2022), Ch. 6, 'Identifying and Changing Avoidance Behaviors', PDF pp. 133, 135 (Book pp. 116, 118)",
-        "Martell et al. (2022), Appendix 1h, 2, & 4, 'ACTION—Client Version', 'Weekly Therapy Plan', & 'ACTIVATE Sheet', PDF pp. 216-217, 219 (Book pp. 199-200, 202)",
-        "Martell et al. (2022), Appendix 6a, 'Quality of Behavioral Activation Scale—Long Form', PDF pp. 225, 231, 234 (Book pp. 208, 214, 217)"
+        "Martell, Dimidjian, & Herman-Dunn (2022), Behavioral Activation for Depression (2nd ed.), Ch. 6 ('Avoidance Modification, Solving Problems, and Value-Directed Behavior'), 'Identifying and Changing Avoidance Behaviors', PDF p. 133 (Book p. 116)",
+        "Martell, Dimidjian, & Herman-Dunn (2022), Behavioral Activation for Depression (2nd ed.), Ch. 6 ('Avoidance Modification, Solving Problems, and Value-Directed Behavior'), 'Table 6.2. The ACTION Acronym—Therapist Version', PDF p. 135 (Book p. 118)",
+        "Martell, Dimidjian, & Herman-Dunn (2022), Behavioral Activation for Depression (2nd ed.), Appendix 1h ('The ACTION Acronym—Client Version'), PDF p. 216 (Book p. 199)",
+        "Martell, Dimidjian, & Herman-Dunn (2022), Behavioral Activation for Depression (2nd ed.), Appendix 4 ('ACTIVATE Reference Sheet for Therapists'), 'Assess', PDF p. 219 (Book p. 202)"
       ]
     },
     {
       "intervention_id": "ba_problem_solving",
       "name": "Behavioral Problem Solving",
-      "description": "Behavioral problem solving replaces passive avoidance and brooding with collaborative action when solutions to primary stressors or secondary avoidance cycles are unclear. Clinicians convert vague complaints into concrete behavioral definitions, brainstorm and weigh diverse options, and test a specific plan over a set period—shifting to soothing or distracting coping when stressors are uncontrollable.",
-      "therapeutic_purpose": "To counter depressive cognitive overload and avoidance cycles by collaboratively defining concrete problems, weighing realistic options, and testing behavioral steps to resolve or tolerate stressors.",
+      "description": "Behavioral problem solving in BA provides an active, concrete alternative to passive avoidance and brooding when solutions to primary life stressors (such as job loss, housing instability, financial bills, or interpersonal conflict) or secondary avoidance problems are not readily apparent. Rather than teaching problem solving in a rigid didactic manner, BA therapists actively collaborate with clients in solving problems. The clinician and client first transform vague, global complaints (such as 'I can't get anything done') into a specific, concrete behavioral definition of the problem that captures its timing, frequency, duration, and behavioral topography (often drawing directly from activity charts), thereby reducing 'brain overload.' Next, they brainstorm a wide, diverse array of possible solutions without judging or censoring them prematurely, and then carefully evaluate the pros and cons of each option to clarify the most realistic course of action. Once the client selects a solution, it is specified in concrete behavioral terms—often utilizing task grading, scheduling, and contingency management—and implemented over a realistic, predetermined time frame. Finally, the clinician and client evaluate the outcome of the behavioral experiment and either maintain, modify, or replace the solution as needed. When careful assessment reveals that an environmental stressor is genuinely uncontrollable (such as awaiting medical test results), problem solving shifts toward generating soothing or distracting activities to help the client tolerate the difficult context.",
+      "therapeutic_purpose": "To replace passive avoidance, secondary problem cycles, and ruminative 'wheel-spinning' with concrete behavioral problem definition, nonjudgmental generation and evaluation of action options, and structured implementation of steps to resolve or cope with primary and secondary life problems.",
       "when_to_use": [
-        "Primary stressors (job loss, bills, housing, conflict) or secondary avoidance cycles maintain depression.",
-        "Clients report vague, overwhelming complaints ('brain overload') without clear next steps.",
-        "Clients ruminate repetitively about a problem instead of forming a concrete plan.",
-        "Selecting the most feasible life domain (e.g., friendships vs. work) as an initial target."
+        "When primary life problems (e.g., unemployment, financial hassles, unsatisfactory living conditions, interpersonal conflicts) or secondary avoidance behaviors are triggering or maintaining depression.",
+        "When clients present with vague, overwhelming complaints ('brain overload') and solutions are not immediately obvious.",
+        "When clients are caught in repetitive ruminative thinking about a life difficulty without moving toward a concrete plan or decision.",
+        "When deciding which domain of life (e.g., friendships versus employment) offers the most feasible starting point for action."
       ],
       "target_patterns": [
-        "Vague, global complaints ('My life is a mess,' 'I can't get anything done') blocking action.",
-        "Secondary avoidance loops where escaping a stressor (watching TV to avoid bills) worsens the original problem.",
-        "Depressive cognitive impairment and 'brain overload' on multi-step challenges.",
-        "Ruminative 'wheel-spinning' masquerading as problem solving while maintaining passivity."
+        "Vague, global problem descriptions (e.g., 'My life is a mess,' 'I can't get anything done') that impede actionable solutions.",
+        "Secondary avoidance cycles where escaping a stressor (e.g., closing the office door and watching TV all day to avoid looking at unpaid bills) compounds the original problem (failing to complete billable work).",
+        "Depressive cognitive impairment in problem solving and 'brain overload' when facing complex tasks.",
+        "Ruminative brooding that masquerades as trying to figure out problems while actually keeping the client passive."
       ],
       "prerequisites": [
-        "Primary or secondary problem areas identified via behavioral assessment or activity charts.",
-        "Validation that depression impairs problem solving so clients welcome collaborative coaching."
-      ],
-      "intervention_application": [
-        "Collaborate actively in 'solving problems' rather than teaching steps didactically, easing depressive cognitive overload.",
-        "Convert vague complaints into specific behavioral definitions—capturing timing, frequency, duration, and topography from activity charts.",
-        "Brainstorm diverse options without premature judgment to avoid narrowing choices early.",
-        "Weigh pros and cons together to select the most realistic course of action.",
-        "Specify the chosen solution behaviorally—using grading, scheduling, or contingency management—and test it over a set time frame.",
-        "Review results to keep, tweak, or replace the plan; when a stressor is uncontrollable (e.g., awaiting medical test results), pivot to soothing or distracting activities."
+        "Identification of primary or secondary problem areas via behavioral assessment or activity monitoring charts.",
+        "Validation of the difficulty of solving problems while depressed so the client is receptive to collaborative coaching."
       ],
       "possible_questions": [
-        "I'm wondering which area is a better place for us to start working on—friends or work?",
+        "Together, we can look at what avoidance is, determine specifically what patterns of avoidance are keeping you stuck, and explore ways to use problem-solving skills to move ahead in your life. I'm wondering which area is a better place for us to start working on—friends or work?",
         "I know we've been starting to work on your friendships, and I'm wondering too about the ways in which your work situation is impacting your mood. Have you sidelined your goal of finding better employment?",
-        "What problems were discussed today in therapy?",
-        "What are all the possible options here before we judge any of them, and what are the pros and cons of each?"
+        "What problems were discussed today in therapy?"
       ],
       "cautions": [
-        "Depressive problem-solving impairment is empirically supported; never expect independent problem solving without active coaching.",
-        "Avoid vague problems or solutions (e.g., 'finish some tasks'); specify both behaviorally.",
-        "Do not evaluate options during brainstorming, which restricts possibilities prematurely.",
-        "Do not force direct solutions on uncontrollable contexts; shift to soothing or distracting coping instead."
+        "Cognitive impairment with regard to problem solving is an empirically supported phenomenon in depression; clinicians should not expect depressed clients to engage successfully in problem solving without active coaching and assistance.",
+        "Stating problems or solutions in vague terms (e.g., telling a client who says 'I can't get anything done' to simply 'Go out and finish some tasks') is ineffective; both the problem and the chosen solution must be stated in specific, concrete behavioral terms.",
+        "Prematurely judging options during brainstorming restricts the client to a narrow set of possibilities; clinicians should encourage generating diverse options before weighing pros and cons.",
+        "Some contexts cannot be immediately changed or solved (e.g., waiting for medical test results over which one has little control); in such cases, attempting to force a direct solution is unhelpful, and the focus should shift to soothing or distracting activities to tolerate the difficult context."
       ],
       "expected_outcomes": [
-        "Reduced 'brain overload' as global stressors become concrete, manageable targets.",
-        "Reversal of secondary avoidance cycles compounding financial, work, or interpersonal stressors.",
-        "Shift from passive brooding to empirical testing of solutions or distress-tolerance coping."
-      ],
-      "fidelity_indicators": [
-        "Clinician elicits specific behavioral details (timing, frequency, duration, context) rather than vague labels.",
-        "Clinician facilitates open brainstorming before evaluating pros, cons, and short- vs. long-term consequences.",
-        "Clinician translates the chosen solution into concrete homework with a clear experimental time frame."
-      ],
-      "completion_criteria": [
-        "Client and clinician define the problem behaviorally and weigh pros and cons across options.",
-        "Client tests the selected solution or soothing/distracting plan over the agreed period.",
-        "Follow-up review shows stressor improvement, better coping, or informed plan revision."
+        "Translation of overwhelming, global life difficulties into manageable, behaviorally specific problems and graded action steps.",
+        "Reversal of secondary avoidance cycles that compound environmental stressors (such as financial, occupational, or interpersonal problems).",
+        "Reduction in time spent passively ruminating as the client shifts from abstractly reviewing problems to testing concrete behavioral solutions."
       ],
       "source_references": [
-        "Martell et al. (2022), Ch. 6, 'Introduction', 'Table 6.1', & 'Problem Solving and Avoidance Modification', PDF pp. 126-127, 132-134 (Book pp. 109-110, 115-117)",
-        "Martell et al. (2022), Ch. 7, 'Targeting Depressive Rumination in BA: Problem Solving', PDF pp. 149-150 (Book pp. 132-133)",
-        "Martell et al. (2022), Appendix 2 & 4, 'Weekly Therapy Plan' & 'ACTIVATE Reference Sheet', PDF pp. 217, 219 (Book pp. 200, 202)",
-        "Martell et al. (2022), Appendix 6a & 7, 'Q-BAS' & 'Postsession Fidelity Checklist', PDF pp. 229-230, 233, 237 (Book pp. 212-213, 216, 220)"
+        "Martell, Dimidjian, & Herman-Dunn (2022), Behavioral Activation for Depression (2nd ed.), Ch. 6 ('Avoidance Modification, Solving Problems, and Value-Directed Behavior'), 'Table 6.1. Understanding the Power of Avoidance', PDF p. 132 (Book p. 115)",
+        "Martell, Dimidjian, & Herman-Dunn (2022), Behavioral Activation for Depression (2nd ed.), Ch. 6 ('Avoidance Modification, Solving Problems, and Value-Directed Behavior'), 'Problem Solving and Avoidance Modification', PDF pp. 133-134 (Book pp. 116-117)",
+        "Martell, Dimidjian, & Herman-Dunn (2022), Behavioral Activation for Depression (2nd ed.), Ch. 7 ('How Thinking Can Be Problematic Behavior'), 'Targeting Depressive Rumination in BA—Listen, Understand, and Remain Action Oriented: Problem Solving', PDF pp. 149-150 (Book pp. 132-133)",
+        "Martell, Dimidjian, & Herman-Dunn (2022), Behavioral Activation for Depression (2nd ed.), Appendix 4 ('ACTIVATE Reference Sheet for Therapists'), 'Counter Avoidance with Structured Activation and Effective Problem Solving' & 'Take Time to Get Specific', PDF p. 219 (Book p. 202)"
       ]
     },
     {
       "intervention_id": "ba_value_directed_activation",
       "name": "Value-Directed Behavior and Core Life Area Activation",
-      "description": "Value-directed activation counters avoidance and demoralization by clarifying what matters to clients across family, interpersonal, work, and leisure domains and linking values to concrete goals. Unlike attainable goals, values are ongoing life directions guiding choice when mood urges compete with valued commitments. Value-consistent actions contact natural positive reinforcement, sustaining activation even when mood improves slowly.",
-      "therapeutic_purpose": "To counter demoralization and mood-dependent withdrawal by using clients' personal values across core life domains to guide naturally reinforcing, goal-directed activities.",
+      "description": "Value-directed activation helps clients overcome avoidance and demoralization by clarifying what matters most to them across key life domains—such as family, interpersonal relationships, work, and leisure—and translating those values into attainable goals and concrete, observable antidepressant behaviors. Drawing on the distinction between values and goals (Hayes et al., 2011), values are conceptualized as desired ongoing life consequences that provide a sense of direction, purpose, and meaning (but cannot be permanently obtained like a discrete object), whereas goals are attainable milestones pursued along the way. When clients encounter stuck points or face competing goals—such as the conflict between acting on a valued commitment to help a friend versus yielding to the mood-dependent urge to stay home with the shades drawn for short-term relief—orienting to held values guides the client toward value-consistent action rather than mood-directed or avoidance-driven behavior. Because value-consistent activities tap into what the client deems personally meaningful above and beyond simply feeling better immediately, they are more likely to be naturally and positively reinforced in the environment, sustaining activation momentum even when mood improvement takes time.",
+      "therapeutic_purpose": "To counter avoidance and demoralization from prolonged or recurrent depression by identifying the client's personal values across core life domains and using those values as a roadmap to select naturally reinforcing, goal-directed behaviors over mood-dependent withdrawal.",
       "when_to_use": [
-        "Stuck points involving competing goals (withdrawing for relief vs. honoring a valued commitment).",
-        "Individualizing BA goals and choosing activities likely to earn natural reinforcement.",
-        "Prolonged or recurrent depression causing demoralization, low energy, or 'What's the point?' hopelessness."
+        "During stuck points in therapy when clients face conflicting and competing goals, such as the pull for short-term relief through withdrawal versus acting in line with a meaningful relationship or responsibility.",
+        "When individualizing BA goals and generating activities that have a high likelihood of being naturally reinforced in the client's environment.",
+        "When clients experience deep demoralization, loss of energy, or lack of purpose from long or multiple episodes of depression, and mood change is slow to emerge."
       ],
       "target_patterns": [
-        "Mood-dependent choices where lethargy overrides valued commitments (staying home instead of helping a friend).",
-        "Avoidant narrowing across family, friendships, work, and leisure from shame, guilt, or fear.",
-        "Demoralization when activities are judged solely by immediate symptom relief."
+        "Mood-dependent decision making in which lethargy or depressed affect overrides valued commitments (e.g., staying home with the shades drawn instead of helping a friend).",
+        "Avoidance-driven narrowing of behavioral repertoire where clients disengage from meaningful domains such as friendships, family, work, or leisure due to shame, guilt, or fear.",
+        "Demoralization and hopelessness characterized by wondering 'What's the point?' when activities are evaluated solely by whether they produce immediate symptom relief."
       ],
       "prerequisites": [
-        "Nonjudgmental therapeutic stance respecting client autonomy in defining personal meaning.",
-        "Clarity on the distinction between ongoing values (life directions) and discrete, attainable goals."
-      ],
-      "intervention_application": [
-        "Differentiate values (ongoing desired life directions that cannot be permanently obtained) from goals (attainable milestones along the way).",
-        "Explore personal values and goals across four core domains—family, interpersonal relationships, work, and leisure—to understand the life the client wants.",
-        "Use held values during stuck points with competing goals to guide value-consistent action over mood-dependent withdrawal.",
-        "Translate clarified values into concrete, observable antidepressant activities likely to be naturally reinforced.",
-        "Frame value-directed action as providing purpose and momentum even while mood recovery unfolds gradually."
+        "A nonjudgmental, compassionate therapeutic stance that respects client autonomy in defining what gives their life meaning.",
+        "Clarification of the distinction between ongoing values (desired life directions) and concrete, attainable goals."
       ],
       "possible_questions": [
         "It sounds like you have very little that's meaningful or fun in your life right now, and you're spending an awful lot of time in an environment that you don't like.",
-        "What kind of life would you like to have across family, interpersonal relationships, work, and leisure, and what matters to you above and beyond simply feeling better right now?",
-        "When your mood pulls you to stay home and withdraw versus acting in line with what you value—like supporting a friend—which direction moves you toward the life you want?",
-        "What attainable goals and activities fit what you value most and are likely to be naturally rewarding in your environment?"
+        "What behaviors do I need to increase that are antidepressant for me?",
+        "When will I engage in these behaviors?"
       ],
       "cautions": [
-        "Clarify that values are not morals; never ask what clients believe is morally right or what they 'should' value.",
-        "Respect client values differing from the therapist's or social norms (power, control, pleasure, solitude alongside altruism), barring harm to any living being.",
-        "Never impose the therapist's personal values or morals to shape the client toward a predetermined ideal."
+        "Clinicians must explicitly clarify that values are not morals; BA therapists do not seek to identify what clients believe is morally right or wrong or what clients think they 'should' value.",
+        "While therapists would never encourage behavior that harms another living being, they must respect client values that differ from their own or from high social acceptability—recognizing that while some clients value altruism, social connection, or humanitarianism, others may value power, control, pleasure, or solitude.",
+        "Therapists must not impose their own personal values, beliefs, or morals to shape a client into a predetermined image of how people should act."
       ],
       "expected_outcomes": [
-        "Clearer alignment of daily activities with personal meaning across core life domains.",
-        "Increased choice of value-directed approach actions over mood-dependent withdrawal during conflicts.",
-        "Reduced demoralization and stronger purpose even when mood recovery is gradual."
-      ],
-      "fidelity_indicators": [
-        "Clinician explores values nonjudgmentally without equating values with morals or imposing personal views.",
-        "Clinician distinguishes ongoing values from attainable goals across core domains.",
-        "Clinician selects activation targets rooted in the client's individualized values."
-      ],
-      "completion_criteria": [
-        "Client identifies personal values and attainable goals across relevant life domains.",
-        "Client uses stated values to choose approach action during at least one competing-goal dilemma.",
-        "Value-consistent activities are scheduled and tracked for natural reinforcement."
+        "Clearer roadmap of individualized, positively reinforcing goals and activities across family, interpersonal, work, and leisure domains.",
+        "Increased selection of value-directed approach behaviors over mood-dependent withdrawal when facing competing urges.",
+        "Greater sense of purpose and meaning that helps lift clients out of depressive demoralization even while mood recovery is still in progress."
       ],
       "source_references": [
-        "Martell et al. (2022), Ch. 6, 'Introduction' & 'Increasing Value-Directed Behavior', PDF pp. 126, 134-137 (Book pp. 109, 117-120)",
-        "Martell et al. (2022), Ch. 6, 'Summary' & 'Take-Home Points', PDF pp. 137-138 (Book pp. 120-121)",
-        "Martell et al. (2022), Appendix 6a, 'Quality of Behavioral Activation Scale—Long Form', PDF pp. 229-230, 233 (Book pp. 212-213, 216)"
+        "Martell, Dimidjian, & Herman-Dunn (2022), Behavioral Activation for Depression (2nd ed.), Ch. 6 ('Avoidance Modification, Solving Problems, and Value-Directed Behavior'), 'Increasing Value-Directed Behavior', PDF pp. 134-137 (Book pp. 117-120)",
+        "Martell, Dimidjian, & Herman-Dunn (2022), Behavioral Activation for Depression (2nd ed.), Ch. 6 ('Avoidance Modification, Solving Problems, and Value-Directed Behavior'), 'Summary' & 'Take-Home Points', PDF pp. 137-138 (Book pp. 120-121)"
       ]
     },
     {
       "intervention_id": "ba_targeting_depressive_rumination",
       "name": "Targeting Depressive Rumination as Covert Avoidance",
-      "description": "BA treats thinking as covert behavior shaped by reinforcement and punishment, viewing depressive brooding as covert avoidance that disengages clients from surroundings, blocks problem solving, and sometimes numbs grief. Rather than disputing thought content, clinicians assess triggers and consequences to break loops via consequence awareness, problem solving, sensory attention to experience, task refocusing, and active distraction.",
-      "therapeutic_purpose": "To interrupt passive brooding by analyzing its triggers and avoidance functions and shifting attention from internal loops to sensory experience, task mechanics, emotional approach, or problem solving.",
+      "description": "In Behavioral Activation, thinking is conceptualized as a private (covert) behavior governed by the same learning principles of reinforcement and punishment as public (overt) behavior. Depressive rumination—repetitively 'chewing over' one's depressive symptoms, causes, and consequences, or passively 'brooding' through abstract evaluative comparisons between one's current state and an optimal state—functions as a secondary problem behavior and covert avoidance strategy. It disengages clients from their immediate environment (leaving them merely 'going through the motions' during potentially rewarding activities), blocks effective problem solving, and sometimes serves to numb or avoid acute emotional pain such as grief or sadness. Rather than disputing the validity or content of negative thoughts as in cognitive therapy, the BA therapist targets the process, context, antecedents, and consequences of ruminating, guided by Principle 9 ('Listen, understand, and remain action oriented'). Clinicians trace the behavioral chain backward to identify vulnerability triggers (such as watching daytime talk shows) and assess the function of rumination, teaching clients heuristics like the '2-minute rule' (Addis & Martell, 2004) and the RCA ('Rumination Cues Action') mnemonic. Based on functional analysis, the clinician deploys five behavioral strategies: highlighting the negative consequences of ruminating versus the benefits of action; engaging in concrete problem solving (or approaching avoided emotions like grief through active tasks); practicing 'attention to experience' (brief, graded exercises shifting awareness from internal mental loops to immediate sensory sights, sounds, smells, tastes, and textures in the present moment, rather than demanding sedentary formal meditation); refocusing attention on the specific step-by-step mechanics of the task at hand; and using active physical or mental distraction (such as turning on the radio, singing lyrics, or naming animals alphabetically at bedtime) to introduce new stimuli that interrupt recursive mental loops.",
+      "therapeutic_purpose": "To interrupt passive, repetitive mental looping (brooding) by assessing its environmental triggers and avoidance functions and shifting the client's attention and behavior from internal self-focus to present-moment sensory experience, task engagement, emotional approach, or active problem solving.",
       "when_to_use": [
-        "Clients complete overt activities yet feel worse or unrewarded from being 'in their head' and 'going through the motions.'",
-        "Passive brooding over symptoms or comparisons stalls decisions and problem solving.",
-        "Rumination serves as covert emotional avoidance inhibiting acute grief or sadness.",
-        "Mental looping impairs work focus, slows tasks, or disrupts falling asleep."
+        "When clients complete overt activation assignments (e.g., attending a dinner party or walking the dog in the park) yet report feeling worse or deriving no enjoyment because they were 'in their head' and 'going through the motions.'",
+        "When clients spend extended periods brooding over why they feel depressed, comparing their current state to how they used to feel, or spinning their wheels without generating actionable solutions.",
+        "When rumination functions as covert emotional avoidance to dampen acute feelings of grief or sadness (inhibited grieving).",
+        "When rumination impairs work concentration, delays task completion, or interferes with falling asleep at night."
       ],
       "target_patterns": [
-        "Covert brooding during outward activation ('going through the motions' without present engagement).",
-        "Abstract, evaluative self-focused loops ('Why am I always so depressed?') without problem-solving endpoints.",
-        "Environmental setups cueing rumination (daytime talk shows, post-rejection isolation) and nighttime looping in bed.",
-        "In-session co-ruminating where talking about distress replaces action."
+        "Covert ruminative brooding while outwardly performing scheduled activities ('going through the motions').",
+        "Abstract, evaluative self-focused thinking ('Why am I always so depressed? Will I ever beat this?') that lacks an endpoint and prevents problem solving.",
+        "Environmental setups that reliably cue rumination (e.g., watching daytime television talk shows or isolating at home after a perceived social rejection).",
+        "In-session passive co-ruminating, where the client and therapist become immersed in talking about the content of distress without moving toward action.",
+        "Nighttime mental looping in bed when trying to fall asleep."
       ],
       "prerequisites": [
-        "Assessment distinguishing public motor behavior from private ruminative behavior during activities.",
-        "Functional chain analysis of triggers and maintaining consequences (worsened mood, missed 'Plan B' actions, numbing)."
-      ],
-      "intervention_application": [
-        "Stay action-oriented by limiting passive content talk and tracing behavioral chains backward to identify triggers, setups, and maintaining consequences.",
-        "Teach the '2-minute rule' (checking after two minutes for problem progress, new understanding, or lower self-criticism) and RCA (Rumination Cues Action) to flag brooding.",
-        "Highlight negative consequences of ruminating—worsened mood, isolation, missed 'Plan B' actions—versus gains from active engagement.",
-        "Use concrete problem solving for solvable triggers, soothing/distraction for uncontrollable stressors, or emotional approach tasks (viewing photos, visiting loved ones) for inhibited grief.",
-        "Practice 'attention to experience'—brief, graded exercises shifting focus to immediate sights, sounds, smells, tastes, and textures—starting with 60 seconds in session and framing mind-wandering as refocusing practice.",
-        "Coach refocusing on step-by-step task mechanics during scheduled work blocks or naturally absorbing, high-reward activities.",
-        "Deploy active physical or mental distraction (radio, singing lyrics, naming animals alphabetically at bedtime) to insert competing stimuli that break loops."
+        "Assessment differentiating public (motor) behavior from private (ruminative) behavior during scheduled activities.",
+        "Functional chain analysis of the antecedents (triggers/contexts) and consequences (mood worsening, missed 'Plan B' opportunities, or emotional numbing) of the client's rumination."
       ],
       "possible_questions": [
+        "I'd like to know as much as possible about the situation yesterday when you were stuck in your thoughts about work. Can you tell me what was happening when you began to think that you weren't performing up to standard?",
+        "Were you ruminating before you started to answer e-mails? What were you doing before you answered the e-mails?",
         "What has been the result of playing this over in your mind or ruminating about this? Did the ruminating keep you from doing anything else that you had planned?",
         "Is this way of thinking useful for me right now?",
-        "How does ruminating affect my mood? Is it useful to ruminate? Does it help me to solve a problem in any way? Does it have short-term or long-term benefits or costs?",
+        "How does ruminating affect my mood? Is it useful to ruminate? Does it help me to solve a problem in any way? Does it have short-term or long-term benefits (e.g., reducing an aversive experience such as sadness) or costs?",
         "After 2 minutes of thinking about a topic: Have I made progress toward solving a problem, understood something about the problem that I did not before, or am I less self-critical or depressed after thinking things over?",
+        "I would like to suggest that you practice a brief exercise that we call 'attention to experience.' The idea is to give your mind an alternative to that miserable mental loop your brain gets into. If we can train your brain to refocus on the here and now instead of its usual 'looping,' you stand a better chance of enjoying more what's in front of you and concentrating better on those things you need to, like work. Are you willing to practice this?",
         "What activities have a good chance of being powerful enough for me to lose myself in?",
         "To what stimuli or activities can I attend so as not to be stuck in my head?"
       ],
       "cautions": [
-        "Never dispute thought validity or test belief accuracy; engaging content departs from BA and reinforces rumination.",
-        "Avoid passive co-ruminating in session—dwelling on distress content without pivoting to action mirrors private brooding.",
-        "Do not emphasize formal sedentary meditation for acutely depressed clients due to high concentration demands and solitary focus.",
-        "Expect attention-to-experience exercises to feel odd; start small (60 seconds) in easier settings and normalize mind-wandering.",
-        "Avoid sensory attention in dark, quiet bedrooms if noises heighten unease; use mental distraction like the alphabet animal game."
+        "BA therapists must not examine the validity of ruminative thoughts or ask clients to test the accuracy of their beliefs; engaging with the content rather than the process and context of rumination departs from BA and risks reinforcing rumination.",
+        "If therapists engage in too much passive conversation or become immersed in talking about the content of a client's ruminations in session without moving to action, they risk publicly perpetuating the same passive ruminating the client does privately.",
+        "Formal meditation is generally not emphasized for acutely depressed clients in BA because it imposes high demands for concentration and relies on sedentary, solitary practice that can foster further rumination.",
+        "Attention-to-experience exercises may initially sound odd or weird to clients and even a few minutes can feel very long; clinicians should start small (e.g., 60 seconds in session or a few minutes at home in an easier context), normalize that the mind will repeatedly drift back to looping, and frame each drift as a useful opportunity to practice refocusing.",
+        "Attending closely to sensory experience in a dark, quiet room late at night (e.g., listening to occasional traffic noises) can make some clients feel uneasy; in such contexts, mental distraction (such as the alphabet animal game) is preferable."
       ],
       "expected_outcomes": [
-        "Faster detection of when reflection turns into unproductive brooding via the 2-minute rule and RCA.",
-        "Increased present-moment sensory engagement and enjoyment rather than 'going through the motions.'",
-        "Improved work concentration and task efficiency via scheduled task-mechanics refocusing.",
-        "Adaptive emotional processing when grief-inhibiting rumination gives way to behavioral approach."
-      ],
-      "fidelity_indicators": [
-        "Clinician keeps an action-oriented focus, limiting peripheral talk and targeting rumination process rather than thought validity.",
-        "Clinician traces antecedents and consequences of ruminating episodes before selecting a strategy.",
-        "Clinician teaches and practices rumination alternatives (attention to experience, task refocusing, distraction) in session and assigns graded practice."
-      ],
-      "completion_criteria": [
-        "Client spots rumination triggers and applies the 2-minute rule or RCA to interrupt brooding.",
-        "Client completes brief scheduled attention-to-experience, task-refocusing, or distraction practice between sessions.",
-        "Client reports better present-moment recall, enjoyment, or task efficiency during target activities."
+        "Increased client recognition of when thinking has crossed from adaptive reflection into maladaptive brooding (using the 2-minute rule and RCA).",
+        "Greater present-moment sensory engagement and enjoyment during social, family, and recreational activities instead of merely 'going through the motions.'",
+        "Improved task focus and productivity during work or daily responsibilities through scheduled intervals of refocusing on the task at hand.",
+        "Healthy emotional processing when rumination that was inhibiting grief is replaced with active behavioral approach toward memories and loved ones."
       ],
       "source_references": [
-        "Martell et al. (2022), Ch. 7, 'Introduction', 'Rumination and Depression', & 'Assessing Rumination', PDF pp. 140-147 (Book pp. 123-130)",
-        "Martell et al. (2022), Ch. 7, 'Targeting Depressive Rumination in BA—Listen, Understand, and Remain Action Oriented' & 'Table 7.1', PDF pp. 147-156 (Book pp. 130-139)",
-        "Martell et al. (2022), Ch. 7, 'Summary' & 'Take-Home Points', PDF p. 157 (Book p. 140)",
-        "Martell et al. (2022), Appendix 2 & 6a, 'Weekly Therapy Plan' & 'Q-BAS', PDF pp. 217, 224-225, 227-228, 234 (Book pp. 200, 207-208, 210-211, 217)"
+        "Martell, Dimidjian, & Herman-Dunn (2022), Behavioral Activation for Depression (2nd ed.), Ch. 7 ('How Thinking Can Be Problematic Behavior'), 'Introduction' & 'Rumination and Depression', PDF pp. 140-144 (Book pp. 123-127)",
+        "Martell, Dimidjian, & Herman-Dunn (2022), Behavioral Activation for Depression (2nd ed.), Ch. 7 ('How Thinking Can Be Problematic Behavior'), 'Assessing Rumination', PDF pp. 144-147 (Book pp. 127-130)",
+        "Martell, Dimidjian, & Herman-Dunn (2022), Behavioral Activation for Depression (2nd ed.), Ch. 7 ('How Thinking Can Be Problematic Behavior'), 'Targeting Depressive Rumination in BA—Listen, Understand, and Remain Action Oriented', PDF pp. 147-156 (Book pp. 130-139)",
+        "Martell, Dimidjian, & Herman-Dunn (2022), Behavioral Activation for Depression (2nd ed.), Ch. 7 ('How Thinking Can Be Problematic Behavior'), 'Table 7.1. Interventions for Ruminative Thinking', PDF p. 156 (Book p. 139)",
+        "Martell, Dimidjian, & Herman-Dunn (2022), Behavioral Activation for Depression (2nd ed.), Ch. 7 ('How Thinking Can Be Problematic Behavior'), 'Summary' & 'Take-Home Points', PDF p. 157 (Book p. 140)"
       ]
     },
     {
       "intervention_id": "ba_troubleshooting_and_contingency_management",
       "name": "Troubleshooting Activation Barriers and Managing Contingencies",
-      "description": "Troubleshooting pairs prospective obstacle planning with retrospective behavioral analysis whenever assignments stall or worsen mood. Maintaining a warm, matter-of-fact stance that treats all results as useful data, clinicians pinpoint barriers across task clarity, skills deficits, grading, self-monitoring, environmental cues, competing contingencies, and conditioned triggers—iteratively 'tweaking' plans until activation succeeds.",
-      "therapeutic_purpose": "To prevent and resolve activation barriers by nonjudgmentally analyzing contextual contingencies, skill gaps, grading, cues, and conditioned triggers, then iteratively refining plans.",
+      "description": "Guided by Principle 10 ('Troubleshoot possible and actual barriers to activation') and Principle 8 ('Emphasize a problem-solving empirical approach and recognize that all results are useful'), troubleshooting in BA encompasses both prospective assessment—anticipating internal and external obstacles and maximizing commitment when an action plan is first designed—and retrospective debriefing when an attempted assignment goes awry or is not completed. Throughout troubleshooting, the clinician maintains a warm, genuine, matter-of-fact, nonjudgmental, and persistent stance, treating setbacks as puzzles to be solved rather than personal failings or 'laziness,' and openly considering whether the therapist failed to grade the task adequately. Rather than abandoning an action plan after an initial difficulty, the clinician conducts a detailed behavioral chain analysis to 'tweak' the plan across seven common barrier domains: clarifying task understanding by specifying concrete behavioral details (who, what, where, when, how) and asking the client to summarize the plan in session; remediating skills deficits in self-management (such as underestimating how long tasks take), interpersonal assertiveness, emotion regulation (teaching breathing, relaxation, or timeouts when hyperarousal derails interactions), or emotion identification; re-grading overly ambitious tasks into smaller, achievable increments; adapting activity and mood self-monitoring when clients find forms aversive or report flat, unvarying 'gray' moods (e.g., temporarily monitoring only activities, shortening monitoring periods, using audio recorders or golf counters, or walking back through the hours just prior to session to spot subtle mood shifts); establishing environmental cue control for forgotten assignments via visual cues (sticky notes, objects placed by the door or bed), auditory cues (alarms, timers, calling oneself to leave a voicemail during session), or scheduled between-session phone check-ins; managing contingencies by rearranging the timing and context of activities so desired behaviors are positively reinforced rather than punished (e.g., avoiding scheduling window-shopping right before family dinnertime) and addressing competing secondary gains (such as disability/legal claims or a partner inadvertently reinforcing bed rest with extra attention, sometimes inviting the partner into session); and identifying classically conditioned triggers (such as a specific neighborhood linked to a traumatic breakup or coworkers at a bar and grill eliciting automatic urges to drink) so cues can be modified through desensitization or avoided.",
+      "therapeutic_purpose": "To prospectively prevent and retrospectively resolve obstacles to homework completion and behavioral activation by nonjudgmentally analyzing contextual contingencies, skill deficits, task grading, cueing, and conditioned responses, and 'tweaking' action plans until they succeed.",
       "when_to_use": [
-        "Prospectively when assigning homework, anticipating external (weather, logistics) and internal (low motivation) barriers.",
-        "Retrospectively when assignments return incomplete, partial, or reversed, or after shame-related missed sessions.",
-        "When a completed activity worsens mood due to unexamined timing or household contingencies.",
-        "When clients skip activity charts, find monitoring aversive, or record flat mood ratings."
+        "Prospectively whenever assigning a between-session activation plan, to anticipate external barriers (e.g., bad weather, needing help carrying heavy supplies) and internal barriers (e.g., waking up feeling unmotivated) and secure a firm commitment.",
+        "Retrospectively when a client returns having not completed, only partially completed, or done the exact opposite of a planned assignment, or after a client misses a therapy session out of shame or discouragement.",
+        "When a client completes an assigned activity (such as window-shopping) but experiences a worsening of mood due to unexamined contextual contingencies.",
+        "When clients fail to complete activity charts, object that monitoring makes them feel worse, or record activities with no mood ratings or no variance in mood."
       ],
       "target_patterns": [
-        "Forgotten or incomplete homework and activity charts, plus shame-driven session absences.",
-        "Overestimating output, romanticizing pre-depression productivity, or unfair comparisons to others.",
-        "Skills deficits in time estimation, sequencing, assertiveness, hyperarousal regulation, or emotion labeling.",
-        "Adverse contingencies (disrupting family routines, partner-reinforced bed rest, disability/legal secondary gains).",
-        "Classically conditioned cues (places, people, trauma reminders) eliciting automatic avoidance or drinking urges."
+        "Incomplete or forgotten between-session activation assignments and self-monitoring charts.",
+        "Client shame, guilt, and self-blame following homework noncompletion or workplace/interpersonal missteps, leading to further withdrawal or missed therapy appointments.",
+        "Overestimation of what can be accomplished in a given time frame, or romanticizing pre-depression productivity and making unfair comparisons to others.",
+        "Skills deficits in time estimation, task sequencing, interpersonal assertiveness, or regulating emotional hyperarousal/identifying emotions.",
+        "Unfavorable environmental contingencies where an otherwise rewarding activity disrupts household routines (e.g., delaying children's dinner) or where problematic behavior (e.g., staying in bed) is inadvertently reinforced by a partner's attention or competing legal/disability contingencies.",
+        "Automatic, classically conditioned avoidance or maladaptive urges (e.g., alcohol abuse or sudden emotional overwhelm) elicited by specific people, places, or trauma-related cues."
       ],
       "prerequisites": [
-        "Client buy-in to the BA rationale and consistent homework review in session.",
-        "Warm, nonjudgmental, optimistic therapist stance modeling curiosity and reinforcing small efforts."
-      ],
-      "intervention_application": [
-        "Meet missed sessions or incomplete homework with warmth and matter-of-fact curiosity, framing setbacks as puzzles and checking if the therapist under-graded the task.",
-        "Anticipate external and internal obstacles prospectively, securing commitment via concrete agreements, value reminders, or brief check-in calls.",
-        "Confirm task clarity by specifying who, what, where, when, and how behaviorally and having the client summarize the plan.",
-        "Remediate skills deficits (adding buffer time, rehearsing assertiveness, teaching breathing or timeouts for hyperarousal, labeling emotions) and re-grade overwhelming tasks into smaller steps.",
-        "Adapt aversive or flat monitoring by tracking activities only first, shortening intervals, using audio notes or tally counters, or reviewing pre-session hours for subtle mood shifts.",
-        "Add visual cues (sticky notes, objects by the door or bed) or auditory cues (alarms, self-voicemails in session, phone check-ins) for forgotten tasks.",
-        "Rearrange contingencies so activation is reinforced rather than punished (e.g., rescheduling errands away from family dinner prep), address secondary gains openly, and enlist supportive partners when household contingencies reinforce withdrawal.",
-        "Identify classically conditioned cues triggering automatic distress or substance urges and decide whether to desensitize responses or avoid high-risk cues."
+        "Client buy-in to the BA treatment rationale and a collaborative session structure that prioritizes reviewing homework.",
+        "A nonjudgmental, matter-of-fact, optimistic therapist stance that models curiosity ('What can we learn here?') and reinforces even small or partial client efforts."
       ],
       "possible_questions": [
         "Hmmm. It seems we haven't solved this problem yet. Let's take a closer look at what interfered and see what we can learn.",
+        "Okay, there's a good reason that this happened (or didn't happen) in this way. We must have missed something last week when we came up with this assignment, or perhaps a new problem arose. Let's take a close look and figure out which it is.",
         "I notice you didn't get around to doing what you had planned on Saturday. How did that afternoon go for you?",
-        "When we say that change happens in small increments, we really do mean small. I'd like to maximize your success in doing this task, so let's start really small.",
-        "When you are feeling down, it is common to not notice small changes in mood because everything seems so gray.",
+        "When we say that change happens in small increments, we really do mean small. I'd like to maximize your success in doing this task, so let's start really small. It's okay if you do more; I just want to be sure that you know that you will have succeeded in the assignment if you do this first step.",
+        "When you are feeling down, it is common to not notice small changes in mood because everything seems so gray. From experience, I know that putting a microscope to your mood throughout the day will help you fine-tune your observations of subtle changes.",
+        "Did you think about or remember the homework assignment at any time during the past week?",
         "Will anything get in the way of your going window-shopping? Is there anything that would make this activity harder or easier if you went at the time we have planned?",
         "Where am I likely to have a particularly hard time? What can I do to make it likely that I'll be able to cope?"
       ],
       "cautions": [
-        "Guard against frustration, client-blaming, attributing setbacks to personality pathology, or labels like 'help-rejecting' or 'manipulative.'",
-        "Never drop homework review after noncompletion; ignoring it reinforces avoidance and forfeits behavioral data.",
-        "Avoid expecting rapid change (risking alliance rupture) or delivering BA in a cold, mechanical style.",
-        "Practice 'patience with vigilance': do not abandon BA prematurely, yet do not force it indefinitely if the client repeatedly fails to improve or worsens.",
-        "Never assume clients possess basic adult skills (budgeting, time estimation, assertiveness) or will voice confusion when embarrassed."
+        "Mood-dependent behavior can get the best of therapists as well as clients; when clients repeatedly fail to complete homework, therapists must guard against frustration, blaming the client, attributing lack of progress to 'Axis II issues,' or using nonbehaviorally descriptive labels such as 'help-rejecting' ('Yes, but...'), 'manipulative,' or 'wanting to remain depressed.'",
+        "Failing to follow up on an assigned task or dropping homework inquiry altogether inadvertently reinforces client avoidance, forfeits opportunities to reinforce partial progress, and leaves the therapist without the behavioral data needed to solve the problem.",
+        "Therapists must avoid three stylistic pitfalls: expecting change too quickly (which can cause a therapeutic alliance rupture when life conditions do not support rapid change and the therapist needs to step back and build rapport), carrying out BA in a mechanical, technique-driven manner devoid of warmth and genuineness, and giving up on BA too soon (switching treatment modalities prematurely rather than practicing 'patience with vigilance').",
+        "At the same time, it is unwise to persist indefinitely in forcing BA if a client is repeatedly not improving or is deteriorating over time.",
+        "Clinicians should not assume clients possess basic adult skills (such as checkbook balancing, time estimation, or assertiveness) or that clients will speak up if they do not understand a vague assignment, as embarrassment often keeps clients silent."
       ],
       "expected_outcomes": [
-        "Preserved, shame-free alliance in which clients return and collaborate openly after setbacks.",
-        "Better follow-through and emotional payoff as grading, timing, cues, and contingencies align.",
-        "Strengthened self-management, interpersonal assertiveness, self-monitoring, and emotion regulation skills."
-      ],
-      "fidelity_indicators": [
-        "Clinician reviews homework in detail, troubleshooting noncompletion nonjudgmentally and reinforcing subtle progress.",
-        "Clinician assesses contextual variables (time, place, people, cues, consequences) before tweaking plans.",
-        "Clinician anticipates barriers and confirms understanding and grading when assigning homework.",
-        "Clinician adjusts adverse contingencies or teaches missing skills rather than blaming client character."
-      ],
-      "completion_criteria": [
-        "Barriers derailing the prior plan are identified through behavioral analysis and converted into a tweaked plan.",
-        "Client summarizes the revised assignment, cues, and contingency adjustments before leaving.",
-        "Client demonstrates improved execution or informative feedback on the tweaked plan next session."
+        "Preservation of a strong, non-shaming therapeutic alliance in which clients return to therapy even after setbacks or missed appointments.",
+        "Iterative 'tweaking' of task grading, scheduling, environmental cues, and contingency arrangements so that activation experiments succeed and yield positive reinforcement.",
+        "Acquisition of missing self-management, interpersonal assertiveness, self-monitoring, and emotion regulation skills required to sustain activation."
       ],
       "source_references": [
-        "Martell et al. (2022), Ch. 8, 'The Challenges of Activation' & 'The Therapist's Style and Stance in Troubleshooting Problems', PDF pp. 160-165 (Book pp. 143-148)",
-        "Martell et al. (2022), Ch. 8, 'Challenges with Style and Stance' & 'Common Problems with Activation', PDF pp. 165-175 (Book pp. 148-158)",
-        "Martell et al. (2022), Ch. 8, 'Table 8.1', 'Summary', & 'Take-Home Points', PDF pp. 175-177 (Book pp. 158-160)",
-        "Martell et al. (2022), Appendix 4, 6a, & 7, 'ACTIVATE Sheet', 'Q-BAS', & 'Postsession Fidelity Checklist', PDF pp. 219, 226-228, 231, 233-234, 237 (Book pp. 202, 209-211, 214, 216-217, 220)"
+        "Martell, Dimidjian, & Herman-Dunn (2022), Behavioral Activation for Depression (2nd ed.), Ch. 8 ('Troubleshooting Difficulties in Activation'), 'Introduction' & 'The Challenges of Activation', PDF pp. 160-162 (Book pp. 143-145)",
+        "Martell, Dimidjian, & Herman-Dunn (2022), Behavioral Activation for Depression (2nd ed.), Ch. 8 ('Troubleshooting Difficulties in Activation'), 'The Therapist's Style and Stance in Troubleshooting Problems', PDF pp. 162-165 (Book pp. 145-148)",
+        "Martell, Dimidjian, & Herman-Dunn (2022), Behavioral Activation for Depression (2nd ed.), Ch. 8 ('Troubleshooting Difficulties in Activation'), 'Challenges with Style and Stance That Can Complicate BA', PDF pp. 165-166 (Book pp. 148-149)",
+        "Martell, Dimidjian, & Herman-Dunn (2022), Behavioral Activation for Depression (2nd ed.), Ch. 8 ('Troubleshooting Difficulties in Activation'), 'Finding Out What May (or Did) Go Awry' & 'Common Problems with Activation', PDF pp. 166-175 (Book pp. 149-158)",
+        "Martell, Dimidjian, & Herman-Dunn (2022), Behavioral Activation for Depression (2nd ed.), Ch. 8 ('Troubleshooting Difficulties in Activation'), 'Table 8.1. Troubleshooting', PDF p. 176 (Book p. 159)",
+        "Martell, Dimidjian, & Herman-Dunn (2022), Behavioral Activation for Depression (2nd ed.), Appendix 4 ('ACTIVATE Reference Sheet for Therapists'), 'Include Monitoring', PDF p. 219 (Book p. 202)"
       ]
     },
     {
       "intervention_id": "ba_relapse_prevention_and_posttherapy_planning",
       "name": "Progress Monitoring, Generalizing Activation, and Posttherapy Relapse Prevention Planning",
-      "description": "Because depression is highly recurrent, BA pairs longitudinal review of mood and activity patterns with systematic generalization and termination planning. Clinicians foster stimulus and response generalization across everyday contexts, extend activation toward broader life goals, and help clients build a written posttherapy relapse prevention plan detailing vulnerability contexts, warning signs, and sustaining behaviors.",
-      "therapeutic_purpose": "To monitor recovery objectively, generalize antidepressant habits across natural settings and long-term goals, and equip clients with a written posttherapy plan and maintenance structure to prevent relapse.",
+      "description": "Because major depressive disorder is highly recurrent, BA integrates progress monitoring and generalization throughout treatment and dedicates the final phase of therapy to consolidating gains, expanding activation to broader life contexts, and constructing an individualized posttherapy relapse prevention plan. Clinicians and clients collaboratively evaluate readiness for termination using behavioral indicators alongside quantitative symptom and process measures—such as the PHQ-9, BDI-II, GAD-7, BAI, and the Behavioral Activation for Depression Scale (BADS; Appendix 5), which tracks Activation, Avoidance/Rumination, Work/School Impairment, and Social Impairment. By graphing symptom trajectories (e.g., BDI-II scores across sessions) and reviewing past activity charts, the dyad identifies specific historical spikes in depression and extracts lessons about the client's unique vulnerability contexts (such as loss of status, critical feedback at work, unstructured weekend hours, or reminders of past losses) and early warning behaviors (such as staying in bed, skipping social or therapy commitments, or 'going through the motions'). Clinicians actively promote both stimulus generalization (performing learned antidepressant behaviors across new settings, times, and people) and response generalization (adapting the form of skillful behaviors, such as assertiveness, across varied contexts), sometimes enlisting supportive family members or partners—particularly when culturally congruent, as in collectivist contexts—to reinforce antidepressant behaviors and extinguish depressed behaviors. As treatment nears completion, the client and clinician expand activation plans to larger, long-term life goals across interpersonal relationships, employment, recreation/education, finances, and housing, and compile a personalized 'behavioral antidepressant' handbook using the Notebook and Weekly Therapy Plan (Appendix 2) and the Notebook and Posttherapy Plan (Appendix 3; illustrated in Figure 9.1). Finally, the clinician may space final sessions further apart to allow extended real-world practice and troubleshooting, and arrange maintenance or posttermination 'booster sessions' should the client slip back into withdrawal.",
+      "therapeutic_purpose": "To evaluate treatment progress objectively, generalize antidepressant habits across diverse naturalistic contexts and long-term life domains, and equip the client with a written, individualized relapse prevention plan and maintenance structure to protect against future depressive episodes.",
       "when_to_use": [
-        "When reviewing longitudinal mood and activity chart patterns across therapy to spot relapse vulnerabilities.",
-        "Symptoms consistently remit into the nondepressed range, avoidance drops, and termination planning begins.",
-        "Initial gains stabilize and clients are ready to pursue larger life goals (career, housing, education, relationships).",
-        "Spacing final sessions or arranging post-termination booster sessions."
+        "Throughout therapy via periodic or session-by-session quantitative measurement (e.g., PHQ-9, BDI-II, GAD-7, BADS) to track fluctuations in depressive symptoms, avoidance, and activation.",
+        "When a client's depressive symptoms have consistently remitted into the nondepressed range, secondary avoidance habits have been reduced, and the dyad is mutually preparing for termination.",
+        "When clients have mastered initial activation targets and are ready to tackle larger primary life problems and long-term goals (such as career advancement, moving to a better neighborhood, or pursuing intimate relationships).",
+        "When tapering therapy frequency (spaced sessions) or scheduling follow-up booster sessions after an acute course of BA."
       ],
       "target_patterns": [
-        "High-risk contexts (work criticism, loss of status or effort-based rewards, unstructured weekends, reminders of past losses).",
-        "Early warning behaviors (ignoring calls, skipping chores, excessive telecommuting, staying in bed, thinking 'I'm too tired').",
-        "Context-bound skills performed in session that have not yet generalized across settings, times, or relationships."
+        "Vulnerability to depressive relapse triggered by high-risk contexts such as occupational criticism, loss of status or effort-based rewards, unstructured leisure time, or reminders of past losses.",
+        "Early warning relapse behaviors that restart the depression cycle, including not returning phone calls, slowing down on household chores, working from home repeatedly in isolation, staying in bed, or telling oneself 'I'm too tired' or 'This is totally overwhelming.'",
+        "Context-bound skills that occur in the clinician's office but have not yet generalized to varied naturalistic settings, times of day, or interpersonal relationships."
       ],
       "prerequisites": [
-        "Longitudinal activity charts and mood/behavioral progress history across treatment (plus any externally collected symptom scores if available).",
-        "Sustained symptom relief, reduced avoidance, and established antidepressant routines."
-      ],
-      "intervention_application": [
-        "Monitor behavioral progress across therapy using activity charts and observable shifts in activation, avoidance/rumination, and work or social functioning (integrating externally collected symptom scores if available).",
-        "Promote stimulus generalization (practicing across varied settings, times, and people) and response generalization (adapting skill forms such as assertiveness across contexts) via diverse homework and routines.",
-        "Enlist supportive partners or family to reinforce antidepressant behaviors and extinguish withdrawal only when relationship assessment confirms safety and cultural fit.",
-        "Review longitudinal activity charts and mood trends together to examine past mood spikes and identify vulnerability contexts and early warning signs.",
-        "Expand activation toward long-term posttherapy goals across employment, housing, finances, education, recreation, and intimate or social relationships.",
-        "Compile a personalized 'behavioral antidepressant' handbook and Posttherapy Plan answering four core prompts: vulnerability contexts, cycle-maintaining behaviors, antidepressant behaviors to sustain, and follow-through strategies.",
-        "Space final sessions further apart for extended real-world practice and troubleshooting, and establish brief booster sessions if withdrawal returns."
+        "Collection of longitudinal symptom measures (e.g., BDI-II, PHQ-9), activation/avoidance measures (BADS), and activity monitoring charts across the course of therapy.",
+        "Demonstration of meaningful symptom relief, decreased avoidance, and increased engagement in antidepressant behaviors."
       ],
       "possible_questions": [
-        "Do you notice anything in particular that surprises you as you look at the patterns over the course of our work together?",
-        "When is this high-risk situation most likely to occur? What can you do, if anything, to prevent this from happening? If this does happen, what are possible consequences and what can you do to reduce the impact?",
+        "I've included on this graph the scores from the questionnaires you fill out at each of our sessions. I'm curious about any impressions you have as you look over this. Do you notice anything in particular that surprises you as you look at the patterns over the course of our work together?",
+        "I'm thinking that one of the ways we can learn from this graph is to identify specific ways in which your mood may be vulnerable in the future and what you can do about it.",
+        "When you are in one of those vulnerable times, like if you receive some critical feedback, continuing to engage instead of avoid is even more important. Let's talk about the specific activities you have learned to use to help you engage during those times. Do any come to mind?",
+        "When is this [high-risk situation] most likely to occur? What can you do, if anything, to prevent this from happening? If this does happen, what are possible consequences and what can you do to reduce the impact?",
         "What contexts increase my vulnerability to depression?",
         "What behaviors contribute to keeping the depression cycle going?",
         "What antidepressant behaviors do I need to maintain or increase?",
         "What can I do to increase the chances that I will follow through on my antidepressant behaviors?"
       ],
       "cautions": [
-        "Assess close relationships and cultural context before involving family or partners; never enlist anyone contributing to client problems.",
-        "Focus high-risk planning on scenarios supported by client history and BA formulation rather than every conceivable painful event.",
-        "Ensure termination is mutually agreed based on clinical progress (outside insurance limits), and apply BA fidelity principles specifically to the BA portion within broader plans."
+        "Before inviting family members or significant others to assist with generalization and relapse prevention, the clinician must thoroughly assess the nature of those relationships; if members of the client's close social network contribute to their problems, involving them is unwise. Clinicians should also attend to cultural variables, noting that family involvement is commonplace in collectivist cultures but may not fit every client.",
+        "When preparing for high-risk situations, it is not necessary or helpful to ask clients to imagine every painful event possible; planning should focus on high-risk situations for which reasonable evidence exists based on the client's history and BA formulation.",
+        "While there are no fixed cutoffs on the BADS and termination should be mutually agreed upon based on progress rather than arbitrary time cutoffs (outside of insurance constraints), clinicians should also reflect on their own adherence and competence (using tools like the Q-BAS or postsession fidelity checklist) while recognizing that if BA is only one part of a broader case conceptualization, fidelity checklists apply only to the BA portion."
       ],
       "expected_outcomes": [
-        "Stimulus and response generalization of antidepressant and assertive behaviors across diverse real-world contexts.",
-        "Sustained symptom remission, lower avoidance, and ongoing progress toward long-term life goals posttherapy.",
-        "Greater confidence and proactive coping during 'down days' and high-risk stressors without full relapse."
-      ],
-      "fidelity_indicators": [
-        "Clinician reviews observable activation, avoidance, and mood patterns alongside client perceptions.",
-        "Clinician plans for generalization of learned behaviors across varied situations, settings, people, and moods.",
-        "Clinician guides consolidation of gains, high-risk planning, and a written self-care relapse prevention plan."
-      ],
-      "completion_criteria": [
-        "Sustained mood improvement, higher behavioral activation, and reduced avoidance are observed across sessions and activity charts.",
-        "Client completes a written personalized behavioral antidepressant handbook and Posttherapy Plan covering vulnerabilities, maintaining behaviors, antidepressant actions, and follow-through.",
-        "Client and clinician mutually agree on termination, spaced sessions, or booster-session criteria."
+        "Stimulus and response generalization of antidepressant behaviors across diverse physical settings, times of day, and interpersonal contexts.",
+        "Creation of a concrete, personalized written Notebook and Posttherapy Plan detailing vulnerability contexts, depression-maintaining behaviors, core antidepressant behaviors, and commitment/follow-through strategies.",
+        "Continued pursuit of long-term life changes across employment, housing, financial, recreational, and relationship domains after formal therapy ends.",
+        "Sustained protection against depressive relapse, supported by spaced termination sessions or brief booster sessions when needed."
       ],
       "source_references": [
-        "Martell et al. (2022), Ch. 9, 'Introduction' & 'Monitoring Progress', PDF pp. 179-180 (Book pp. 162-163)",
-        "Martell et al. (2022), Ch. 9, 'Termination and Beyond' & 'Expanding Activation to New Life Contexts and Goals After Treatment Ends', PDF pp. 181-190 (Book pp. 164-173)",
-        "Martell et al. (2022), Ch. 9, 'Summary' & 'Take-Home Points', PDF pp. 190-191 (Book pp. 173-174)",
-        "Martell et al. (2022), Appendix 2 & 3, 'Weekly Therapy Plan' & 'Posttherapy Plan', PDF pp. 217-218 (Book pp. 200-201)",
-        "Martell et al. (2022), Appendix 6a & 7, 'Q-BAS' & 'Postsession Fidelity Checklist', PDF pp. 234, 237 (Book pp. 217, 220)"
+        "Martell, Dimidjian, & Herman-Dunn (2022), Behavioral Activation for Depression (2nd ed.), Ch. 9 ('Measuring Progress and Preparing for Termination'), 'Introduction' & 'Monitoring Progress', PDF pp. 179-180 (Book pp. 162-163)",
+        "Martell, Dimidjian, & Herman-Dunn (2022), Behavioral Activation for Depression (2nd ed.), Ch. 9 ('Measuring Progress and Preparing for Termination'), 'Termination and Beyond', PDF pp. 181-183 (Book pp. 164-166)",
+        "Martell, Dimidjian, & Herman-Dunn (2022), Behavioral Activation for Depression (2nd ed.), Ch. 9 ('Measuring Progress and Preparing for Termination'), 'Expanding Activation to New Life Contexts and Goals After Treatment Ends', PDF pp. 183-190 (Book pp. 166-173)",
+        "Martell, Dimidjian, & Herman-Dunn (2022), Behavioral Activation for Depression (2nd ed.), Ch. 9 ('Measuring Progress and Preparing for Termination'), 'Figure 9.1. Addilyn's notebook and posttherapy plan', PDF p. 184 (Book p. 167)",
+        "Martell, Dimidjian, & Herman-Dunn (2022), Behavioral Activation for Depression (2nd ed.), Appendix 2 ('Notebook and Weekly Therapy Plan'), PDF p. 217 (Book p. 200)",
+        "Martell, Dimidjian, & Herman-Dunn (2022), Behavioral Activation for Depression (2nd ed.), Appendix 3 ('Notebook and Posttherapy Plan'), PDF p. 218 (Book p. 201)"
       ]
     }
   ]

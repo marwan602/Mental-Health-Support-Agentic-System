@@ -14,6 +14,7 @@ import time
 import urllib.error
 import urllib.request
 from collections import deque
+from contextvars import ContextVar
 from dataclasses import dataclass, field
 
 from .util import parse_json_loose, sha256_obj, Stopwatch
@@ -21,6 +22,23 @@ from .util import parse_json_loose, sha256_obj, Stopwatch
 
 class ProviderError(Exception):
     pass
+
+
+class InteractiveDeadlineExceeded(ProviderError):
+    """The interviewer exhausted the current reply's time budget."""
+
+
+interactive_deadline = ContextVar("interactive_deadline", default=None)
+
+
+def remaining_interactive_time():
+    deadline = interactive_deadline.get()
+    if deadline is None:
+        return None
+    remaining = deadline - time.monotonic()
+    if remaining <= 0:
+        raise InteractiveDeadlineExceeded("Interactive turn timed out.")
+    return remaining
 
 
 class QuotaExhausted(ProviderError):
@@ -56,6 +74,7 @@ class RateLimiter:
 
     def wait(self, est_tokens):
         while True:
+            remaining = remaining_interactive_time()
             with self.lock:
                 now = time.monotonic()
                 while self.calls and now - self.calls[0] > 60:
@@ -75,6 +94,8 @@ class RateLimiter:
                 if not ok_t:
                     waits.append(60 - (now - self.tokens[0][0]))
                 delay = max(0.5, min(waits))
+            if remaining is not None and delay >= remaining:
+                raise InteractiveDeadlineExceeded("Interactive turn timed out waiting for the rate limiter.")
             time.sleep(delay)
 
 
@@ -106,6 +127,10 @@ class ChatClient:
         elif self.stop_event.wait(seconds):
             raise ProviderError("Stopped by the operator; resume to finish.")
 
+    def request_timeout(self):
+        remaining = remaining_interactive_time()
+        return self.timeout if remaining is None else min(self.timeout, remaining)
+
     def _auth(self):
         if not self.api_key:
             return {}
@@ -117,7 +142,7 @@ class ChatClient:
             data=json.dumps(payload).encode("utf-8"),
             headers={"Content-Type": "application/json", **self._auth()},
             method="POST")
-        with urllib.request.urlopen(req, timeout=self.timeout) as r:
+        with urllib.request.urlopen(req, timeout=self.request_timeout()) as r:
             return json.loads(r.read().decode("utf-8"))
 
     def list_models(self):
@@ -152,15 +177,22 @@ class ChatClient:
                                 f"configured tokens-per-minute limit is {tpm}; this model cannot run here on this tier. "
                                 f"Use a paid tier or another provider (see the protocol, Models).")
         attempts, sw, note = 0, Stopwatch(), None
+        guarded = interactive_deadline.get() is not None
         while True:
             attempts += 1
             self.limiter.wait(est)
             self.wait_or_stop(0)
             try:
                 data = self._post(payload)
+                remaining_interactive_time()
                 break
             except urllib.error.HTTPError as e:
                 body = e.read().decode("utf-8", "replace")[:2000]
+                if guarded:
+                    remaining_interactive_time()
+                    if e.code == 429:
+                        raise QuotaExhausted(f"HTTP 429: {body[:500]}", self.model_cfg["key"]) from e
+                    raise ProviderError(f"HTTP {e.code}: {body[:500]}") from e
                 if e.code == 400 and "response_format" in payload and re.search(r"response_format|json_object|json mode", body, re.I):
                     payload.pop("response_format")
                     self.json_mode = False
@@ -202,6 +234,11 @@ class ChatClient:
                     continue
                 raise ProviderError(f"HTTP {e.code}: {body[:500]}")
             except (urllib.error.URLError, TimeoutError, ConnectionError) as e:
+                if guarded:
+                    if isinstance(e, TimeoutError) or isinstance(getattr(e, "reason", None), TimeoutError):
+                        raise InteractiveDeadlineExceeded("Interactive Gemini request timed out.") from e
+                    remaining_interactive_time()
+                    raise ProviderError(f"network error: {e}") from e
                 if attempts <= self.max_http_retries:
                     self.wait_or_stop(min(2 ** attempts + random.random(), 60))
                     continue
@@ -388,12 +425,15 @@ class GeminiNativeClient(ChatClient):
             gc["topP"] = payload["top_p"]
         if "seed" in payload:
             gc["seed"] = payload["seed"]
-        if (payload.get("response_format") or {}).get("type") == "json_object":
+        response_format = payload.get("response_format") or {}
+        if response_format.get("type") in ("json_object", "json_schema"):
             gc["responseMimeType"] = "application/json"
-        # reasoning_effort (low/medium/high) -> Gemini 3 thinkingLevel; without it Gemini thinks at its default (slow)
+        if response_format.get("type") == "json_schema":
+            gc["responseJsonSchema"] = response_format["json_schema"]["schema"]
         effort = payload.get("reasoning_effort")
+        fixed = self.model_cfg.get("fixed_gemini_thinking", False)
         if effort and not getattr(self, "no_thinking_level", False):
-            gc["thinkingConfig"] = {"thinkingLevel": str(effort).lower(), "includeThoughts": True}
+            gc["thinkingConfig"] = {"thinkingLevel": str(effort).lower(), "includeThoughts": not fixed}
         body = {"contents": contents, "generationConfig": gc}
         if sys_txt:
             body["systemInstruction"] = {"parts": [{"text": sys_txt}]}
@@ -402,13 +442,13 @@ class GeminiNativeClient(ChatClient):
             req = urllib.request.Request(f"{self.base_url}/models/{payload['model']}:generateContent",
                                          data=json.dumps(b).encode("utf-8"),
                                          headers={"Content-Type": "application/json", **self._auth()}, method="POST")
-            with urllib.request.urlopen(req, timeout=self.timeout) as r:
+            with urllib.request.urlopen(req, timeout=self.request_timeout()) as r:
                 return json.loads(r.read().decode("utf-8"))
 
         try:
             data = send(body)
         except urllib.error.HTTPError as e:
-            if e.code != 400 or "thinkingConfig" not in gc:
+            if fixed or interactive_deadline.get() is not None or e.code != 400 or "thinkingConfig" not in gc:
                 raise
             # this model does not accept thinkingLevel: remember that and resend without it
             self.no_thinking_level = True

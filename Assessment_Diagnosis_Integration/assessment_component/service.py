@@ -6,6 +6,7 @@ from pathlib import Path
 from uuid import uuid4
 
 from .harness.util import ROOT, dump_json, load_json
+from .harness.providers import InteractiveDeadlineExceeded
 from .run import EXCLUDED_TOPICS, build_client, interview
 
 
@@ -58,7 +59,7 @@ class AssessmentService:
         with session_lock(folder):
             return self._current(folder, load_json(folder/"inputs.json"))
 
-    def _current(self, folder, data):
+    def _current(self, folder, data, on_finalizing=None):
         if data["mock"] != self.mock:
             raise ValueError("Use the same live or mock mode as the original session.")
         path = folder/"current.json"
@@ -66,9 +67,9 @@ class AssessmentService:
             result = load_json(path)
             if result["accepted_replies"] == len(data["replies"]):
                 return result
-        return self._advance(folder, data)
+        return self._advance(folder, data, on_finalizing)
 
-    def submit_reply(self, session_id, *, question_id, text):
+    def submit_reply(self, session_id, *, question_id, text, on_finalizing=None):
         folder = self._folder(session_id)
         if not isinstance(text, str) or not text.strip() or not isinstance(question_id, str):
             raise ValueError("Supply the displayed question ID and a nonempty reply.")
@@ -80,16 +81,18 @@ class AssessmentService:
             if question_id in data["replies"]:
                 if data["replies"][question_id] != text:
                     raise ValueError("A different reply was already accepted for this question.")
-                return self._current(folder, data)
+                return self._current(folder, data, on_finalizing)
             result = self._current(folder, data)
             if result["state"] != "awaiting_reply" or question_id != result["question_id"]:
                 raise ValueError("Reply to the currently displayed question.")
             data["replies"][question_id] = text
             dump_json(folder/"inputs.json", data)
-            return self._advance(folder, data)
+            return self._advance(folder, data, on_finalizing)
 
-    def _advance(self, folder, data):
-        status = interview(folder, data["name"], data["replies"], self.cfg, self.client, self.prompts, self.model, self.mock)
+    def _advance(self, folder, data, on_finalizing=None):
+        status = interview(folder, data["name"], data["replies"], self.cfg, self.client, self.prompts, self.model, self.mock, on_finalizing=on_finalizing)
+        if status["state"] == "interactive_timeout":
+            raise InteractiveDeadlineExceeded("Interactive reply deadline exceeded.")
         if status["state"] not in ("awaiting_reply","complete"):
             raise RuntimeError(f"Assessment {status['state']}. Inspect status.json and retry the same session.")
         last = load_json(folder/"transcript.json")[-1]
