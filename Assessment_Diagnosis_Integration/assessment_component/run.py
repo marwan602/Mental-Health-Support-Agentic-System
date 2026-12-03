@@ -3,12 +3,16 @@ import json
 import re
 from datetime import datetime, timezone
 from pathlib import Path
+from time import monotonic, perf_counter
 
 
 from .coverage import TOPICS, REPORTED, TERMINAL, eligible_topics
-from .harness.providers import ChatClient, GeminiNativeClient, LLMCaller, ProviderError, QuotaExhausted, Response, ResponseCache
+from .harness.providers import (
+    ChatClient, GeminiNativeClient, InteractiveDeadlineExceeded, LLMCaller, ProviderError,
+    QuotaExhausted, Response, ResponseCache, interactive_deadline, remaining_interactive_time,
+)
 from .harness.runlog import EventLog
-from .harness.util import ROOT, dump_json, load_json, write_text_atomically
+from .harness.util import ROOT, dump_json, load_json, sha256_obj, write_text_atomically
 from .handoff import CARE_FIELDS, PROTOCOL, build_handoff, checked_context, empty_notes
 
 
@@ -23,6 +27,13 @@ BARE_DECLINE = re.compile(
     r"i (?:(?:don't|do not) want to|prefer not to) (?:answer|discuss|talk about)(?: (?:it|this|that)(?: question)?)?|"
     r"(?:please |can we |let's )?skip(?: (?:it|that|this|this question|that question))?)(?: please)?[.!?]?", re.I)
 BARE_STOP = re.compile(r"(?:stop|please stop|i (?:want|would like) to stop)[.!]?", re.I)
+EXPLICIT_DURATION = re.compile(
+    r"\b(?:for (?:the (?:past|last) )?|over the (?:past|last) )"
+    r"(?:(?:a|an|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|\d+) )?"
+    r"(?:hours?|days?|weeks?|months?|years?)\b", re.I,
+)
+
+
 def nonempty(value):
     return isinstance(value, str) and bool(value.strip())
 
@@ -230,6 +241,9 @@ class MockClient:
 
 
 def build_client(cfg, model, mock):
+    if cfg.get("structured_gemini") and not mock:
+        from .gemini_profile import build_structured_client
+        return build_structured_client(cfg, model, mock)
     if mock:
         return MockClient()
     provider = cfg["providers"][model["provider"]]
@@ -241,12 +255,17 @@ class AwaitingReply(Exception):
     """The host application must supply the next fictional reply."""
 
 
-def interview(folder, name, replies, cfg, assessor, prompts, model, mock):
+def interview(folder, name, replies, cfg, assessor, prompts, model, mock, on_finalizing=None):
+    timeout = cfg.get("interactive_timeout_s")
+    turn_deadline = monotonic() + timeout if timeout is not None and not mock else None
     folder.mkdir(parents=True, exist_ok=True)
     prior = load_json(folder / "transcript.json") if (folder / "transcript.json").is_file() else []
     history, evidence, asked, decisions = [], [], [], []
     coverage = {}
     unrelated_streak = 0
+    proposed_plan = None
+    bare_stop_only = False
+    sparse_summary = None
     label_ids = {label["label_id"] for label in cfg["allowed_labels"]}
     scope = {"population": "Fictional adults aged 18 and older", "possible_formulations":cfg["allowed_labels"]}
     from uuid import uuid4
@@ -255,6 +274,11 @@ def interview(folder, name, replies, cfg, assessor, prompts, model, mock):
     params = {"temperature":model["temperature"], "max_tokens":model["max_tokens"],
               "seed":cfg["seed"] if model.get("send_seed", True) else None}
     caller = LLMCaller(assessor, model, log, cache, params)
+    fast_caller = None
+    fast_model = cfg.get("fast_interviewer")
+    if fast_model and not mock:
+        fast_caller = LLMCaller(build_client(cfg, fast_model, mock), fast_model, log, cache,
+                                {**params, "max_tokens": fast_model["max_tokens"]}, max_repairs=0)
     previous = load_json(folder / "status.json") if (folder / "status.json").is_file() else {}
     status = {"state": "running", "mock": mock, "case": folder.name, "model": model["model_id"],
               "started": previous.get("started", datetime.now(timezone.utc).isoformat())}
@@ -270,8 +294,113 @@ def interview(folder, name, replies, cfg, assessor, prompts, model, mock):
             save_dialogue(folder, history)
         return row
 
-    def call(role, payload, check):
-        system = prompts[role]
+    def call(role, payload, check, *, alternate_caller=None):
+        guarded = turn_deadline is not None and role in (
+            "opening_followup", "extractor", "planner", "conversation",
+        )
+        if role == "opening_followup":
+            system = """You are the joint evidence extractor and follow-up writer for a fictional adult interview.
+Read the latest patient reply. The interviewer message supplies context but is not evidence.
+Return exactly this JSON structure. Angle brackets describe values, never output the placeholders.
+{
+  "extraction": {
+    "updates": [{"topic":"<one reported fact>", "status":"reported_present", "time_reference":null,
+      "attributes":{}, "quote":"<verbatim excerpt>", "message_id":"<latest patient ID>",
+      "context_message_ids":[], "related_finding_id":null}],
+    "coverage_updates": [{"topic":"<supplied topic ID>", "status":"partial", "quote":"<verbatim excerpt>"}],
+    "reply_route":"engaged", "stop_quote":null
+  },
+  "plan": {
+    "action":"ask", "topic":"<eligible topic ID>", "information_goal":"<one missing detail>",
+    "listening_quote":null, "reason":"<why this detail matters>", "evidence_ids":[],
+    "wording":{"acknowledgment":"", "question":"<one short question?>"}
+  }
+}
+Give a separate update for each distinct reported symptom, timing, consequence or context detail.
+When the patient reports both a difficulty and its effect on a daily activity, record the difficulty
+and the concrete effect separately. Preserve explicit links, uncertainty, denials and stated times.
+Use reported_absent for a denial or unclear for uncertainty. Do not fill unknown attributes.
+Set time_reference to null by default. Copy a time phrase only when the same finding's quote
+explicitly says when or for how long the fact occurred. For example, "since Tuesday" is timing.
+A count of missed meetings, or an effect on work, is not timing. Do not carry a time phrase
+from a different fact into another finding.
+Use exact patient excerpts, including punctuation and contractions when present in the excerpt.
+Use empty arrays when no evidence or coverage applies. Record each relevant coverage topic at most once.
+Every coverage_updates status must be exactly one of: answered, partial, unknown, declined.
+Use answered for a useful answer, partial for an unresolved material detail, unknown or declined only
+when explicitly stated about that topic. Leave other topics unmarked. Use unrelated only for a clear
+digression with no participation preference or evidence, and leave extraction arrays empty for it.
+For an explicit request to end the interview, set stop_quote to the exact request and plan to null.
+Otherwise pick an eligible topic still unresolved after the proposed coverage updates. Use what the person
+just described to choose a specific missing detail. For a reported duration, ask about something still
+unknown, such as frequency or course. For a reported impact, ask for a concrete example if it is missing.
+Use evidence IDs f0001, f0002, etc. in extraction order to cite relevant updates.
+Use null and an empty acknowledgment, or select an exact patient excerpt and reflect it in one plain
+sentence without inferring feelings or causes. Ask one neutral, natural question of at most 25 words
+with exactly one question mark. Avoid question lists, clinical labels, questionnaires and safety screening.
+"""
+        else:
+            system = prompts[role]
+        if role == "synthesis" and cfg.get("compact_synthesis"):
+            system += "\nOmitted coverage topics are unresolved. Omitted optional finding fields are null or empty."
+        if role == "synthesis" and bare_stop_only:
+            system += (
+                "\nThe controller determined that the interview ended on a bare stop after one "
+                "brief substantive reply and limited coverage. Use INSUFFICIENT_INFORMATION. "
+                "Cite the reported symptoms and effects and state what remains unknown."
+            )
+        if cfg.get("grounded_fast_final") and role == "synthesis":
+            system += (
+                "\nSelect the label before drafting the summary. A brief interview with one or two "
+                "symptoms, even when one is low mood or low interest and work is affected, does not "
+                "establish a major depressive episode. Duration and impairment alone cannot replace "
+                "a supported symptom pattern. Select INSUFFICIENT_INFORMATION when information is too "
+                "limited to distinguish explanations. Cite the primary symptom and any supported impact "
+                "or timing even for that label. Preserve reported timing without adding frequency. "
+                "A request to stop conveys only the person's choice to end the interview."
+            )
+        if cfg.get("grounded_fast_final") and role == "final_review":
+            system += (
+                "\nAddress the patient as 'you'. Preserve the main symptom, any explicit duration "
+                "and a concrete impact when stated, including reported numbers. If the draft label "
+                "is INSUFFICIENT_INFORMATION, explain what is unclear without naming a disorder as "
+                "the likely explanation. A request to stop never implies severity, cause, care "
+                "preferences or lack of interest in support. Base material gaps on earlier "
+                "clinical content, not the stop request itself. Do not reassign the cause of an "
+                "effect. If the patient explicitly said what caused an impact, preserve that link "
+                "and avoid assigning it to a different symptom. Avoid adding what the patient values. Use 'how often' to express an "
+                "unknown frequency. Avoid 'constant', 'constantly', 'always', 'all the time', "
+                "'every single day' and 'nonstop' unless those are the patient's own words."
+            )
+        if role == "final_review" and sparse_summary is not None:
+            system = (
+                "The reviewed summary is supplied in synthesis.summary. Copy all three fields "
+                "verbatim for this sparse interview. Cite the single patient turn in both source "
+                "lists. Review every supplied care item and any material gaps using the detailed "
+                "rules below. A gap must use a supplied topics key and an exact patient quote. "
+                "Return an empty material_gaps list if no gap qualifies.\n\n" + system
+            )
+        if role == "care_context" and cfg.get("strict_fast_final"):
+            system += (
+                '\nMost fields may have no evidence. Begin with {"items":[],"concern_ids":[],'
+                '"function_ids":[],"next_step":null} and add only directly supported entries. '
+                'A symptom or missed work by itself does not establish any care field. '
+                'A bare request to stop the interview is not a care preference or a next-step choice. '
+                'Copy each quote exactly from its own patient message and verify that message ID. '
+                'Pick a relevant existing finding ID for the clinical presenting concern, and an '
+                'existing finding ID for any stated work or daily-function effect. These IDs can '
+                'be present even if items is empty. Do not claim that the patient values an '
+                'activity unless they said so. An account of losing interest is a symptom. '
+                'Only use goals when the quote explicitly describes a desired change.'
+            )
+        if role == "planner" and cfg.get("combined_question") and not mock:
+            system += (
+                "\nIn addition to your usual fields, for ask you may return a wording object "
+                "with acknowledgment and question strings. Acknowledge only facts the person "
+                "gave, without inventing emotions, and ask one natural, answerable question "
+                "of at most 25 words with one question mark, in the language of the reply. "
+                "If wording is uncertain, omit it. Never include wording for finish."
+            )
         payload = {**payload, "scope": scope}
         log.write("agent_input", role=role, input=payload)
         if role == "conversation":
@@ -284,7 +413,88 @@ def interview(folder, name, replies, cfg, assessor, prompts, model, mock):
             check(obj)
             return []
 
-        result, details = caller.call_json(role, system, payload, validator, context=payload)
+        def measured(active):
+            started = perf_counter()
+            outcome = "exception"
+            category = None
+            status_code = None
+            deadline_token = interactive_deadline.set(turn_deadline) if guarded else None
+            try:
+                remaining_interactive_time()
+                result, details = active.call_json(role, system, payload, validator, context=payload)
+                remaining_interactive_time()
+                outcome = "accepted" if result is not None else "validation_failed"
+                return result, details
+            except ProviderError as error:
+                outcome = "provider_error"
+                message = str(error).lower()
+                match = re.match(r"http (\d{3}):", message)
+                if match:
+                    status_code = int(match[1])
+                    category = "http_rejected"
+                elif isinstance(error, QuotaExhausted):
+                    status_code = 429
+                    category = "rate_or_quota"
+                elif "timed out" in message or "timeout" in message:
+                    category = "timeout"
+                elif message.startswith("network error"):
+                    category = "network"
+                elif "too large" in message or "request needs about" in message:
+                    category = "request_size"
+                else:
+                    category = "unclassified_provider_error"
+                raise
+            finally:
+                if deadline_token is not None:
+                    interactive_deadline.reset(deadline_token)
+                active.log.write("stage_timing", role=role, model=active.cfg["model_id"],
+                          outcome=outcome, category=category, http_status=status_code,
+                          start_monotonic_ms=round(started * 1000, 3),
+                          end_monotonic_ms=round(perf_counter() * 1000, 3),
+                          ms=round((perf_counter() - started) * 1000, 1))
+
+        active_caller = alternate_caller if alternate_caller is not None else caller
+        routed = None
+        if fast_caller is not None and role in ("extractor", "planner", "conversation", "opening_followup"):
+            routed = fast_caller
+        elif role in cfg.get("fast_final_roles", ()) and not mock:
+            final_model = cfg["fast_final_model"]
+            routed = LLMCaller(build_client(cfg, final_model, mock), final_model,
+                               active_caller.log, active_caller.cache,
+                               {**params, "max_tokens": final_model["max_tokens"]},
+                               max_repairs=int(cfg.get("strict_fast_final", False)))
+        if routed is not None:
+            route = {"role": role, "system": system, "payload": payload}
+            if routed is not fast_caller:
+                route["model"] = routed.cfg["model_id"]
+            route_key = sha256_obj(route)
+            fallback_marker = folder / f"fast_fallback_{route_key}.json"
+            if guarded or not fallback_marker.exists():
+                try:
+                    result, details = measured(routed)
+                except ProviderError as error:
+                    if guarded:
+                        raise
+                    reason = type(error).__name__
+                else:
+                    if result is not None:
+                        if routed is not fast_caller:
+                            active_caller.usage.update(routed.usage)
+                            active_caller.models_returned.update(routed.models_returned)
+                        return result
+                    reason = "validation"
+                if guarded:
+                    routed.log.write("interactive_validation_exhausted", role=role)
+                    if role == "opening_followup":
+                        return None
+                    raise InteractiveDeadlineExceeded(
+                        f"Fast {role} did not produce a validated result within the interactive budget."
+                    )
+                dump_json(fallback_marker, {"reason": reason})
+                routed.log.write("fast_fallback", role=role, reason=reason)
+        if role == "opening_followup":
+            return None
+        result, details = measured(active_caller)
         if result is None:
             if role == "conversation":
                 log.write("wording_returned", target_id=target_id, errors=details["errors"])
@@ -295,7 +505,7 @@ def interview(folder, name, replies, cfg, assessor, prompts, model, mock):
         return result
 
     def extract(reply, pending_topic):
-        nonlocal unrelated_streak
+        nonlocal unrelated_streak, proposed_plan
         def check(obj):
             fields(obj, "updates coverage_updates reply_route stop_quote")
             require(obj["reply_route"] in ("engaged", "unrelated", "unclear_choice"), "Invalid reply route.")
@@ -336,14 +546,32 @@ def interview(folder, name, replies, cfg, assessor, prompts, model, mock):
                 limit = "declined"
             elif BARE_UNKNOWN.fullmatch(normalized):
                 limit = "unknown"
-        if limit:
+        if cfg.get("local_bare_stop") and pending_topic and BARE_STOP.fullmatch(normalized):
+            updates = {"updates": [], "coverage_updates": [], "reply_route": "engaged",
+                       "stop_quote": reply["text"]}
+            check(updates)
+            log.write("local_stop_extraction", role="extractor", message_id=reply["message_id"])
+        elif limit:
             updates = {"updates": [], "coverage_updates": [{"topic": pending_topic, "status": limit,
                        "quote": reply["text"]}], "reply_route": "engaged", "stop_quote": None}
             log.write("participation_limit", message_id=reply["message_id"], topic=pending_topic, status=limit)
         else:
-            updates = call("extractor", {"history": history, "evidence": evidence,
+            payload = {"history": history, "evidence": evidence,
                        "latest_patient_message_id": reply["message_id"], "pending_topic": pending_topic,
-                       "topics": TOPICS, "coverage": coverage, "knowledge": cfg["knowledge"]}, check)
+                       "topics": TOPICS, "coverage": coverage, "knowledge": cfg["knowledge"]}
+            updates = None
+            if cfg.get("single_opening_followup") and fast_caller is not None and len(history) == 2:
+                def check_combined(obj):
+                    fields(obj, "extraction plan")
+                    check(obj["extraction"])
+
+                combined = call("opening_followup", {**payload, "eligible_topics": eligible_topics(
+                    coverage, asked, 1)}, check_combined)
+                if combined is not None:
+                    updates = combined["extraction"]
+                    proposed_plan = combined["plan"]
+            if updates is None:
+                updates = call("extractor", payload, check)
         for update in updates["updates"]:
             evidence.append({**update, "finding_id": f"f{len(evidence)+1:04}"})
         for entry in updates["coverage_updates"]:
@@ -370,6 +598,8 @@ def interview(folder, name, replies, cfg, assessor, prompts, model, mock):
         return ids_valid(ids, {f["finding_id"] for f in evidence})
 
     def plan_check(obj):
+        if cfg.get("combined_question") and not mock and isinstance(obj, dict):
+            obj = {key: value for key, value in obj.items() if key != "wording"}
         fields(obj, "action topic information_goal listening_quote reason evidence_ids")
         quote = obj["listening_quote"]
         require(quote is None or (obj["action"] == "ask" and nonempty(quote) and quote in history[-1]["text"]),
@@ -396,6 +626,8 @@ def interview(folder, name, replies, cfg, assessor, prompts, model, mock):
         fields(obj, "summary provisional_label rationale supporting_finding_ids alternatives missing_information")
         summary = patient_summary(obj["summary"])
         require(obj["provisional_label"] in label_ids, "Invalid provisional label.")
+        require(not bare_stop_only or obj["provisional_label"] == "INSUFFICIENT_INFORMATION",
+                "Use INSUFFICIENT_INFORMATION for this explicitly stopped interview with sparse evidence.")
         require("?" not in summary,
                 "End the provisional summary with a statement, without a question.")
         require(not re.search(r"\bone (?:possible explanation|possibility) is\b", summary, re.I),
@@ -441,19 +673,46 @@ def interview(folder, name, replies, cfg, assessor, prompts, model, mock):
             priority = ("presenting_pattern" if "presenting_pattern" in eligible
                         and coverage["presenting_pattern"]["status"] == "partial"
                         and not any(goal["topic"] == "presenting_pattern" for goal in asked) else None)
-            plan = call("planner", {"history": history, "evidence": evidence, "asked_targets": asked,
-                        "topics": TOPICS, "coverage": coverage, "eligible_topics": eligible,
-                        "priority_topic": priority,
-                        "partly_answered_topics": [t for t in eligible if coverage.get(t, {}).get("status") == "partial"],
-                        "remaining_turns": cfg["max_followups"] - followups,
-                        "knowledge": cfg["knowledge"]}, plan_check)
+            plan, proposed_plan = proposed_plan, None
+            if plan is not None:
+                try:
+                    plan_check(plan)
+                    require(plan["action"] == "ask", "The opening follow-up must ask a question.")
+                    fields(plan.get("wording"), "acknowledgment question")
+                    target_id = f"q{attempt+1:03}"
+                    validate_follow_up({**plan["wording"], "status": "send", "target_id": target_id},
+                                       target_id, history, plan["listening_quote"])
+                except (ValueError, TypeError):
+                    log.write("fast_fallback", role="opening_followup", reason="plan_or_wording_validation")
+                    plan = None
+            elif cfg.get("single_opening_followup") and len(history) == 2 and fast_caller is not None:
+                log.write("opening_plan_unavailable")
+            if plan is None:
+                plan = call("planner", {"history": history, "evidence": evidence, "asked_targets": asked,
+                            "topics": TOPICS, "coverage": coverage, "eligible_topics": eligible,
+                            "priority_topic": priority,
+                            "partly_answered_topics": [t for t in eligible if coverage.get(t, {}).get("status") == "partial"],
+                            "remaining_turns": cfg["max_followups"] - followups,
+                            "knowledge": cfg["knowledge"]}, plan_check)
+            wording = plan.pop("wording", None) if cfg.get("combined_question") and not mock else None
             decisions.append({"after_turn":history[-1]["message_id"], **plan})
             dump_json(folder / "planner_decisions.json", decisions)
             if plan["action"] == "finish":
                 end_reason = "planner_finish"
                 break
             target = {**plan, "target_id": f"q{attempt+1:03}"}
-            message = speak(target)
+            message = None
+            if isinstance(wording, dict) and set(wording) == {"acknowledgment", "question"}:
+                proposal = {**wording, "status": "send", "target_id": target["target_id"]}
+                try:
+                    validate_follow_up(proposal, target["target_id"], history, target["listening_quote"])
+                except (ValueError, TypeError):
+                    log.write("combined_wording", accepted=False, target_id=target["target_id"])
+                else:
+                    message = proposal
+                    log.write("combined_wording", accepted=True, target_id=target["target_id"])
+            if message is None:
+                message = speak(target)
             asked.append({**target, "status": "sent" if message["status"] == "send" else "returned",
                           "answer_count": followups + 1})
             decisions[-1]["delivery"] = message["status"]
@@ -471,28 +730,182 @@ def interview(folder, name, replies, cfg, assessor, prompts, model, mock):
             end_reason = "patient_stop"
         elif end_reason != "no_interview_direction" and followups == cfg["max_followups"]:
             end_reason = "question_budget"
-        synthesis = call("synthesis", {"history": history, "evidence": evidence, "end_reason": end_reason,
-                         "coverage": {t: coverage.get(t, {"status": "unresolved"}) for t in TOPICS},
-                         "allowed_labels": cfg["allowed_labels"], "knowledge": cfg["knowledge"]}, synthesis_check)
+        patient_turns = [turn for turn in history if turn["speaker"] == "patient"]
+        if on_finalizing is not None:
+            on_finalizing(patient_turns, end_reason)
+        generic_topics = {"main_concern", "presenting_pattern", "timing", "daily_impact"}
+        documented_topics = {topic for topic, entry in coverage.items()
+                             if entry["status"] in ("answered", "partial")} - generic_topics
+        sparse_topics = {"mood", "interest", "sleep", "energy", "appetite",
+                         "concentration", "self_view", "movement"}
+        bare_stop_only = (
+            cfg.get("grounded_fast_final", False) and end_reason == "patient_stop"
+            and len(patient_turns) == 2 and len(patient_turns[0]["text"].split()) <= 30
+            and BARE_STOP.fullmatch(patient_turns[-1]["text"].strip().replace("’", "'"))
+            and len(documented_topics) <= 2 and documented_topics <= sparse_topics
+        )
+        if cfg.get("restore_quoted_durations"):
+            for finding in evidence:
+                reference = finding["time_reference"]
+                if reference and EXPLICIT_DURATION.search(f"for {reference}"):
+                    if reference.casefold() not in finding["quote"].casefold():
+                        finding["time_reference"] = None
+                        log.write("unquoted_duration_removed", role="extractor",
+                                  finding_id=finding["finding_id"], time_reference=reference)
+                if (finding["time_reference"] is None
+                        and finding["topic"] not in {"daily_impact", "work_impact", "functional_impact"}):
+                    durations = EXPLICIT_DURATION.findall(finding["quote"])
+                    if len(durations) == 1:
+                        finding["time_reference"] = durations[0]
+                        log.write("restored_quoted_duration", role="extractor",
+                                  finding_id=finding["finding_id"], time_reference=durations[0])
+            dump_json(folder / "evidence.json", evidence)
+        synthesis_inputs = {"history": history, "evidence": evidence, "end_reason": end_reason,
+                            "coverage": {t: coverage.get(t, {"status": "unresolved"}) for t in TOPICS},
+                            "allowed_labels": cfg["allowed_labels"], "knowledge": cfg["knowledge"]}
+        if cfg.get("compact_synthesis"):
+            # Keep source text, identifiers and meaningful finding metadata.
+            # Missing optional finding fields represent null or empty values.
+            synthesis_inputs["history"] = [
+                {key: turn[key] for key in ("message_id", "speaker", "text")} for turn in history
+            ]
+            synthesis_inputs["evidence"] = [
+                {key: value for key, value in finding.items() if value not in (None, [], {})}
+                for finding in evidence
+            ]
+            synthesis_inputs["coverage"] = coverage
+        clinical_history = history
+        if bare_stop_only:
+            # Keep the procedural stop in the transcript and stop reason, and keep
+            # every substantive source turn available to all three final roles.
+            clinical_history = history[:-1]
+            synthesis_inputs["history"] = [
+                turn for turn in synthesis_inputs["history"]
+                if turn["message_id"] != patient_turns[-1]["message_id"]
+            ]
+            opening_reply = patient_turns[0]
+            sparse_summary = {
+                "experience": f'You said, “{opening_reply["text"]}”',
+                "meaning": "We did not get to explore how this has varied or whether anything else has changed.",
+                "impression": "There is too little information from this conversation to tell what is behind these changes.",
+            }
+        care_inputs = {"history": clinical_history, "evidence": evidence, "care_fields": CARE_FIELDS,
+                       "assessment_end_reason": end_reason, "knowledge": None}
+
+        def validate_care(obj):
+            checked_context(obj, history, evidence)
+            if not cfg.get("grounded_fast_final"):
+                return
+            choices = [*obj["items"], obj["next_step"]]
+            require(not any(row and BARE_STOP.fullmatch(row["quote"].strip().replace("’", "'"))
+                            for row in choices),
+                    "An exact request to stop the interview supplies no care item or next-step choice.")
+
+        def generate_care():
+            # The parallel worker owns its cache and provider client. Keep its
+            # event output separate so concurrent requests never interleave writes.
+            worker_log = EventLog(folder / f"events_care_{uuid4().hex}.jsonl")
+            worker_cache = ResponseCache(folder / "care_responses.jsonl")
+            try:
+                worker_client = build_client(cfg, model, mock)
+                worker = LLMCaller(worker_client, model, worker_log, worker_cache, params)
+                result = call("care_context", care_inputs, validate_care,
+                              alternate_caller=worker)
+                return result, worker
+            finally:
+                worker_cache.close()
+                worker_log.close()
+
+        if cfg.get("parallel_final"):
+            from concurrent.futures import ThreadPoolExecutor
+
+            with ThreadPoolExecutor(max_workers=1) as pool:
+                care_job = pool.submit(generate_care)
+                synthesis = call("synthesis", synthesis_inputs, synthesis_check)
+                notes, worker = care_job.result()
+            caller.usage.update(worker.usage)
+            caller.models_returned.update(worker.models_returned)
+        else:
+            synthesis = call("synthesis", synthesis_inputs, synthesis_check)
         gaps = in_scope_gaps(synthesis["missing_information"], coverage)
         if len(gaps) != len(synthesis["missing_information"]):
             log.write("scope_filter", omitted_missing_information=len(synthesis["missing_information"])-len(gaps))
         synthesis = {**synthesis, "missing_information":gaps}
         label_names = {entry["label_id"]: entry["name"] for entry in cfg["allowed_labels"]}
-        notes = call("care_context", {"history":history, "evidence":evidence, "care_fields":CARE_FIELDS,
-                     "assessment_end_reason":end_reason, "knowledge":None},
-                     lambda obj: checked_context(obj, history, evidence))
+        if not cfg.get("parallel_final"):
+            notes = call("care_context", care_inputs, validate_care)
+        if cfg.get("grounded_fast_final"):
+            for output, topics in (
+                ("concern_ids", {"main_concern", "presenting_concern", "mood", "interest", "sleep"}),
+                ("function_ids", {"daily_impact", "work_impact", "functional_impact"}),
+            ):
+                if not notes[output]:
+                    notes[output] = [finding["finding_id"] for finding in evidence
+                                     if finding["topic"] in topics
+                                     and finding["status"] == "reported_present"]
+                if not notes[output]:
+                    # Extractors may use free-text finding topics. The separately
+                    # validated coverage entry can still identify the exact quote.
+                    for topic in sorted(topics - {"main_concern"}):
+                        entry = coverage.get(topic, {})
+                        if entry.get("status") not in ("answered", "partial"):
+                            continue
+                        notes[output].extend(
+                            finding["finding_id"] for finding in evidence
+                            if finding["status"] == "reported_present"
+                            and finding["message_id"] == entry["message_id"]
+                            and finding["quote"] == entry["quote"]
+                        )
+                    notes[output] = list(dict.fromkeys(notes[output]))
+
+        if sparse_summary is not None:
+            anchored = {**synthesis, "summary": {**synthesis["summary"], **sparse_summary}}
+            try:
+                synthesis_check(anchored)
+            except ValueError:
+                # An arbitrary opening quote can contain questions or out-of-scope
+                # wording. In that case the review works from its ordinary draft.
+                sparse_summary = None
+            else:
+                synthesis = anchored
+
+        unsupported_care = []
+        if bare_stop_only:
+            # An opening about symptoms is not a question about care. Keep
+            # model-proposed items in order for review and require direct wording
+            # before accepting these especially easy-to-confuse fields.
+            care_cues = {
+                "goals": r"\b(?:want|wish|hope|would like|goal|aim|trying|need)\b|\bi['’]d like\b",
+                "reason_for_seeking_help": r"\b(?:came|here|seek\w*|help|visit|appointment|reach\w*|consult\w*)\b",
+                "coping_strategies": r"\b(?:cope|coping|helps?|manage|when|whenever|calm|distract\w*|trying|try)\b",
+            }
+            unsupported_care = [index for index, item in enumerate(notes["items"])
+                                if item["field"] in care_cues and item["status"] == "reported"
+                                and not re.search(care_cues[item["field"]], item["quote"], re.I)]
+
         def review_check(obj):
-            check_final_review(obj, history, notes["items"], gaps, coverage)
+            if sparse_summary is not None:
+                fields(obj, "summary source_turns omit_item_indices material_gaps")
+                patient_summary(obj["summary"])
+                obj["summary"].update(sparse_summary)
+            check_final_review(obj, clinical_history, notes["items"], gaps, coverage)
+            if unsupported_care:
+                obj["omit_item_indices"] = sorted(set(obj["omit_item_indices"]) | set(unsupported_care))
+                log.write("unsupported_care_omitted", role="final_review", indices=unsupported_care)
             synthesis_check({**synthesis, "summary":obj["summary"]})
             for field, ids in obj["source_turns"].items():
                 check_reflection(obj["summary"][field], [t["text"] for t in history if t["message_id"] in ids])
             check_impression(obj["summary"]["impression"])
+            if cfg.get("grounded_fast_final") and synthesis["provisional_label"] == "INSUFFICIENT_INFORMATION":
+                require(not re.search(
+                    r"\b(?:depress(?:ion|ive)|dysthymia|adjustment disorder|sleep disorder)\b",
+                    obj["summary"]["impression"], re.I),
+                    "Insufficient information: describe what is unresolved without suggesting a diagnosis.")
             closing_text = patient_summary(obj["summary"]).replace("’", "'")
             require(not re.search(r"\byou (?:do not|don't|cannot|can't) have (?:depression|(?:a |any )?(?:depressive|mental) disorder)\b|\b(?:we can|this|that) rules? out depression\b", closing_text, re.I),
                     "Describe the observed pattern and keep any conclusion about absence provisional.")
 
-        review = call("final_review", {"history":history, "synthesis":synthesis, "items":notes["items"],
+        review = call("final_review", {"history":clinical_history, "synthesis":synthesis, "items":notes["items"],
                       "end_reason":end_reason, "topics":TOPICS, "coverage":coverage, "knowledge":None}, review_check)
         notes = {**notes, "items":[row for i,row in enumerate(notes["items"]) if i not in review["omit_item_indices"]]}
         gap_review = [{"gap":gaps[row["index"]], **row} for row in review["material_gaps"]]
@@ -515,6 +928,8 @@ def interview(folder, name, replies, cfg, assessor, prompts, model, mock):
                       remaining_assessment_gaps=synthesis["missing_information"])
     except AwaitingReply:
         status.update(state="awaiting_reply")
+    except InteractiveDeadlineExceeded as error:
+        status.update(state="interactive_timeout", error=str(error))
     except QuotaExhausted as error:
         status.update(state="quota_limited", error=str(error))
     except KeyboardInterrupt:
@@ -526,6 +941,9 @@ def interview(folder, name, replies, cfg, assessor, prompts, model, mock):
         status["finished"] = datetime.now(timezone.utc).isoformat()
         status["models_returned"] = {"assessment": sorted(caller.models_returned)}
         status["usage"] = {"assessment": caller.usage}
+        if fast_caller is not None:
+            status["usage"]["fast_interviewer"] = fast_caller.usage
+            status["models_returned"]["fast_interviewer"] = sorted(fast_caller.models_returned)
         dump_json(folder / "status.json", status)
         log.write("interview_end", **status)
         log.close()

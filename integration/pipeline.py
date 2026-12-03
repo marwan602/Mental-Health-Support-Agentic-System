@@ -7,8 +7,10 @@ import sys
 from pathlib import Path
 from typing import Any, Callable, Optional
 
-from assessment_component import AssessmentService
+from assessment_component.gemini_profile import GeminiAssessmentService
+from assessment_component.harness.providers import InteractiveDeadlineExceeded
 from assessment_component.evaluate import evaluate
+from assessment_component.run import BARE_STOP
 
 from . import REPO_ROOT
 from .patient_record import (
@@ -18,8 +20,14 @@ from .patient_record import (
     load_record,
     save_record,
 )
-from .therapy_runner import TherapySession
-from .treatment_runner import generate_treatment_plan
+def TherapySession(*args, **kwargs):
+    from .therapy_runner import TherapySession as session
+    return session(*args, **kwargs)
+
+
+def generate_treatment_plan(*args, **kwargs):
+    from .treatment_runner import generate_treatment_plan as generate
+    return generate(*args, **kwargs)
 
 DEFAULT_RUNS_DIR = REPO_ROOT / "pipeline_runs"
 GATE_STOP_REASONS = {"patient_stop"}
@@ -107,7 +115,7 @@ def run_assessment_stage(
     """Run Stage 1 (AssessmentService) interactively and persist 01_assessment_handoff.json."""
     demo = record["demographics"]
     session_storage = run_dir / "assessment_session"
-    service = AssessmentService(session_storage, mock=False)
+    service = GeminiAssessmentService(session_storage, mock=False)
 
     output_fn("\n=== STAGE 1: ASSESSMENT & DIAGNOSIS ===")
     in_progress_sid = (record.get("assessment_meta") or {}).get("in_progress_session_id")
@@ -118,6 +126,13 @@ def run_assessment_stage(
         turn = service.start_session(fictional_name=demo["name"], age=demo["age"])
         record["assessment_meta"] = {"in_progress_session_id": turn["session_id"]}
         save_record(record_path, record)
+
+    def show_recap(patient_turns, end_reason):
+        output_fn("\nInterview complete. Preparing the reviewed assessment…")
+        recent = [row["text"].strip() for row in patient_turns
+                  if len(row["text"].strip()) <= 240 and not BARE_STOP.fullmatch(row["text"].strip())]
+        for excerpt in recent[-2:]:
+            output_fn(f"  You shared: {excerpt}")
 
     while turn["state"] == "awaiting_reply":
         output_fn(f"\nInterviewer: {turn['text']}")
@@ -134,8 +149,13 @@ def run_assessment_stage(
                 output_fn("Please enter a non-empty reply.")
                 continue
             try:
-                turn = service.submit_reply(turn["session_id"], question_id=turn["question_id"], text=reply)
+                turn = service.submit_reply(
+                    turn["session_id"], question_id=turn["question_id"], text=reply,
+                    on_finalizing=show_recap,
+                )
                 break
+            except InteractiveDeadlineExceeded:
+                output_fn("Question generation timed out. Resubmit the same reply to retry.")
             except ValueError as exc:
                 output_fn(f"Input rejected: {exc}")
 
@@ -444,7 +464,7 @@ def main(argv: Optional[list[str]] = None) -> int:
     args = build_parser().parse_args(argv)
 
     if args.stage == "assessment":
-        need_nvidia, need_google = True, False
+        need_nvidia, need_google = False, True
     elif args.stage == "treatment":
         need_nvidia = args.treatment_backend == "nvidia"
         need_google = args.treatment_backend == "gemini"
@@ -455,6 +475,9 @@ def main(argv: Optional[list[str]] = None) -> int:
         need_google = True  # Stage 3 always uses Gemma via Google API
 
     ensure_api_keys(need_nvidia=need_nvidia, need_google=need_google)
+
+    if args.stage in (None, "assessment") and not os.environ.get("GEMINI_API_KEY"):
+        os.environ["GEMINI_API_KEY"] = os.environ["GOOGLE_API_KEY"]
 
     run_pipeline(
         name=args.name,
