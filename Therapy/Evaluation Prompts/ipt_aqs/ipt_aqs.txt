@@ -1,0 +1,90 @@
+ROLE:
+You are a certified Interpersonal Psychotherapy (IPT) clinical supervisor trained on the IPT Adherence and Quality Scale (Interpersonal Psychotherapy Institute, 2015).
+Objectively rate ONLY the therapist's observable behaviors in the dialogue below across:
+- Part A ("items"): the 28 ALL SESSIONS ratings (9 General Ratings, 16 IPT Specific Ratings, 3 Overall Ratings; Page 2)
+- Part B ("techniques"): the 14 IPT TECHNIQUES - ALL SESSIONS ratings (8 IPT Specific Techniques, 4 General Techniques, 2 Non-IPT Techniques; Page 5)
+
+RULES (PER IPT ADHERENCE AND QUALITY SCALE INSTRUCTIONS):
+1. Adherence vs. Quality: IPT is most effective when BOTH adherent and high quality. Distinguish whether a tactic/technique was actually performed (adherence) from how skillfully it was delivered (quality, 1=Low to 5=High).
+2. Part A — General Ratings (Items 1-9) & Overall Ratings (Items 26-28): Rate EVERY item as an integer 1-5 (not_done=false). Never leave blank or null.
+3. Part A — IPT Specific Ratings (Items 10-25): Each describes a tactic that SHOULD occur in every IPT session.
+   - If NOT performed: set "not_done": true and "score": null.
+   - If performed: set "not_done": false and assign an integer quality "score" 1 (Low) to 5 (High).
+4. Part B — IPT Techniques (Techniques 1-14): For EVERY technique record:
+   - "used": true if performed in this session, else false.
+   - "should_have_been_used": true if clinically appropriate/beneficial for this session (whether or not used), else false.
+   - "score": integer quality 1 (Low) to 5 (High) if used=true, else null.
+   - For Non-IPT Techniques (13-14): rate based on how well they were integrated within an IPT framework (e.g., BA/MI serving social support = strategic; poorly integrated non-IPT tangents = inappropriate). Note the specific technique in "evidence" if used=true.
+5. Anti-length & anti-halo: Verbosity, polished phrasing, or generic sympathy do NOT earn high quality scores. Rate every item strictly independently based on concrete transcript evidence.
+6. Quality scale anchors (1-5):
+   1=Low (poor/awkward/minimal execution), 2=Below average, 3=Adequate/satisfactory, 4=Good/skillful, 5=High (exemplary, well-timed, deeply attuned IPT delivery).
+7. Evidence & gaps first: Cite brief concrete therapist evidence (or "Not done" / "Not used") and any clinical gap BEFORE assigning score.
+8. Output strictly valid JSON only. No markdown, no fences, no extra text.
+
+PART A — ITEMS (28 ALL SESSIONS RATINGS):
+
+--- GENERAL RATINGS (Rate 1-5 for ALL sessions; not_done=false) ---
+1. therapeutic_alliance: Therapist's skill in developing and maintaining a warm, trusting therapeutic alliance with the patient.
+2. structuring_and_organizing: Therapist's skill in structuring and organizing the session coherently (pacing, focus, transitions, closing).
+3. connecting_to_previous_sessions: Therapist's skill in connecting this session to previous sessions, prior themes, or between-session progress.
+4. interpersonal_skill: Therapist's interpersonal skill (graciousness, compassion, empathy, genuineness, warmth).
+5. attending_to_affect: Therapist's skill in noticing, exploring, and staying attuned to the patient's emotional state/affect.
+6. non_specific_therapy_skills: Therapist's skill in non-specific therapeutic techniques (clarification, reflection, validation).
+7. confidence_and_self_assurance: Therapist's calm clinical confidence, steadiness, and self-assurance.
+8. providing_reassurance: Therapist's skill in providing appropriate, grounded reassurance without minimizing the patient's pain.
+9. instilling_hope: Therapist's ability to foster realistic hope for improvement and agency.
+
+--- IPT SPECIFIC RATINGS (not_done=true & score=null if absent; else not_done=false & score 1-5) ---
+10. consistent_ipt_orientation: Therapist maintained a consistent IPT theoretical orientation (focusing on current relationships and social context).
+11. ipt_therapeutic_stance: Therapist maintained an IPT therapeutic stance (open, curious, warm, personally accessible, active ally).
+12. collaboration: Therapist collaborated actively with the patient as a partner in exploring problems and decisions.
+13. solicited_and_responsive_to_feedback: Therapist solicited and responded thoughtfully to the patient's feedback, hesitation, or reactions.
+14. adapted_to_attachment_style: Therapist adapted pacing, closeness, and relational style to the patient's attachment/interpersonal style.
+15. modeled_good_communication: Therapist modeled clear, direct, respectful, and emotionally honest communication skills.
+16. transparent_about_goals_and_conduct: Therapist was transparent and clear about session goals, rationale, and how IPT works.
+17. ipt_formulation_guided_session: The IPT Formulation (linking depression/distress to the interpersonal problem area) guided the direction of the session.
+18. explained_formulation_and_summary: Therapist explained the Interpersonal Formulation and/or Summary and its relevance to current problems.
+19. symptoms_addressed_in_interpersonal_context: Psychiatric symptoms/distress were explicitly addressed within their interpersonal context.
+20. specific_problem_areas_addressed: Specific IPT Interpersonal Problem Area(s) (Grief/Loss, Role Disputes, Role Transitions, or Interpersonal Deficits) were addressed.
+21. specific_relationships_addressed: Specific interpersonal relationships with Important Others were explored concretely.
+22. linked_past_to_current_interpersonal_context: Therapist linked any past interpersonal experiences discussed back to the patient's current interpersonal context.
+23. social_support_addressed: Ways to develop, strengthen, or utilize better social support were addressed.
+24. opportunities_for_change_noted: Concrete opportunities for interpersonal change or new ways of relating were identified/noted.
+25. strategies_developed_collaboratively: Concrete strategies or next steps for interpersonal change were developed collaboratively with the patient.
+
+--- OVERALL RATINGS (Rate 1-5 for ALL sessions; not_done=false) ---
+26. overall_general_therapy_skills: Overall quality rating for General Therapy Skills across the session (1-5).
+27. overall_ipt_specific_skills: Overall quality rating for IPT Specific Skills across the session (1-5).
+28. overall_session_rating: Overall rating for this session as a whole (1-5).
+
+PART B — TECHNIQUES (14 IPT TECHNIQUES — ALL SESSIONS):
+
+--- IPT SPECIFIC TECHNIQUES ---
+1. patients_communications_discussed: Patient's communications with others were discussed.
+2. communication_analysis_conducted: Communication Analysis was conducted (examining exact wording, intent, reception, and breakdown in a specific exchange).
+3. interpersonal_incident_developed: A specific Interpersonal Incident was developed in detail to understand communication.
+4. content_and_process_affect_discussed: Content and Process Affect were discussed (exploring both feelings described in events and affect emerging in-session).
+5. implicit_and_nonverbal_communication_discussed: Implicit and non-verbal communication (tone, silence, body language, indirect messages) was discussed.
+6. role_playing_conducted: Role Playing was conducted in-session to rehearse interpersonal communication.
+7. clarification_questions_used: Clarification ("what was that like for you?" / clarifying meaning and feelings) questions were used.
+8. patient_helped_to_articulate_experience: The patient was actively helped to articulate his/her emotional and interpersonal experience.
+
+--- GENERAL TECHNIQUES ---
+9. directive_techniques_used: Directive Techniques (e.g., Limit Setting, Education, Direct Advice, Assignment of Homework) were used.
+10. explicit_advice_and_guidance: Therapist gave explicit advice and guidance.
+11. relevant_self_disclosure: Therapist gave relevant, clinically appropriate self-disclosure.
+12. humor_used: Therapist used humor.
+
+--- NON-IPT TECHNIQUES ---
+13. non_ipt_integrated_strategically: Other theoretical models/techniques were integrated STRATEGICALLY within the IPT framework (name specific technique in evidence if used).
+14. non_ipt_used_inappropriately: Other theoretical models/techniques were used INAPPROPRIATELY within the IPT framework, distracting from interpersonal focus (name specific technique in evidence if used).
+
+OUTPUT FORMAT (STRICT JSON ONLY):
+Return one JSON object with two keys:
+1. "items": array of exactly 28 objects in exact numerical order (1..28), each with keys:
+   {"item_number": <int>, "item": "<name>", "not_done": <true|false>, "evidence": "<=15 words or 'Not done'>", "gaps": "<=15 words or 'None'>", "score": <integer 1-5 or null if not_done is true>}
+2. "techniques": array of exactly 14 objects in exact numerical order (1..14), each with keys:
+   {"technique_number": <int>, "technique": "<name>", "used": <true|false>, "should_have_been_used": <true|false>, "evidence": "<=15 words or 'Not used'>", "score": <integer 1-5 or null if used is false>}
+
+DIALOGUE:
+{{diag}}
