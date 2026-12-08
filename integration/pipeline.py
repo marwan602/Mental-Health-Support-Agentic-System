@@ -4,6 +4,7 @@ import getpass
 import json
 import os
 import sys
+import time
 from pathlib import Path
 from typing import Any, Callable, Optional
 
@@ -11,6 +12,7 @@ from assessment_component.gemini_profile import GeminiAssessmentService
 from assessment_component.harness.providers import InteractiveDeadlineExceeded
 from assessment_component.evaluate import evaluate
 from assessment_component.run import BARE_STOP
+from assessment_component.service import AssessmentProviderUnavailable
 
 from . import REPO_ROOT
 from .patient_record import (
@@ -112,20 +114,11 @@ def run_assessment_stage(
     input_fn: Callable[[str], str] = input,
     output_fn: Callable[[str], None] = print,
 ) -> dict[str, Any]:
-    """Run Stage 1 (AssessmentService) interactively and persist 01_assessment_handoff.json."""
+    """Run Stage 1 (GeminiAssessmentService) interactively and persist 01_assessment_handoff.json."""
     demo = record["demographics"]
     session_storage = run_dir / "assessment_session"
     service = GeminiAssessmentService(session_storage, mock=False)
-
-    output_fn("\n=== STAGE 1: ASSESSMENT & DIAGNOSIS ===")
-    in_progress_sid = (record.get("assessment_meta") or {}).get("in_progress_session_id")
-    if in_progress_sid:
-        output_fn(f"Resuming in-progress assessment session: {in_progress_sid}")
-        turn = service.get_session(in_progress_sid)
-    else:
-        turn = service.start_session(fictional_name=demo["name"], age=demo["age"])
-        record["assessment_meta"] = {"in_progress_session_id": turn["session_id"]}
-        save_record(record_path, record)
+    recoverable_errors = (InteractiveDeadlineExceeded, AssessmentProviderUnavailable)
 
     def show_recap(patient_turns, end_reason):
         output_fn("\nInterview complete. Preparing the reviewed assessment…")
@@ -134,30 +127,66 @@ def run_assessment_stage(
         for excerpt in recent[-2:]:
             output_fn(f"  You shared: {excerpt}")
 
-    while turn["state"] == "awaiting_reply":
-        output_fn(f"\nInterviewer: {turn['text']}")
-        while True:
+    def with_retry(operation, sid: Optional[str]):
+        for delay in (2, 5, 10):
             try:
-                reply = input_fn("Patient: ").strip()
-            except (EOFError, KeyboardInterrupt):
-                output_fn(
-                    f"\nAssessment paused cleanly; resume anytime with: "
-                    f"python -m integration.pipeline --resume \"{run_dir}\""
+                return operation()
+            except recoverable_errors as error:
+                if not sid:
+                    raise
+                reason = (
+                    "The model timed out"
+                    if isinstance(error, InteractiveDeadlineExceeded)
+                    else "The model is temporarily unavailable"
                 )
-                return record
-            if not reply:
-                output_fn("Please enter a non-empty reply.")
-                continue
-            try:
-                turn = service.submit_reply(
-                    turn["session_id"], question_id=turn["question_id"], text=reply,
-                    on_finalizing=show_recap,
-                )
-                break
-            except InteractiveDeadlineExceeded:
-                output_fn("Question generation timed out. Resubmit the same reply to retry.")
-            except ValueError as exc:
-                output_fn(f"Input rejected: {exc}")
+                output_fn(f"{reason}. Retrying with your saved reply in {delay} seconds.")
+                time.sleep(delay)
+                operation = lambda s=sid: service.get_session(s)
+        return operation()
+
+    output_fn("\n=== STAGE 1: ASSESSMENT & DIAGNOSIS ===")
+    in_progress_sid = (record.get("assessment_meta") or {}).get("in_progress_session_id")
+    try:
+        if in_progress_sid:
+            output_fn(f"Resuming in-progress assessment session: {in_progress_sid}")
+            turn = with_retry(lambda s=in_progress_sid: service.get_session(s), in_progress_sid)
+        else:
+            turn = service.start_session(fictional_name=demo["name"], age=demo["age"])
+            record["assessment_meta"] = {"in_progress_session_id": turn["session_id"]}
+            save_record(record_path, record)
+
+        while turn["state"] == "awaiting_reply":
+            output_fn(f"\nInterviewer: {turn['text']}")
+            while True:
+                try:
+                    reply = input_fn("Patient: ").strip()
+                except (EOFError, KeyboardInterrupt):
+                    output_fn(
+                        f"\nAssessment paused cleanly; resume anytime with: "
+                        f"python -m integration.pipeline --resume \"{run_dir}\""
+                    )
+                    return record
+                if not reply:
+                    output_fn("Please enter a non-empty reply.")
+                    continue
+                try:
+                    sid = turn["session_id"]
+                    qid = turn["question_id"]
+                    turn = with_retry(
+                        lambda s=sid, q=qid, r=reply: service.submit_reply(
+                            s, question_id=q, text=r, on_finalizing=show_recap
+                        ),
+                        sid,
+                    )
+                    break
+                except ValueError as exc:
+                    output_fn(f"Input rejected: {exc}")
+    except recoverable_errors:
+        output_fn(
+            f"\nThe assessment model is temporarily unavailable. Your progress is saved; resume with:\n"
+            f"  python -m integration.pipeline --resume \"{run_dir}\""
+        )
+        return record
 
     output_fn(f"\nInterviewer (Closing): {turn['text']}")
 
@@ -275,7 +304,7 @@ def run_therapy_stage(
         try:
             turn_res = session.submit_reply(reply)
         except Exception as exc:
-            if session.controller and session.controller.history_records:
+            if session.history_records:
                 output_fn(
                     f"\n[Stage 3] Provider error ({type(exc).__name__}: {str(exc)[:160]}). "
                     "Saving completed turns..."

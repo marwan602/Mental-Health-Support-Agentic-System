@@ -10,6 +10,10 @@ from .harness.providers import InteractiveDeadlineExceeded
 from .run import EXCLUDED_TOPICS, build_client, interview
 
 
+class AssessmentProviderUnavailable(RuntimeError):
+    """A temporary provider failure left the saved session ready to retry."""
+
+
 @contextmanager
 def session_lock(folder):
     with (folder / ".lock").open("a+b") as handle:
@@ -51,6 +55,8 @@ class AssessmentService:
         folder.mkdir(parents=True)
         with session_lock(folder):
             data = {"name":fictional_name.strip(),"age":age,"mock":self.mock,"replies":{}}
+            if self.cfg.get("optional_acknowledgment_fallback"):
+                data["responsive_followups"] = True
             dump_json(folder/"inputs.json", data)
             return self._advance(folder, data)
 
@@ -90,9 +96,12 @@ class AssessmentService:
             return self._advance(folder, data, on_finalizing)
 
     def _advance(self, folder, data, on_finalizing=None):
-        status = interview(folder, data["name"], data["replies"], self.cfg, self.client, self.prompts, self.model, self.mock, on_finalizing=on_finalizing)
+        cfg = {**self.cfg, "responsive_followups": data.get("responsive_followups", False)}
+        status = interview(folder, data["name"], data["replies"], cfg, self.client, self.prompts, self.model, self.mock, on_finalizing=on_finalizing)
         if status["state"] == "interactive_timeout":
             raise InteractiveDeadlineExceeded("Interactive reply deadline exceeded.")
+        if status["state"] == "failed" and re.match(r"ProviderError: HTTP (?:502|503|504)\b", status.get("error", "")):
+            raise AssessmentProviderUnavailable("The model provider is temporarily unavailable.")
         if status["state"] not in ("awaiting_reply","complete"):
             raise RuntimeError(f"Assessment {status['state']}. Inspect status.json and retry the same session.")
         last = load_json(folder/"transcript.json")[-1]

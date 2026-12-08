@@ -9,7 +9,7 @@ from time import monotonic, perf_counter
 from .coverage import TOPICS, REPORTED, TERMINAL, eligible_topics
 from .harness.providers import (
     ChatClient, GeminiNativeClient, InteractiveDeadlineExceeded, LLMCaller, ProviderError,
-    QuotaExhausted, Response, ResponseCache, interactive_deadline, remaining_interactive_time,
+    QuotaExhausted, Response, ResponseCache, gemini_http_timing, interactive_deadline, remaining_interactive_time,
 )
 from .harness.runlog import EventLog
 from .harness.util import ROOT, dump_json, load_json, sha256_obj, write_text_atomically
@@ -26,7 +26,12 @@ BARE_DECLINE = re.compile(
     r"(?:i(?:'d| would) (?:rather not|prefer not to)(?: (?:answer|say|talk about|discuss)(?: (?:it|that|this))?)?|"
     r"i (?:(?:don't|do not) want to|prefer not to) (?:answer|discuss|talk about)(?: (?:it|this|that)(?: question)?)?|"
     r"(?:please |can we |let's )?skip(?: (?:it|that|this|this question|that question))?)(?: please)?[.!?]?", re.I)
-BARE_STOP = re.compile(r"(?:stop|please stop|i (?:want|would like) to stop)[.!]?", re.I)
+BARE_STOP = re.compile(
+    r"(?:please )?(?:(?:(?:i (?:want|need|would like) to|can we|could we|let's) )?"
+    r"(?:stop|end (?:the|this) (?:interview|conversation)|pause here)"
+    r"(?: (?:here|now|for today))?|i (?:don't|do not) want to continue(?: (?:now|today))?)"
+    r"(?:[ ,]+please)?[.!?]?", re.I,
+)
 EXPLICIT_DURATION = re.compile(
     r"\b(?:for (?:the (?:past|last) )?|over the (?:past|last) )"
     r"(?:(?:a|an|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|\d+) )?"
@@ -138,7 +143,7 @@ def spoken_follow_up(reply, history):
     return acknowledgment + " " + question
 
 
-def validate_follow_up(reply, target_id, history, listening_quote=None):
+def validate_follow_up(reply, target_id, history, listening_quote=None, *, optional_acknowledgment=False):
     fields(reply, "status acknowledgment question target_id")
     require(reply["target_id"] == target_id, "Copy the selected target_id.")
     acknowledgment, question = reply["acknowledgment"], reply["question"]
@@ -148,11 +153,17 @@ def validate_follow_up(reply, target_id, history, listening_quote=None):
     require(reply["status"] == "send" and isinstance(acknowledgment, str) and nonempty(question),
             "Use send with an optional acknowledgment and one question.")
     latest = next((m["text"] for m in reversed(history) if m["speaker"] == "patient"), "")
-    check_reflection(acknowledgment, [latest])
+    try:
+        check_reflection(acknowledgment, [latest])
+        require(not re.search(r"[?؟]|[.!]\s+\S", acknowledgment.strip()),
+                "Use one short acknowledgment with no question.")
+        require(not EXCLUDED_TOPICS.search(acknowledgment), "Keep the acknowledgment in scope.")
+    except ValueError:
+        if not optional_acknowledgment or listening_quote is not None:
+            raise
+        reply["acknowledgment"] = ""
     if re.match(r"^(?:you|your|since you|given (?:your|that you)|when you)\b", question, re.I):
         check_reflection(question, [m["text"] for m in history if m["speaker"] == "patient"])
-    require(not re.search(r"[?؟]|[.!]\s+\S", acknowledgment.strip()),
-            "Use a single brief acknowledgment without a question, or leave it empty when appropriate.")
     require(len(question.split()) <= 25 and question.strip().endswith("?") and question.count("?") == 1,
             "Ask one short question of at most 25 words.")
     require(not re.search(r"\b(?:and|or)\s+(?:when|where|why|who|what|how)\s+(?:did|do|does|is|was|were|are|has|have|can|would)\b", question, re.I),
@@ -165,7 +176,7 @@ def validate_follow_up(reply, target_id, history, listening_quote=None):
             "Place the acknowledgment in its own field. Start the question directly.")
     require(not re.match(r"(?:thanks|thank you)\b", question.strip(), re.I),
             "Begin with the actual question. Leave routine thanks out.")
-    require(not EXCLUDED_TOPICS.search(acknowledgment + " " + question), "Use an in-scope follow-up.")
+    require(not EXCLUDED_TOPICS.search(question), "Use an in-scope follow-up.")
     earlier = [m["text"].strip().casefold() for m in history if m["speaker"] == "interviewer"]
     ending = question.strip().casefold()
     require(all(line != ending and not line.endswith(" " + ending) for line in earlier),
@@ -295,7 +306,7 @@ def interview(folder, name, replies, cfg, assessor, prompts, model, mock, on_fin
         return row
 
     def call(role, payload, check, *, alternate_caller=None):
-        guarded = turn_deadline is not None and role in (
+        guarded = not mock and (cfg.get("structured_gemini") or turn_deadline is not None) and role in (
             "opening_followup", "extractor", "planner", "conversation",
         )
         if role == "opening_followup":
@@ -331,12 +342,15 @@ Use answered for a useful answer, partial for an unresolved material detail, unk
 when explicitly stated about that topic. Leave other topics unmarked. Use unrelated only for a clear
 digression with no participation preference or evidence, and leave extraction arrays empty for it.
 For an explicit request to end the interview, set stop_quote to the exact request and plan to null.
-Otherwise pick an eligible topic still unresolved after the proposed coverage updates. Use what the person
-just described to choose a specific missing detail. For a reported duration, ask about something still
+Otherwise pick an eligible topic still unresolved after the proposed coverage updates. If the person
+asks to talk about something, follow their lead with one relevant question about that subject. Use
+what the person just described to choose a specific missing detail. For a reported duration, ask about something still
 unknown, such as frequency or course. For a reported impact, ask for a concrete example if it is missing.
 Use evidence IDs f0001, f0002, etc. in extraction order to cite relevant updates.
-Use null and an empty acknowledgment, or select an exact patient excerpt and reflect it in one plain
-sentence without inferring feelings or causes. Ask one neutral, natural question of at most 25 words
+Keep listening_quote null. For a difficult or personally meaningful reply, use acknowledgment for one
+brief response to what the person actually said. Avoid guessing their feelings or agreeing with harsh
+self-judgments. A short factual answer can go straight to the question. Use everyday words and ask
+one natural question of at most 25 words
 with exactly one question mark. Avoid question lists, clinical labels, questionnaires and safety screening.
 """
         else:
@@ -396,10 +410,22 @@ with exactly one question mark. Avoid question lists, clinical labels, questionn
         if role == "planner" and cfg.get("combined_question") and not mock:
             system += (
                 "\nIn addition to your usual fields, for ask you may return a wording object "
-                "with acknowledgment and question strings. Acknowledge only facts the person "
-                "gave, without inventing emotions, and ask one natural, answerable question "
+                "with acknowledgment and question strings. Acknowledge a difficult or personal reply "
+                "in one brief, specific sentence. A short factual reply can go straight to the question. "
+                "Use everyday words and ask one natural, answerable question "
                 "of at most 25 words with one question mark, in the language of the reply. "
                 "If wording is uncertain, omit it. Never include wording for finish."
+            )
+        if cfg.get("responsive_followups") and role in ("opening_followup", "planner", "conversation"):
+            system += (
+                "\nWhen wording a follow-up after distress, self-blame, or a personal difficulty, "
+                "start with one brief, specific acknowledgment. Leave it empty for routine facts. "
+                "Respond to the difficulty in their own account without endorsing a harsh self-judgment. "
+                "When choosing a follow-up, explore a recurring difficulty or its impact before asking "
+                "for the date of a trigger, unless the date would change what you need to understand. "
+                "For example, if someone describes replaying a mistake and blaming themselves, you might "
+                "say 'It sounds hard to keep going over it.' Then ask what happens when they get stuck "
+                "in those thoughts, or how it affects their day. Use simple words and one question."
             )
         payload = {**payload, "scope": scope}
         log.write("agent_input", role=role, input=payload)
@@ -418,7 +444,9 @@ with exactly one question mark. Avoid question lists, clinical labels, questionn
             outcome = "exception"
             category = None
             status_code = None
-            deadline_token = interactive_deadline.set(turn_deadline) if guarded else None
+            deadline_token = interactive_deadline.set(turn_deadline) if guarded and turn_deadline is not None else None
+            http = [] if active.cfg["provider"] == "gemini" else None
+            timing_token = gemini_http_timing.set(http)
             try:
                 remaining_interactive_time()
                 result, details = active.call_json(role, system, payload, validator, context=payload)
@@ -443,15 +471,24 @@ with exactly one question mark. Avoid question lists, clinical labels, questionn
                     category = "request_size"
                 else:
                     category = "unclassified_provider_error"
+                if guarded and category == "timeout" and not isinstance(error, InteractiveDeadlineExceeded):
+                    raise InteractiveDeadlineExceeded("Gemini request timed out.") from error
                 raise
             finally:
                 if deadline_token is not None:
                     interactive_deadline.reset(deadline_token)
+                gemini_http_timing.reset(timing_token)
+                finished = perf_counter()
+                total_ms = (finished - started) * 1000
+                timing = {} if http is None else {
+                    "gemini_http": http,
+                    "outside_http_ms": round(max(0, total_ms - sum(row["request_ms"] for row in http)), 1),
+                }
                 active.log.write("stage_timing", role=role, model=active.cfg["model_id"],
                           outcome=outcome, category=category, http_status=status_code,
                           start_monotonic_ms=round(started * 1000, 3),
-                          end_monotonic_ms=round(perf_counter() * 1000, 3),
-                          ms=round((perf_counter() - started) * 1000, 1))
+                          end_monotonic_ms=round(finished * 1000, 3),
+                          ms=round(total_ms, 1), **timing)
 
         active_caller = alternate_caller if alternate_caller is not None else caller
         routed = None
@@ -546,7 +583,7 @@ with exactly one question mark. Avoid question lists, clinical labels, questionn
                 limit = "declined"
             elif BARE_UNKNOWN.fullmatch(normalized):
                 limit = "unknown"
-        if cfg.get("local_bare_stop") and pending_topic and BARE_STOP.fullmatch(normalized):
+        if cfg.get("local_bare_stop") and BARE_STOP.fullmatch(normalized):
             updates = {"updates": [], "coverage_updates": [], "reply_route": "engaged",
                        "stop_quote": reply["text"]}
             check(updates)
@@ -616,7 +653,8 @@ with exactly one question mark. Avoid question lists, clinical labels, questionn
 
     def speak(target):
         def check(obj):
-            validate_follow_up(obj, target["target_id"], history, target["listening_quote"])
+            validate_follow_up(obj, target["target_id"], history, target["listening_quote"],
+                               optional_acknowledgment=cfg.get("optional_acknowledgment_fallback", False))
 
         return call("conversation", {"stage": "follow_up", "history": history, "target": target,
                     "evidence": evidence, "coverage": coverage,
@@ -680,8 +718,10 @@ with exactly one question mark. Avoid question lists, clinical labels, questionn
                     require(plan["action"] == "ask", "The opening follow-up must ask a question.")
                     fields(plan.get("wording"), "acknowledgment question")
                     target_id = f"q{attempt+1:03}"
-                    validate_follow_up({**plan["wording"], "status": "send", "target_id": target_id},
-                                       target_id, history, plan["listening_quote"])
+                    proposal = {**plan["wording"], "status": "send", "target_id": target_id}
+                    validate_follow_up(proposal, target_id, history, plan["listening_quote"],
+                                       optional_acknowledgment=cfg.get("optional_acknowledgment_fallback", False))
+                    plan["wording"]["acknowledgment"] = proposal["acknowledgment"]
                 except (ValueError, TypeError):
                     log.write("fast_fallback", role="opening_followup", reason="plan_or_wording_validation")
                     plan = None
@@ -705,7 +745,8 @@ with exactly one question mark. Avoid question lists, clinical labels, questionn
             if isinstance(wording, dict) and set(wording) == {"acknowledgment", "question"}:
                 proposal = {**wording, "status": "send", "target_id": target["target_id"]}
                 try:
-                    validate_follow_up(proposal, target["target_id"], history, target["listening_quote"])
+                    validate_follow_up(proposal, target["target_id"], history, target["listening_quote"],
+                                       optional_acknowledgment=cfg.get("optional_acknowledgment_fallback", False))
                 except (ValueError, TypeError):
                     log.write("combined_wording", accepted=False, target_id=target["target_id"])
                 else:
@@ -733,6 +774,25 @@ with exactly one question mark. Avoid question lists, clinical labels, questionn
         patient_turns = [turn for turn in history if turn["speaker"] == "patient"]
         if on_finalizing is not None:
             on_finalizing(patient_turns, end_reason)
+        if end_reason == "patient_stop" and not evidence:
+            closing = "Of course. We can stop here."
+            synthesis = {"summary": closing, "provisional_label": "INSUFFICIENT_INFORMATION",
+                         "supporting_finding_ids": [], "alternatives": [],
+                         "rationale": "The interview ended without enough information for an assessment.",
+                         "summary_source_turns": {"experience": [], "meaning": []},
+                         "missing_information": [], "reviewed_gaps": []}
+            labels = {entry["label_id"]: entry["name"] for entry in cfg["allowed_labels"]}
+            source = {"protocol": PROTOCOL, "case_id": status["case"], "run_id": folder.name,
+                      "interview_finished_at": datetime.now(timezone.utc).isoformat(), "stop_reason": end_reason}
+            handoff = build_handoff(source, empty_notes(), history, evidence, synthesis, labels)
+            add("interviewer", closing, "closing")
+            dump_json(folder / "evidence.json", evidence)
+            dump_json(folder / "synthesis.json", synthesis)
+            dump_json(folder / "assessment_handoff.json", handoff)
+            dump_json(folder / "planner_decisions.json", decisions)
+            status.update(state="complete", end_reason=end_reason, followups=followups,
+                          planner_chose_to_finish=False, remaining_assessment_gaps=[])
+            return status
         generic_topics = {"main_concern", "presenting_pattern", "timing", "daily_impact"}
         documented_topics = {topic for topic, entry in coverage.items()
                              if entry["status"] in ("answered", "partial")} - generic_topics
@@ -913,7 +973,7 @@ with exactly one question mark. Avoid question lists, clinical labels, questionn
                      "missing_information":[row["gap"] for row in gap_review], "reviewed_gaps":gap_review}
         dump_json(folder / "synthesis.json", synthesis)
         if end_reason == "patient_stop":
-            closing = "Of course, we can stop here. Thank you for sharing what you did."
+            closing = "Of course. We can stop here."
         elif end_reason == "no_interview_direction":
             closing = "We can leave it here for today. Thank you for taking the time to talk."
         else:

@@ -9,9 +9,9 @@ integration/
   ├── __init__.py               # Repo root + Assessment_Diagnosis_Integration path setup
   ├── patient_record.py         # Unified patient_record.json contract & prompt helpers
   ├── treatment_runner.py       # NICE PDF RAG + Gemini (default) / local 4-bit MedGemma+Qwen
-  ├── therapy_runner.py         # Turn-by-turn TherapySession (fixed Therapy System 2.0)
+  ├── therapy_runner.py         # Turn-by-turn non-sequential TherapySession (Gemma 4 + Nemotron)
   ├── pipeline.py               # Composable orchestrator & CLI (python -m integration.pipeline)
-  ├── test_integration_seams.py # Seam, schema, controller, and real NICE PDF RAG tests
+  ├── test_integration_seams.py # Seam, schema, non-sequential session, and real NICE PDF RAG tests
   └── README.md
 ```
 
@@ -20,7 +20,7 @@ integration/
 Every pipeline run stores all outputs in `pipeline_runs/<run_id>/`:
 
 ```text
-Stage 1: AssessmentService (NVIDIA API)
+Stage 1: GeminiAssessmentService (Google Gemini API — natural conversation profile with responsive follow-ups and transient retry/resume)
   └─► writes 01_assessment_handoff.json (immutable clinical quotes + provisional label)
   └─► updates patient_record.json["assessment_handoff"] + ["assessment_meta"]
 
@@ -50,8 +50,8 @@ python -m pip install -r integration/requirements.txt
 
 ## Required Environment Variables
 
-- `NVIDIA_API_KEY`: used by **Assessment** (`nvidia/nemotron-3-ultra-550b-a55b`), **Therapy** infrastructure agents (`nvidia/nemotron-3.5-lightning-30b-a3b`), and optional `--treatment-backend nvidia`.
-- `GOOGLE_API_KEY` (or `GEMINI_API_KEY`): used by **Treatment Planning** (default `gemma-4-26b-a4b-it`) and **Therapy** Therapist Agent (`gemma-4-26b-a4b-it`).
+- `GOOGLE_API_KEY` (or `GEMINI_API_KEY`): used by **Assessment** (`GeminiAssessmentService` — `gemini-3.5-flash-lite` interviewer + `gemini-3.8-flash` reviewer), **Treatment Planning** (default `gemma-4-26b-a4b-it`), and **Therapy** Therapist Agent (`gemma-4-26b-a4b-it`).
+- `NVIDIA_API_KEY`: used by **Therapy** infrastructure agents (`nvidia/nemotron-3.5-lightning-30b-a3b`) and optional `--treatment-backend nvidia`.
 
 Optional overrides:
 - `TREATMENT_GEMINI_MODEL` / `TREATMENT_JUDGE_GEMINI_MODEL`: override default Google models for Treatment Planning.

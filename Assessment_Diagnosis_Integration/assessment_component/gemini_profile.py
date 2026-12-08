@@ -163,7 +163,7 @@ def response_schema(role, context):
     nonempty = {"type": "string", "minLength": 1}
     empty = {"type": "string", "enum": [""]}
     null = {"type": "null"}
-    wording = object_schema({"acknowledgment": empty, "question": nonempty})
+    wording = object_schema({"acknowledgment": text, "question": nonempty})
     if role == "planner":
         eligible = list(context["eligible_topics"])
         known = [item["finding_id"] for item in context["evidence"]]
@@ -185,7 +185,7 @@ def response_schema(role, context):
         target_id = {"enum": [context["target"]["target_id"]]}
         return {"anyOf": [
             object_schema({"status": {"enum": ["send"]}, "target_id": target_id,
-                           "acknowledgment": empty, "question": nonempty}),
+                           "acknowledgment": text, "question": nonempty}),
             object_schema({"status": {"enum": ["return_to_planner"]}, "target_id": target_id,
                            "acknowledgment": empty, "question": empty}),
         ]}
@@ -221,11 +221,9 @@ def structured_gemini_builder(chat_client, original, bare_stop, in_scope_gaps, r
                 context = {**context, "history": request["history"]}
             if role == "final_review":
                 messages, context = review_request(messages, context, in_scope_gaps)
-            # Keep optional listening text out of the Gemini's output.
-            # Evidence extraction and final-review citations use separate roles.
             instruction = {
-                "planner": 'Set listening_quote to null. If wording is included, set acknowledgment to "".',
-                "conversation": 'Set acknowledgment to "". Put the question only in the question field.',
+                "planner": "Set listening_quote to null. Put any brief, grounded response to the "
+                           "patient in wording.acknowledgment and only the follow-up in wording.question.",
                 "care_context": "For each citation, copy a supplied exact finding quote or the full patient turn "
                                 "from its matching message ID. Omit unsupported items.",
             }.get(role)
@@ -272,8 +270,9 @@ class GeminiAssessmentService(AssessmentService):
     def __init__(self, storage, *, mock=False):
         super().__init__(storage, mock=True)
         self.mock = mock
-        deadline = float(os.environ.get("SAGE_INTERACTIVE_DEADLINE_SECONDS", "5"))
-        if not isfinite(deadline) or deadline <= 0:
+        configured_deadline = os.environ.get("SAGE_INTERACTIVE_DEADLINE_SECONDS")
+        deadline = float(configured_deadline) if configured_deadline is not None else None
+        if deadline is not None and (not isfinite(deadline) or deadline <= 0):
             raise ValueError("SAGE_INTERACTIVE_DEADLINE_SECONDS must be positive and finite.")
         interviewer = model_config(self.model, "interviewer", INTERVIEW_MODEL, "minimal")
         interviewer.update(max_tokens=1536, json_mode=True)
@@ -285,6 +284,7 @@ class GeminiAssessmentService(AssessmentService):
             providers={"gemini": PROVIDER.copy()},
             structured_gemini=True, interactive_timeout_s=deadline,
             combined_question=True, parallel_final=True, single_opening_followup=True,
+            optional_acknowledgment_fallback=True,
             grounded_fast_final=True, strict_fast_final=True, restore_quoted_durations=True,
             local_bare_stop=True, compact_synthesis=False,
             fast_interviewer=interviewer, fast_final_model=final,

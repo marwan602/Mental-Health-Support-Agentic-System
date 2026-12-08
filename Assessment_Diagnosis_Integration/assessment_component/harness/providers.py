@@ -29,6 +29,7 @@ class InteractiveDeadlineExceeded(ProviderError):
 
 
 interactive_deadline = ContextVar("interactive_deadline", default=None)
+gemini_http_timing = ContextVar("gemini_http_timing", default=None)
 
 
 def remaining_interactive_time():
@@ -442,8 +443,34 @@ class GeminiNativeClient(ChatClient):
             req = urllib.request.Request(f"{self.base_url}/models/{payload['model']}:generateContent",
                                          data=json.dumps(b).encode("utf-8"),
                                          headers={"Content-Type": "application/json", **self._auth()}, method="POST")
-            with urllib.request.urlopen(req, timeout=self.request_timeout()) as r:
-                return json.loads(r.read().decode("utf-8"))
+            timeout = self.request_timeout()
+            trace = gemini_http_timing.get()
+            if trace is None:
+                with urllib.request.urlopen(req, timeout=timeout) as response:
+                    return json.loads(response.read().decode("utf-8"))
+
+            started = time.perf_counter()
+            received_headers = None
+            outcome = "waiting_for_headers"
+            try:
+                with urllib.request.urlopen(req, timeout=timeout) as response:
+                    received_headers = time.perf_counter()
+                    outcome = "reading_body"
+                    raw = response.read()
+                outcome = "response_received"
+            except urllib.error.HTTPError:
+                outcome = "http_error"
+                raise
+            finally:
+                finished = time.perf_counter()
+                trace.append({
+                    "outcome": outcome,
+                    "timeout_ms": round(timeout * 1000, 1),
+                    "request_ms": round((finished - started) * 1000, 1),
+                    "headers_ms": round((received_headers - started) * 1000, 1) if received_headers is not None else None,
+                    "body_ms": round((finished - received_headers) * 1000, 1) if received_headers is not None else None,
+                })
+            return json.loads(raw.decode("utf-8"))
 
         try:
             data = send(body)

@@ -1,4 +1,4 @@
-"""Integration seam, schema, controller, and real NICE PDF RAG tests."""
+"""Integration seam, schema, non-sequential session, and real NICE PDF RAG tests."""
 import copy
 import gc
 import json
@@ -20,27 +20,30 @@ from integration.patient_record import (
     load_record,
     save_record,
 )
-from integration.pipeline import check_clinical_gate, check_treatment_gate, run_pipeline
+from integration.pipeline import check_clinical_gate, check_treatment_gate, run_assessment_stage, run_pipeline
+from integration import therapy_runner as therapy_runner_mod
 from integration.therapy_runner import (
     MODALITY_PATTERNS,
-    ClinicalSessionController,
+    ROLES,
+    SUMMARY_INTERVAL_TURNS,
     DeliveryGuide,
     HomeworkUpdate,
-    InterventionStep,
-    SessionStateTracker,
     StatePatch,
     SymptomUpdate,
     TherapyDecision,
     TherapyItemUpdate,
     TherapySession,
     _parse_structured_json,
+    apply_decision,
     apply_state_patch,
     build_clinical_tools,
+    build_reasoning_prompt,
+    build_therapist_messages,
     call_structured,
     expand_clinical_query,
+    format_delivery_guide,
     load_therapy_libraries,
     make_session_plan_schema,
-    repair_plan_deterministic,
     retrieve_candidates,
     strip_think,
     validate_plan_rules,
@@ -607,99 +610,95 @@ class TherapyRunnerTests(unittest.TestCase):
         self.assertEqual(ts2["symptoms"][0]["severity"], "mild")
         self.assertEqual(ts2["therapy_specific_parameters"]["homework"][0]["status"], "completed")
 
-    def test_controller_intervention_tracker_and_turn_cap(self):
+    def test_non_sequential_apply_decision_backup_and_wrap_up_guard(self):
         libs = load_therapy_libraries()
-        cid = libs["interventions_all"][0]["intervention_id"]
-        PlanSchema = make_session_plan_schema([cid])
+        cids = [r["intervention_id"] for r in libs["interventions_all"][:2]]
+        cid_planned, cid_backup = cids[0], cids[1]
+        PlanSchema = make_session_plan_schema(cids)
         plan = PlanSchema(
-            session_goal="Practice grounding and activity scheduling.",
+            session_goal="Explore avoidance gently and build momentum.",
             session_objectives=[
-                {"phase": "CHECK_IN", "title": "Mood check", "task": "Check mood.", "criterion": "Shares mood", "intervention": "NONE"},
-                {"phase": "EXPLAIN_AGENDA", "title": "Agree agenda", "task": "Set focus.", "criterion": "Agrees", "intervention": "NONE"},
-                {"phase": "WORK", "title": "Core exercise", "task": "Run intervention.", "criterion": "Picks step", "intervention": cid},
-                {"phase": "CLOSING", "title": "Wrap up", "task": "Agree homework.", "criterion": "Confirms plan", "intervention": "NONE"},
+                {"phase": "CHECK_IN", "title": "Mood check", "task": "Check mood.", "intervention": "NONE"},
+                {"phase": "EXPLAIN_AGENDA", "title": "Agree agenda", "task": "Propose focus.", "intervention": "NONE"},
+                {"phase": "WORK", "title": "Core exercise", "task": "Work on avoidance.", "intervention": cid_planned},
+                {"phase": "CLOSING", "title": "Wrap up", "task": "Agree next step.", "intervention": "NONE"},
             ],
         )
-        self.assertEqual(validate_plan_rules(plan), [])
-        repair_plan_deterministic(plan)
+        self.assertEqual(validate_plan_rules(plan, has_active_homework=False), [])
 
-        guides = {
-            cid: DeliveryGuide(
-                structure="sequential",
-                steps=[
-                    InterventionStep(step_number=1, instruction="Step 1", done_when="Done 1"),
-                    InterventionStep(step_number=2, instruction="Step 2", done_when="Done 2"),
-                ],
-                completion_condition="Agreed on step.",
-            )
+        planned_guide = DeliveryGuide(
+            guidelines=["Anchor in one recent episode.", "Explore avoidance triggers gently."],
+            completion_condition="Patient identifies one small step.",
+            adapt="If stuck: validate and explore smaller step.",
+        )
+        backup_guide = DeliveryGuide(
+            guidelines=["Offer brief psychoeducation around energy.", "Check resonance."],
+            completion_condition="Patient connects pattern.",
+            adapt="If low energy: keep brief.",
+        )
+        rec = create_record(name="Alex", age=30)
+        state = {
+            "record": rec,
+            "plan": plan,
+            "objectives": list(plan.session_objectives),
+            "effective_session_goal": plan.session_goal,
+            "candidate_ids": list(cids),
+            "guides": {cid_planned: planned_guide},
+            "planned_interventions": {cid_planned},
+            "allowed_interventions": set(cids),
+            "active_intervention_id": None,
+            "dialogue": [{"role": "therapist", "content": "Hi Alex, how have you been?"}],
+            "history": [],
+            "intervention_events": [],
+            "replan_calls": [],
+            "last_replan_turn": -10,
+            "wrap_up_turns": 0,
+            "turn": 1,
+            "summary": "",
         }
-        ctrl = ClinicalSessionController(plan, guides)
-        tracker = SessionStateTracker()
-        tracker.active_controller = ctrl
-        tools = {t.name: t for t in build_clinical_tools(tracker)}
+        state["dialogue"].append({"role": "patient", "content": "I felt drained at work."})
+        prompt = build_reasoning_prompt(state)
+        self.assertIn("flexible roadmap", prompt)
+        self.assertIn(cid_backup, prompt)
 
-        # Complete CHECK_IN and EXPLAIN_AGENDA
-        for t in (1, 2):
-            obj = ctrl.current_objective()
-            ctrl.turns_in_obj += 1
-            ctrl.current_turn = t
-            d = TherapyDecision(selected_action="explore", goal="Check in", objective_complete=True)
-            ctrl.enforce_turn(d, obj)
-            self.assertTrue(ctrl.advance_if_satisfied(obj))
-
-        # WORK objective: start intervention, test pause/resume tools, verify exact 1-based event turns
-        work_obj = ctrl.current_objective()
-        ctrl.turns_in_obj += 1
-        ctrl.current_turn = 3
-        d_start = TherapyDecision(
-            selected_action="intervene",
-            goal="Start step 1",
-            intervention_id=cid,
-            recommended_focus=1,
-            objective_complete=False,
+        # Turn 1: Activate planned intervention
+        d1 = apply_decision(
+            state,
+            TherapyDecision(next_action="Explore one work episode", intervention_id=cid_planned, session_control="CONTINUE"),
         )
-        ctrl.enforce_turn(d_start, work_obj)
-        self.assertIsNotNone(ctrl.active_intervention)
-        self.assertEqual(ctrl.active_intervention["step"], 1)  # type: ignore[index]
-        self.assertEqual(ctrl.intervention_events[0]["event"], "STARTED")
-        self.assertEqual(ctrl.intervention_events[0]["turn"], 3)
+        self.assertEqual(d1.intervention_id, cid_planned)
+        self.assertEqual(state["active_intervention_id"], cid_planned)
+        self.assertEqual(state["intervention_events"][-1]["event"], "ACTIVE")
 
-        pause_res = tools["pause_intervention"].invoke({"reason": "Patient overwhelmed"})
-        self.assertIn("PAUSED", pause_res)
-        self.assertEqual(ctrl.active_intervention["status"], "PAUSED")  # type: ignore[index]
-
-        # Focus must remain frozen at step 1 while PAUSED
-        d_paused = TherapyDecision(
-            selected_action="validate",
-            goal="Calm patient",
-            intervention_id=cid,
-            recommended_focus=2,
-            objective_complete=False,
+        # Turn 2: Dynamic pivot to backup candidate triggers lazy guide build + ACTIVE_BACKUP
+        state["turn"] = 2
+        d2 = apply_decision(
+            state,
+            TherapyDecision(next_action="Shift to psychoeducation", intervention_id=cid_backup, session_control="CONTINUE"),
+            guide_builder=lambda _id, _act, _rec: backup_guide,
         )
-        ctrl.enforce_turn(d_paused, work_obj)
-        self.assertEqual(ctrl.active_intervention["step"], 1)  # type: ignore[index]
+        self.assertEqual(d2.intervention_id, cid_backup)
+        self.assertIn(cid_backup, state["guides"])
+        self.assertEqual([e["event"] for e in state["intervention_events"][-2:]], ["OFF_PLAN_GUIDE_GENERATED", "ACTIVE_BACKUP"])
 
-        resume_res = tools["resume_intervention"].invoke({})
-        self.assertIn("RESUMED", resume_res)
-        self.assertEqual(ctrl.active_intervention["status"], "ACTIVE")  # type: ignore[index]
+        th_msgs = build_therapist_messages(
+            state["dialogue"], state["summary"], plan.session_goal, d2, state["guides"][cid_backup], rec, "Ongoing"
+        )
+        self.assertIn(cid_backup, th_msgs[-1].content)
+        self.assertIn("flexible guidelines" if "flexible" in format_delivery_guide(cid_backup, backup_guide).lower() else cid_backup, th_msgs[-1].content)
 
-        # Test 6-turn budget cap forces advance cleanly
-        ctrl.turns_in_obj = 6
-        ctrl.current_turn = 8
-        d_incomplete = TherapyDecision(selected_action="explore", goal="Keep working", objective_complete=False)
-        ctrl.enforce_turn(d_incomplete, work_obj)
-        self.assertTrue(ctrl.advance_if_satisfied(work_obj))
-        self.assertIsNone(ctrl.active_intervention)
-        self.assertEqual(ctrl.intervention_events[-1]["event"], "CLOSED_ON_ADVANCE")
-        self.assertEqual(ctrl.intervention_events[-1]["turn"], 8)
+        # Turn 3 & 4: WRAP_UP twice increments wrap_up_turns; Turn 5 auto-promotes to END_SESSION
+        for t in (3, 4):
+            state["turn"] = t
+            d_wrap = apply_decision(state, TherapyDecision(next_action="Summarize key takeaway", session_control="WRAP_UP"))
+            self.assertEqual(d_wrap.session_control, "WRAP_UP")
+        self.assertEqual(state["wrap_up_turns"], 2)
 
-        # Complete CLOSING -> ENDED
-        close_obj = ctrl.current_objective()
-        ctrl.turns_in_obj += 1
-        d_close = TherapyDecision(selected_action="plan", goal="Confirm homework", objective_complete=True)
-        ctrl.enforce_turn(d_close, close_obj)
-        self.assertTrue(ctrl.advance_if_satisfied(close_obj))
-        self.assertEqual(ctrl.status, "ENDED")
+        state["turn"] = 5
+        d_end = apply_decision(state, TherapyDecision(next_action="Continue wrapping up", intervention_id=cid_backup, session_control="WRAP_UP"))
+        self.assertEqual(d_end.session_control, "END_SESSION")
+        self.assertIsNone(d_end.intervention_id)
+        self.assertEqual(state["intervention_events"][-1]["event"], "PAUSED_OR_FINISHED")
 
     def test_modality_regex_avoids_false_positives_and_matches_full_names(self):
         matched_cbt = {m for m, pat in MODALITY_PATTERNS.items() if pat.search("evidence-based CBT plan with description".lower())}
@@ -710,42 +709,67 @@ class TherapyRunnerTests(unittest.TestCase):
         }
         self.assertEqual(matched_full, {"ba", "ipt"})
 
-    def test_retrieve_candidates_preserves_missing_modality_within_limit(self):
+    def test_retrieve_candidates_strictly_balances_active_modalities(self):
         libs = load_therapy_libraries()
         plan = "CBT cognitive restructuring thought record automatic thoughts core beliefs and Interpersonal Psychotherapy (IPT)"
-        raw_top6 = libs["bm25_index"].search(expand_clinical_query(plan), top_k=6)
-        self.assertEqual(len(raw_top6), 6)
-        self.assertNotIn("ipt", {r["therapy_id"].lower() for r in raw_top6})
+        raw_top9 = libs["bm25_index"].search(expand_clinical_query(plan), top_k=9)
+        self.assertEqual(len(raw_top9), 9)
 
-        candidates = retrieve_candidates(plan, [], limit=6, libs=libs)
-        self.assertEqual(len(candidates), 6)
+        candidates = retrieve_candidates(plan, [], limit=9, libs=libs)
+        self.assertEqual(len(candidates), 9)
         mods = {c["therapy_id"].lower() for c in candidates}
-        self.assertIn("cbt", mods)
-        self.assertIn("ipt", mods)
+        self.assertEqual(mods, {"cbt", "ipt"})
 
-    def test_replan_validator_allows_remaining_phases_only(self):
+    def test_plan_and_replan_validators_enforce_non_sequential_rules(self):
         libs = load_therapy_libraries()
         cid = libs["interventions_all"][0]["intervention_id"]
         PlanSchema = make_session_plan_schema([cid])
+
+        # Require >= 1 WORK intervention ID (cannot all be NONE)
+        no_int_plan = PlanSchema(
+            session_goal="Test.",
+            session_objectives=[
+                {"phase": "CHECK_IN", "title": "Mood", "task": "Check.", "intervention": "NONE"},
+                {"phase": "EXPLAIN_AGENDA", "title": "Agenda", "task": "Agree.", "intervention": "NONE"},
+                {"phase": "WORK", "title": "Explore", "task": "Talk.", "intervention": "NONE"},
+                {"phase": "CLOSING", "title": "Close", "task": "Wrap.", "intervention": "NONE"},
+            ],
+        )
+        self.assertTrue(any("WORK objective" in e for e in validate_plan_rules(no_int_plan, has_active_homework=False)))
+
+        # 2 CHECK_INs allowed only when has_active_homework=True
+        two_checkin = PlanSchema(
+            session_goal="Test.",
+            session_objectives=[
+                {"phase": "CHECK_IN", "title": "Mood", "task": "Check.", "intervention": "NONE"},
+                {"phase": "CHECK_IN", "title": "Homework", "task": "Review.", "intervention": "NONE"},
+                {"phase": "EXPLAIN_AGENDA", "title": "Agenda", "task": "Agree.", "intervention": "NONE"},
+                {"phase": "WORK", "title": "Work", "task": "Run.", "intervention": cid},
+                {"phase": "CLOSING", "title": "Close", "task": "Wrap.", "intervention": "NONE"},
+            ],
+        )
+        self.assertTrue(validate_plan_rules(two_checkin, has_active_homework=False))
+        self.assertEqual(validate_plan_rules(two_checkin, has_active_homework=True), [])
+
         replan = PlanSchema(
             session_goal="Focus on patient's work stress concern.",
             session_objectives=[
-                {"phase": "WORK", "title": "Core exercise", "task": "Explore stressor.", "criterion": "Shares example", "intervention": cid},
-                {"phase": "CLOSING", "title": "Wrap up", "task": "Agree homework.", "criterion": "Confirms plan", "intervention": "NONE"},
+                {"phase": "WORK", "title": "Core exercise", "task": "Explore stressor.", "intervention": cid},
+                {"phase": "CLOSING", "title": "Wrap up", "task": "Agree homework.", "intervention": "NONE"},
             ],
         )
-        self.assertEqual(validate_replan_rules(replan, {"CHECK_IN", "EXPLAIN_AGENDA"}), [])
+        self.assertEqual(validate_replan_rules(replan), [])
 
-        bad_plan = PlanSchema(
-            session_goal="Invalid replan.",
+        bad_replan = PlanSchema(
+            session_goal="Missing closing.",
             session_objectives=[
-                {"phase": "CHECK_IN", "title": "Mood check", "task": "Check mood.", "criterion": "Shares mood", "intervention": "NONE"},
-                {"phase": "WORK", "title": "Core exercise", "task": "Explore stressor.", "criterion": "Shares example", "intervention": cid},
-                {"phase": "CLOSING", "title": "Wrap up", "task": "Agree homework.", "criterion": "Confirms plan", "intervention": "NONE"},
+                {"phase": "CHECK_IN", "title": "Mood", "task": "Check.", "intervention": cid},
+                {"phase": "WORK", "title": "Core", "task": "Run.", "intervention": "NONE"},
             ],
         )
-        errs = validate_replan_rules(bad_plan, {"CHECK_IN"})
-        self.assertTrue(any("CHECK_IN" in e for e in errs))
+        errs = validate_replan_rules(bad_replan)
+        self.assertTrue(any("CLOSING" in e for e in errs))
+        self.assertTrue(any("Non-WORK" in e for e in errs))
 
     def test_zero_turn_finish_does_not_append_session(self):
         libs = load_therapy_libraries()
@@ -754,37 +778,35 @@ class TherapyRunnerTests(unittest.TestCase):
         plan = PlanSchema(
             session_goal="Minimal plan",
             session_objectives=[
-                {"phase": "CHECK_IN", "title": "Mood check", "task": "Check mood.", "criterion": "Shares mood", "intervention": "NONE"},
-                {"phase": "EXPLAIN_AGENDA", "title": "Agree agenda", "task": "Set focus.", "criterion": "Agrees", "intervention": "NONE"},
-                {"phase": "WORK", "title": "Core exercise", "task": "Run intervention.", "criterion": "Picks step", "intervention": cid},
-                {"phase": "CLOSING", "title": "Wrap up", "task": "Agree homework.", "criterion": "Confirms plan", "intervention": "NONE"},
+                {"phase": "CHECK_IN", "title": "Mood check", "task": "Check mood.", "intervention": "NONE"},
+                {"phase": "EXPLAIN_AGENDA", "title": "Agree agenda", "task": "Set focus.", "intervention": "NONE"},
+                {"phase": "WORK", "title": "Core exercise", "task": "Run intervention.", "intervention": cid},
+                {"phase": "CLOSING", "title": "Wrap up", "task": "Agree homework.", "intervention": "NONE"},
             ],
         )
-        guides = {
-            cid: DeliveryGuide(
-                structure="sequential",
-                steps=[InterventionStep(step_number=1, instruction="Step 1", done_when="Done 1")],
-                completion_condition="Agreed on step.",
-            )
-        }
         rec = create_record(name="Alex", age=30)
         rec["assessment_handoff"] = _sample_handoff()
         rec["treatment_plan"] = "Use CBT for depression."
 
         sess = TherapySession(rec)
         sess.session_plan = plan
-        sess.controller = ClinicalSessionController(plan, guides)
+        sess.session_state = {"plan": plan, "objectives": list(plan.session_objectives), "guides": {}, "intervention_events": [], "replan_calls": []}
         res = sess.finish()
         self.assertIsNone(res["session_archive"])
         self.assertEqual(res["state_patch"], {})
+        self.assertEqual(res["state_patch_status"], "skipped")
         self.assertEqual(res["record"]["sessions"], [])
 
     def test_call_structured_uses_json_schema_then_falls_back_to_json_object(self):
-        fenced_reply = '<think>plan reasoning</think>\n```json\n{"selected_action": "explore", "goal": "Explore sleep habits", "objective_complete": false}\n```'
+        self.assertIn("reasoning", ROLES)
+        self.assertTrue(ROLES["reasoning"]["thinking"])
+        self.assertEqual(ROLES["reasoning"]["budget"], 384)
+
+        fenced_reply = '<think>plan reasoning</think>\n```json\n{"next_action": "Explore sleep habits", "session_control": "CONTINUE"}\n```'
         parsed = _parse_structured_json(fenced_reply, TherapyDecision)
         self.assertIsInstance(parsed, TherapyDecision)
-        self.assertEqual(parsed.selected_action, "explore")
-        self.assertEqual(parsed.goal, "Explore sleep habits")
+        self.assertEqual(parsed.next_action, "Explore sleep habits")
+        self.assertEqual(parsed.session_control, "CONTINUE")
 
         class _FakeResp:
             def __init__(self, content: str):
@@ -802,7 +824,7 @@ class TherapyRunnerTests(unittest.TestCase):
                 self.seen.append((self.rf, messages))
                 if self.fail_json_schema and self.rf.get("type") == "json_schema":
                     raise RuntimeError("[400] invalid schema")
-                return _FakeResp('{"selected_action": "validate", "goal": "Validate feeling", "objective_complete": true}')
+                return _FakeResp('{"next_action": "Validate feeling gently", "session_control": "WRAP_UP"}')
 
         class _FakeNvidiaClient:
             def __init__(self, fail_json_schema: bool):
@@ -820,7 +842,7 @@ class TherapyRunnerTests(unittest.TestCase):
         with patch("integration.therapy_runner._get_nvidia_client", return_value=primary_client):
             out1 = call_structured("planner", TherapyDecision, "sys", "usr")
         self.assertIsInstance(out1, TherapyDecision)
-        self.assertEqual(out1.selected_action, "validate")
+        self.assertEqual(out1.next_action, "Validate feeling gently")
         invoked_rf_1 = [item[0]["type"] for item in primary_client.seen if isinstance(item[0], dict)]
         self.assertEqual(invoked_rf_1, ["json_schema"])
         self.assertFalse(any("guided_json" in keys for tag, keys in primary_client.seen if tag == "bind_keys"))
@@ -829,156 +851,287 @@ class TherapyRunnerTests(unittest.TestCase):
         with patch("integration.therapy_runner._get_nvidia_client", return_value=fallback_client):
             out2 = call_structured("reasoning", TherapyDecision, "sys", "usr")
         self.assertIsInstance(out2, TherapyDecision)
-        self.assertTrue(out2.objective_complete)
+        self.assertEqual(out2.session_control, "WRAP_UP")
         invoked_items_2 = [item for item in fallback_client.seen if isinstance(item[0], dict)]
         self.assertEqual([rf["type"] for rf, _ in invoked_items_2], ["json_schema", "json_object"])
         self.assertIn("Return ONLY one valid JSON object", invoked_items_2[1][1][1].content)
         self.assertFalse(any("guided_json" in keys for tag, keys in fallback_client.seen if tag == "bind_keys"))
 
-    def test_submit_reply_rollback_and_failed_state_patch_status(self):
+    def test_submit_reply_rollback_rolling_summary_and_failed_state_patch(self):
         libs = load_therapy_libraries()
         cid = libs["interventions_all"][0]["intervention_id"]
         PlanSchema = make_session_plan_schema([cid])
         plan = PlanSchema(
             session_goal="Practice grounding.",
             session_objectives=[
-                {"phase": "CHECK_IN", "title": "Mood", "task": "Check mood.", "criterion": "Shares", "intervention": "NONE"},
-                {"phase": "EXPLAIN_AGENDA", "title": "Agenda", "task": "Set focus.", "criterion": "Agrees", "intervention": "NONE"},
-                {"phase": "WORK", "title": "Work", "task": "Run exercise.", "criterion": "Tries", "intervention": cid},
-                {"phase": "CLOSING", "title": "Close", "task": "Wrap up.", "criterion": "Confirms", "intervention": "NONE"},
+                {"phase": "CHECK_IN", "title": "Mood", "task": "Check mood.", "intervention": "NONE"},
+                {"phase": "EXPLAIN_AGENDA", "title": "Agenda", "task": "Set focus.", "intervention": "NONE"},
+                {"phase": "WORK", "title": "Work", "task": "Run exercise.", "intervention": cid},
+                {"phase": "CLOSING", "title": "Close", "task": "Wrap up.", "intervention": "NONE"},
             ],
         )
-        guides = {
-            cid: DeliveryGuide(
-                structure="sequential",
-                steps=[InterventionStep(step_number=1, instruction="Step 1", done_when="Done 1")],
-                completion_condition="Complete.",
-            )
-        }
+        guides = {cid: DeliveryGuide(guidelines=["Explore one recent episode."])}
         rec = create_record(name="Alex", age=30)
         rec["assessment_handoff"] = _sample_handoff()
         rec["treatment_plan"] = "Use CBT for depression."
 
-        sess = TherapySession(rec, libs=libs) if "libs" in TherapySession.__init__.__code__.co_varnames else TherapySession(rec)
+        sess = TherapySession(rec)
         sess.session_plan = plan
-        sess.controller = ClinicalSessionController(plan, guides)
-        sess.controller.obj_index = 2  # WORK objective
-        sess.tracker.active_controller = sess.controller
+        sess.intervention_guides = guides
+        sess.dialogue_history = [{"role": "therapist", "content": "Hello Alex."}]
+        sess.history_records = []
+        sess.session_state = {
+            "record": rec,
+            "plan": plan,
+            "objectives": list(plan.session_objectives),
+            "effective_session_goal": plan.session_goal,
+            "candidate_ids": [cid],
+            "guides": dict(guides),
+            "planned_interventions": {cid},
+            "allowed_interventions": {cid},
+            "active_intervention_id": None,
+            "dialogue": sess.dialogue_history,
+            "history": sess.history_records,
+            "intervention_events": [],
+            "replan_calls": [],
+            "last_replan_turn": -10,
+            "wrap_up_turns": 0,
+            "turn": 0,
+            "summary": "",
+            "end_reason": "",
+            "libs": libs,
+            "guide_cache": {},
+            "nvidia_model": "mock-nv",
+        }
         sess.therapist_runtime = object()
 
         with (
-            patch("integration.therapy_runner.call_structured", return_value=TherapyDecision(selected_action="intervene", goal="Start", intervention_id=cid, recommended_focus=1)),
+            patch(
+                "integration.therapy_runner.call_structured",
+                return_value=TherapyDecision(next_action="Start exploring", intervention_id=cid, session_control="CONTINUE"),
+            ),
             patch.object(sess, "_invoke_therapist", side_effect=RuntimeError("provider down")),
         ):
             with self.assertRaises(RuntimeError):
                 sess.submit_reply("I'm ready to try")
 
         # Turn-owned mutations must roll back cleanly on failure
-        self.assertEqual(sess.controller.turns_in_obj, 0)
-        self.assertEqual(sess.controller.current_turn, 0)
-        self.assertEqual(sess.dialogue_history, [])
-        self.assertIsNone(sess.controller.active_intervention)
-        self.assertEqual(sess.controller.intervention_events, [])
+        self.assertEqual(sess.session_state["turn"], 0)
+        self.assertEqual(len(sess.dialogue_history), 1)
+        self.assertIsNone(sess.session_state["active_intervention_id"])
+        self.assertEqual(sess.session_state["intervention_events"], [])
 
-        # Record 1 valid turn, then simulate state_updater returning None
-        sess.controller.history_records.append({
-            "turn": 1,
-            "objective": "Work",
-            "patient": "I feel stuck.",
-            "therapist": "Let's look at one thought.",
-            "action": "explore",
-            "intervention": "NONE",
-        })
+        # Simulate turn 8 triggering update_rolling_summary
+        sess.session_state["turn"] = SUMMARY_INTERVAL_TURNS - 1
+        with (
+            patch(
+                "integration.therapy_runner.call_structured",
+                return_value=TherapyDecision(next_action="Check feeling", intervention_id=cid, session_control="CONTINUE"),
+            ),
+            patch.object(sess, "_invoke_therapist", return_value="How did that moment sit with you?"),
+            patch("integration.therapy_runner.update_rolling_summary", return_value="- Explored work trigger") as mock_sum,
+        ):
+            out = sess.submit_reply("It felt overwhelming.")
+        self.assertEqual(out["state"], "awaiting_reply")
+        self.assertEqual(mock_sum.call_count, 1)
+        self.assertEqual(sess.session_state["summary"], "- Explored work trigger")
+
+        # Simulate state_updater returning None on finish()
         with patch("integration.therapy_runner.call_structured", return_value=None):
             res = sess.finish()
         self.assertEqual(res["state_patch_status"], "failed")
-        self.assertEqual(res["session_archive"]["state_patch_status"], "failed")
+        self.assertEqual(res["session_archive"]["mode"], "non_sequential")
+        self.assertEqual(res["session_archive"]["final_rolling_summary"], "- Explored work trigger")
         self.assertEqual(res["record"]["sessions"][0]["state_patch_status"], "failed")
 
-    def test_replan_atomicity_closing_work_preservation_and_effective_goal(self):
+    def test_replan_atomicity_cooldown_limit_and_safety_hotline(self):
         libs = load_therapy_libraries()
         cid = libs["interventions_all"][0]["intervention_id"]
         PlanSchema = make_session_plan_schema([cid])
         initial_plan = PlanSchema(
             session_goal="Original session goal",
             session_objectives=[
-                {"phase": "CHECK_IN", "title": "Mood", "task": "Check mood.", "criterion": "Shares", "intervention": "NONE"},
-                {"phase": "EXPLAIN_AGENDA", "title": "Agenda", "task": "Set focus.", "criterion": "Agrees", "intervention": "NONE"},
-                {"phase": "WORK", "title": "Work", "task": "Old task.", "criterion": "Done", "intervention": cid},
-                {"phase": "CLOSING", "title": "Close", "task": "Wrap up.", "criterion": "Confirms", "intervention": "NONE"},
+                {"phase": "CHECK_IN", "title": "Mood", "task": "Check mood.", "intervention": "NONE"},
+                {"phase": "EXPLAIN_AGENDA", "title": "Agenda", "task": "Set focus.", "intervention": "NONE"},
+                {"phase": "WORK", "title": "Work", "task": "Old task.", "intervention": cid},
+                {"phase": "CLOSING", "title": "Close", "task": "Wrap up.", "intervention": "NONE"},
             ],
         )
-        guide_old = DeliveryGuide(
-            structure="sequential",
-            steps=[InterventionStep(step_number=1, instruction="Old step", done_when="Done")],
-            completion_condition="Done",
-        )
-        ctrl = ClinicalSessionController(initial_plan, {cid: guide_old})
+        old_guide = DeliveryGuide(guidelines=["Old guideline."])
         rec = create_record(name="Alex", age=30)
         rec["assessment_handoff"] = _sample_handoff()
         rec["treatment_plan"] = "Use CBT for depression."
 
-        tracker = SessionStateTracker()
-        tracker.active_controller = ctrl
-        tracker.active_case = rec
-        tracker.libs = libs
-        tracker.guide_cache = {}
-        tools = {t.name: t for t in build_clinical_tools(tracker)}
+        state = {
+            "record": rec,
+            "plan": initial_plan,
+            "objectives": list(initial_plan.session_objectives),
+            "effective_session_goal": initial_plan.session_goal,
+            "candidate_ids": [cid],
+            "guides": {cid: old_guide},
+            "planned_interventions": {cid},
+            "allowed_interventions": {cid},
+            "active_intervention_id": None,
+            "dialogue": [{"role": "patient", "content": "Actually I need help with work stress."}],
+            "history": [],
+            "intervention_events": [],
+            "replan_calls": [],
+            "last_replan_turn": -10,
+            "wrap_up_turns": 0,
+            "turn": 2,
+            "summary": "",
+            "end_reason": "",
+            "libs": libs,
+            "guide_cache": {},
+            "nvidia_model": "mock-nv",
+        }
+        tools = {t.name: t for t in build_clinical_tools(state)}
 
-        # Failure during CHECK_IN must NOT mark EXPLAIN_AGENDA complete or trigger cooldown
-        tracker.completed_phases = {"CHECK_IN"}
-        tracker.current_turn = 1
-        with patch("integration.therapy_runner.call_structured", return_value=None):
-            fail_msg = tools["replan_session"].invoke({"stated_preference": "sleep", "reason": "redirect"})
-        self.assertIn("Replan failed", fail_msg)
-        self.assertNotIn("EXPLAIN_AGENDA", tracker.completed_phases)
-        self.assertEqual(tracker.last_replan_turn, -10)
-
-        # Success during CLOSING must keep newly validated WORK objective + update effective_session_goal
-        tracker.completed_phases = {"CHECK_IN", "EXPLAIN_AGENDA", "WORK"}
-        ctrl.obj_index = 3  # CLOSING
-        tracker.current_turn = 4
+        # If build_delivery_guide raises, plan and last_replan_turn must remain unchanged
         replacement = PlanSchema(
             session_goal="Pivot to urgent work stressor",
             session_objectives=[
-                {"phase": "WORK", "title": "Address stressor", "task": "New task.", "criterion": "Plans step", "intervention": cid},
-                {"phase": "CLOSING", "title": "Wrap up", "task": "Confirm plan.", "criterion": "Confirms", "intervention": "NONE"},
+                {"phase": "WORK", "title": "Address stressor", "task": "New task.", "intervention": cid},
+                {"phase": "CLOSING", "title": "Wrap up", "task": "Confirm plan.", "intervention": "NONE"},
             ],
-        )
-        new_guide = DeliveryGuide(
-            structure="flexible",
-            steps=[InterventionStep(step_number=1, instruction="New step", done_when="New done")],
-            completion_condition="New done",
         )
         with (
             patch("integration.therapy_runner.call_structured", return_value=replacement),
-            patch("integration.therapy_runner.build_delivery_guide", return_value=new_guide) as mock_guide,
+            patch("integration.therapy_runner.build_delivery_guide", side_effect=RuntimeError("guide error")),
+        ):
+            err_msg = tools["replan_session"].invoke({"stated_preference": "work stressor", "reason": "redirect"})
+        self.assertIn("Adapting focus", err_msg)
+        self.assertEqual(state["effective_session_goal"], "Original session goal")
+        self.assertEqual(state["last_replan_turn"], -10)
+
+        # Valid replan succeeds and updates effective goal & cooldown
+        new_guide = DeliveryGuide(guidelines=["New guideline."])
+        with (
+            patch("integration.therapy_runner.call_structured", return_value=replacement),
+            patch("integration.therapy_runner.build_delivery_guide", return_value=new_guide),
         ):
             ok_msg = tools["replan_session"].invoke({"stated_preference": "work stressor", "reason": "redirect"})
+        self.assertIn("Focus shifted", ok_msg)
+        self.assertEqual(state["effective_session_goal"], "Pivot to urgent work stressor")
+        self.assertEqual(state["last_replan_turn"], 2)
 
-        self.assertIn("Replan successful", ok_msg)
-        self.assertEqual(mock_guide.call_count, 1)
-        self.assertEqual(tracker.effective_session_goal, "Pivot to urgent work stressor")
-        self.assertIn("WORK", [o.phase for o in ctrl.objectives[4:]])
-        self.assertEqual(ctrl.guides[cid].steps[0].instruction, "New step")
+        # Cooldown rejects immediate second call
+        state["turn"] = 3
+        cool_msg = tools["replan_session"].invoke({"stated_preference": "sleep", "reason": "redirect"})
+        self.assertIn("Refused", cool_msg)
 
+        # safety_hotline returns hotline and logs event
+        hot_msg = tools["safety_hotline"].invoke({})
+        self.assertIn("16328", hot_msg)
+        self.assertEqual(state["intervention_events"][-1]["event"], "SAFETY_HOTLINE_CALLED")
+
+        # Archiving preserves initial_session_plan vs effective session_plan
         sess = TherapySession(rec)
         sess.session_plan = initial_plan
-        sess.controller = ctrl
-        sess.tracker = tracker
-        ctrl.history_records.append({
+        sess.session_state = state
+        sess.history_records = [{
             "turn": 1,
-            "objective": "Close",
             "patient": "Ok",
             "therapist": "Great",
-            "action": "summarize",
+            "next_action": "Wrap up",
+            "session_control": "END_SESSION",
             "intervention": "NONE",
-        })
+        }]
         with patch("integration.therapy_runner.call_structured", return_value=StatePatch()):
             fin = sess.finish()
         self.assertEqual(fin["session_archive"]["session_plan"]["session_goal"], "Pivot to urgent work stressor")
         self.assertEqual(fin["session_archive"]["initial_session_plan"]["session_goal"], "Original session goal")
         self.assertEqual(fin["record"]["sessions"][0]["goal"], "Pivot to urgent work stressor")
+
+    def test_full_non_sequential_session_start_submit_finish_lifecycle(self):
+        rec = create_record(name="Alex Mercer", age=30)
+        rec["assessment_handoff"] = _sample_handoff()
+        rec["treatment_plan"] = "CBT cognitive restructuring and thought records for depression."
+
+        class _FakeTherapistMsg:
+            def __init__(self, content: str):
+                self.content = content
+
+        class _FakeTherapistRuntime:
+            def __init__(self):
+                self.calls = 0
+
+            def invoke(self, _payload):
+                self.calls += 1
+                if self.calls == 1:
+                    return {"messages": [_FakeTherapistMsg("<think>hidden</think>Let's look at one recent moment together.")]}
+                return {"messages": [_FakeTherapistMsg("Take care until next week.")]}
+
+        def _fake_call_structured(role, schema, system_prompt, user_prompt, **kwargs):
+            if role == "planner":
+                # Pick first candidate ID embedded inside user_prompt schema choices
+                cand_match = [
+                    r["intervention_id"]
+                    for r in retrieve_candidates(rec["treatment_plan"], [], limit=9)
+                ]
+                cid = cand_match[0]
+                return schema(
+                    session_goal="Explore unhelpful work thoughts collaboratively.",
+                    session_objectives=[
+                        {"phase": "CHECK_IN", "title": "Mood check", "task": "Check mood.", "intervention": "NONE"},
+                        {"phase": "EXPLAIN_AGENDA", "title": "Set focus", "task": "Propose agenda.", "intervention": "NONE"},
+                        {"phase": "WORK", "title": "Thought work", "task": "Explore automatic thought.", "intervention": cid},
+                        {"phase": "CLOSING", "title": "Wrap up", "task": "Agree homework.", "intervention": "NONE"},
+                    ],
+                )
+            if role == "delivery":
+                return DeliveryGuide(
+                    guidelines=["Anchor in a recent situation.", "Examine evidence together."],
+                    completion_condition="Patient names a balanced thought.",
+                    adapt="If stuck: simplify.",
+                )
+            if role == "reasoning":
+                if "Take care" not in user_prompt and "trying a walk" not in user_prompt:
+                    cands = [r["intervention_id"] for r in retrieve_candidates(rec["treatment_plan"], [], limit=9)]
+                    return TherapyDecision(
+                        next_action="Examine one recent automatic thought concretely",
+                        intervention_id=cands[0],
+                        session_control="CONTINUE",
+                    )
+                return TherapyDecision(
+                    next_action="Deliver warm closing goodbye",
+                    intervention_id=None,
+                    session_control="END_SESSION",
+                )
+            if role == "state_updater":
+                return StatePatch(
+                    homework_updates=[HomeworkUpdate(task="10-minute walk before dinner", status="assigned")],
+                    next_session_topics=["Review evening walk experience"],
+                )
+            return None
+
+        sess = TherapySession(rec)
+        fake_runtime = _FakeTherapistRuntime()
+        with (
+            patch("integration.therapy_runner.call_structured", side_effect=_fake_call_structured),
+            patch("integration.therapy_runner.create_therapist_runtime", return_value=fake_runtime),
+        ):
+            start_out = sess.start()
+            self.assertEqual(start_out["state"], "awaiting_reply")
+            self.assertIn("Hello Alex", start_out["text"])
+            self.assertIn("good to meet you today", start_out["text"])
+            self.assertEqual(len(start_out["intervention_guides"]), 1)
+
+            t1 = sess.submit_reply("Work felt draining all week.")
+            self.assertEqual(t1["state"], "awaiting_reply")
+            self.assertEqual(t1["text"], "Let's look at one recent moment together.")
+            self.assertNotIn("hidden", t1["text"])
+
+            t2 = sess.submit_reply("I'm good trying a walk before dinner this week.")
+            self.assertEqual(t2["state"], "complete")
+            self.assertEqual(t2["session_control"], "END_SESSION")
+
+            fin = sess.finish()
+            self.assertEqual(fin["state_patch_status"], "ok")
+            self.assertEqual(fin["session_archive"]["mode"], "non_sequential")
+            self.assertEqual(fin["session_archive"]["end_reason"], "reasoning_end_session")
+            self.assertEqual(fin["record"]["sessions"][0]["assigned_homework"], ["10-minute walk before dinner"])
+            self.assertEqual(fin["record"]["sessions"][0]["next_session_topics"], ["Review evening walk experience"])
 
 
 class PipelineGateTests(unittest.TestCase):
@@ -1035,6 +1188,75 @@ class PipelineGateTests(unittest.TestCase):
 
             with patch("integration.pipeline.run_therapy_stage", side_effect=AssertionError("Should not start therapy")):
                 run_pipeline(resume_dir=r2_dir, force=False, input_fn=lambda _: "n", output_fn=lambda _: None)
+
+    def test_no_rate_limiters_in_therapy_runner(self):
+        self.assertFalse(hasattr(therapy_runner_mod, "nvidia_rate_limiter"))
+        self.assertFalse(hasattr(therapy_runner_mod, "gemini_rate_limiter"))
+        self.assertFalse(hasattr(therapy_runner_mod, "InMemoryRateLimiter"))
+
+    def test_assessment_stage_retries_transient_provider_errors_via_get_session(self):
+        from assessment_component.service import AssessmentProviderUnavailable
+        from assessment_component.harness.providers import InteractiveDeadlineExceeded
+
+        handoff = _sample_handoff()
+        fake_turns = {
+            "start": {
+                "session_id": "a" * 32,
+                "state": "awaiting_reply",
+                "question_id": "q001",
+                "text": "What brings you here today?",
+                "accepted_replies": 0,
+                "end_reason": None,
+                "handoff": None,
+            },
+            "complete": {
+                "session_id": "a" * 32,
+                "state": "complete",
+                "question_id": None,
+                "text": "Of course. We can stop here.",
+                "accepted_replies": 1,
+                "end_reason": "patient_stop",
+                "handoff": handoff,
+            },
+        }
+
+        class _FakeService:
+            def __init__(self, _storage, *, mock=False):
+                self.get_calls = 0
+
+            def start_session(self, *, fictional_name, age):
+                return dict(fake_turns["start"])
+
+            def submit_reply(self, _sid, *, question_id, text, on_finalizing=None):
+                raise AssessmentProviderUnavailable("HTTP 503")
+
+            def get_session(self, _sid):
+                self.get_calls += 1
+                if self.get_calls == 1:
+                    raise InteractiveDeadlineExceeded("Timed out")
+                return dict(fake_turns["complete"])
+
+        with tempfile.TemporaryDirectory() as tmp:
+            run_dir = Path(tmp) / "run_retry"
+            rec_path = run_dir / "patient_record.json"
+            rec = create_record(name="Alex", age=30, run_id="run_retry")
+            save_record(rec_path, rec)
+            outputs: list[str] = []
+
+            with (
+                patch("integration.pipeline.GeminiAssessmentService", _FakeService),
+                patch("integration.pipeline.evaluate", return_value={"passed": True, "errors": []}),
+                patch("integration.pipeline.time.sleep", return_value=None),
+            ):
+                updated = run_assessment_stage(
+                    run_dir, rec, rec_path,
+                    input_fn=lambda _: "Could we stop for today?",
+                    output_fn=outputs.append,
+                )
+
+            self.assertEqual(updated["assessment_handoff"], handoff)
+            self.assertEqual(updated["assessment_meta"]["end_reason"], "patient_stop")
+            self.assertTrue(any("Retrying with your saved reply" in line for line in outputs))
 
 
 if __name__ == "__main__":
