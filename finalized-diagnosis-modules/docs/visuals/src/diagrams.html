@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Assessment App diagrams</title>
+<!-- Diagram source for docs/visuals. Render one with the hash, e.g. diagrams.html#arch. -->
+<style>
+:root{--bg:#F5F6F0;--surface:#FEFEF9;--ink:#1F2A24;--muted:#6E746F;--line:#C9CCC4;--green:#3F6650;--mint:#D8E4CC;--sand:#F0D8A8;--aqua:#CCE4E4;--peach:#F0CCC0;--sunk:#EFF1EB}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink)}
+svg{display:none} svg.on{display:block}
+text{font-family:inherit;fill:var(--ink)}
+.t{font-size:15px;font-weight:650} .s{font-size:12.5px;fill:var(--muted)} .h{font-size:22px;font-weight:700} .lab{font-size:12px;fill:#3B4640} .mono{font-family:ui-monospace,Menlo,monospace;font-size:11.5px;fill:#3B4640}
+.box{fill:var(--surface);stroke:var(--line);stroke-width:1.2}
+.g{fill:var(--mint);stroke:none} .sa{fill:var(--sand);stroke:none} .aq{fill:var(--aqua);stroke:none} .pe{fill:var(--peach);stroke:none} .su{fill:var(--sunk);stroke:none}
+.zone{fill:none;stroke:#9AA39C;stroke-dasharray:6 5;stroke-width:1.3}
+.ar{stroke:#4A554E;stroke-width:1.6;fill:none;marker-end:url(#a)}
+.ard{stroke:#4A554E;stroke-width:1.4;fill:none;stroke-dasharray:5 4;marker-end:url(#a)}
+.life{stroke:#B8BDB5;stroke-width:1.2;stroke-dasharray:4 4}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="display:block;position:absolute"><defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#4A554E"/></marker></defs></svg>
+
+<!-- ============ ARCHITECTURE ============ -->
+<svg id="arch" width="1440" height="820" viewBox="0 0 1440 820">
+  <text x="40" y="48" class="h">System architecture: app owns the interface, the engine sits behind one adapter</text>
+  <text x="40" y="74" class="s">Everything right of the engine boundary is replaceable. The browser never sees engine IDs, providers, models or files.</text>
+
+  <!-- clients -->
+  <rect x="40" y="110" width="250" height="560" rx="18" class="su"/>
+  <text x="60" y="140" class="t">Browser (web + mobile web)</text>
+  <rect x="60" y="160" width="210" height="76" rx="14" class="box"/><text x="76" y="190" class="t">Patient</text><text x="76" y="212" class="s">Assessment · plan · therapy · activities</text>
+  <rect x="60" y="250" width="210" height="76" rx="14" class="box"/><text x="76" y="280" class="t">Clinician</text><text x="76" y="302" class="s">Queue · patients · reviews</text>
+  <rect x="60" y="340" width="210" height="76" rx="14" class="box"/><text x="76" y="370" class="t">Crisis Help</text><text x="76" y="392" class="s">Always one tap away</text>
+  <rect x="60" y="430" width="210" height="76" rx="14" class="box"/><text x="76" y="460" class="t">Admin (back-office)</text><text x="76" y="482" class="s">Seed users · engines</text>
+  <text x="60" y="560" class="lab">Cookie session + CSRF</text>
+  <text x="60" y="580" class="lab">JSON over HTTPS</text>
+  <text x="60" y="600" class="lab">SSE for turn updates</text>
+  <text x="60" y="620" class="lab">(polling fallback)</text>
+
+  <!-- backend -->
+  <rect x="340" y="110" width="560" height="560" rx="18" class="box"/>
+  <text x="360" y="140" class="t">App backend (Python service)</text>
+  <text x="360" y="160" class="s">App-owned: no engine classes cross this layer</text>
+  <rect x="360" y="180" width="250" height="64" rx="12" class="g"/><text x="376" y="207" class="t">Browser API v1</text><text x="376" y="228" class="s">/api/v1/… · error codes</text>
+  <rect x="630" y="180" width="250" height="64" rx="12" class="g"/><text x="646" y="207" class="t">Auth + RBAC</text><text x="646" y="228" class="s">Roles, ownership, assignment</text>
+  <rect x="360" y="262" width="250" height="64" rx="12" class="pe"/><text x="376" y="289" class="t">Safety pre-screen</text><text x="376" y="310" class="s">Before any engine call</text>
+  <rect x="630" y="262" width="250" height="64" rx="12" class="g"/><text x="646" y="289" class="t">Session service</text><text x="646" y="310" class="s">State, idempotency, pinning</text>
+  <rect x="360" y="344" width="520" height="64" rx="12" class="g"/><text x="376" y="371" class="t">Turn worker</text><text x="376" y="392" class="s">Runs engine calls off the request · retries 2s / 5s / 10s · emits SSE events</text>
+  <rect x="360" y="430" width="520" height="84" rx="12" class="sa"/><text x="376" y="458" class="t">AssessmentPort, interface v1 (app-owned)</text><text x="376" y="480" class="mono">describe() start() reply() stop() get() handoff()</text><text x="376" y="500" class="s">Typed TurnResult / EngineError / HandoffEnvelope</text>
+  <rect x="360" y="534" width="250" height="64" rx="12" class="g"/><text x="376" y="561" class="t">Internal handoff API</text><text x="376" y="582" class="s">/internal/v1 · service token</text>
+  <rect x="630" y="534" width="250" height="64" rx="12" class="g"/><text x="646" y="561" class="t">Care modules</text><text x="646" y="582" class="s">Plan · therapy · CORE-10 · activities</text>
+  <rect x="360" y="610" width="520" height="44" rx="12" class="su"/><text x="376" y="638" class="lab">Contract test suite (18 tests) runs against every registered adapter</text>
+
+  <!-- engine boundary -->
+  <line x1="930" y1="100" x2="930" y2="780" class="zone"/>
+  <text x="940" y="118" class="lab">ENGINE BOUNDARY</text>
+
+  <rect x="960" y="140" width="440" height="200" rx="18" class="box"/>
+  <text x="980" y="170" class="t">ReferenceV7Adapter (only mapping code)</text>
+  <text x="980" y="192" class="s">Wraps the current ZIP; keeps the engine's own names</text>
+  <rect x="980" y="208" width="400" height="56" rx="10" class="su"/><text x="996" y="232" class="mono">assessment_component.AssessmentService</text><text x="996" y="252" class="s">profile "nemotron" (NVIDIA) · mock or live</text>
+  <rect x="980" y="272" width="400" height="56" rx="10" class="su"/><text x="996" y="296" class="mono">gemini_profile.GeminiAssessmentService</text><text x="996" y="316" class="s">profile "optimized" (Gemini) · mock or live</text>
+
+  <rect x="960" y="360" width="210" height="84" rx="14" class="aq"/><text x="976" y="390" class="t">Model providers</text><text x="976" y="412" class="s">NVIDIA · Gemini · offline</text><text x="976" y="430" class="s">keys on backend only</text>
+  <rect x="1190" y="360" width="210" height="84" rx="14" class="aq"/><text x="1206" y="390" class="t">Engine storage</text><text x="1206" y="412" class="s">Per-engine private dir</text><text x="1206" y="430" class="s">full prompts + logs</text>
+
+  <rect x="960" y="476" width="440" height="96" rx="18" class="box" stroke-dasharray="6 5"/>
+  <text x="980" y="508" class="t">ReplacementAdapter (when the new package arrives)</text>
+  <text x="980" y="532" class="s">Same port, same contract tests. Registered side by side;</text>
+  <text x="980" y="552" class="s">sessions already in progress stay on their original engine.</text>
+
+  <!-- data -->
+  <rect x="340" y="700" width="560" height="80" rx="18" class="sa"/>
+  <text x="360" y="732" class="t">App database</text>
+  <text x="360" y="756" class="s">Users, roles, sessions, messages, replies, handoffs, reviews, engine registry, audit events</text>
+  <rect x="960" y="700" width="440" height="80" rx="18" class="pe"/>
+  <text x="980" y="732" class="t">Treatment-plan &amp; therapy ports</text>
+  <text x="980" y="756" class="s">Demo stubs now; real engines plug in later</text>
+
+  <!-- arrows -->
+  <path d="M290 300 H360" class="ar"/>
+  <path d="M880 450 C920 450 920 240 960 240" class="ar"/>
+  <path d="M880 490 C920 490 920 524 960 524" class="ard"/>
+  <path d="M1065 340 V360" class="ar"/>
+  <path d="M1295 340 V360" class="ar"/>
+  <path d="M620 670 V700" class="ar"/>
+  <path d="M900 740 H960" class="ar"/><text x="902" y="768" class="lab">via /internal</text>
+</svg>
+
+<!-- ============ TURN SEQUENCE ============ -->
+<svg id="seq" width="1440" height="900" viewBox="0 0 1440 900">
+  <text x="40" y="48" class="h">One reply turn: saved first, processed off-request, safe to retry</text>
+  <text x="40" y="74" class="s">Idempotency-Key = client reply ID. The same key and text always returns the same turn; a different text for an answered question returns 409 REPLY_CONFLICT.</text>
+  <g>
+    <rect x="60" y="100" width="170" height="52" rx="12" class="g"/><text x="145" y="131" class="t" text-anchor="middle">Browser</text>
+    <rect x="320" y="100" width="170" height="52" rx="12" class="g"/><text x="405" y="131" class="t" text-anchor="middle">Browser API</text>
+    <rect x="580" y="100" width="170" height="52" rx="12" class="sa"/><text x="665" y="131" class="t" text-anchor="middle">App DB</text>
+    <rect x="840" y="100" width="170" height="52" rx="12" class="g"/><text x="925" y="131" class="t" text-anchor="middle">Turn worker</text>
+    <rect x="1100" y="100" width="260" height="52" rx="12" class="aq"/><text x="1230" y="131" class="t" text-anchor="middle">Adapter → engine</text>
+    <line x1="145" y1="152" x2="145" y2="880" class="life"/><line x1="405" y1="152" x2="405" y2="880" class="life"/><line x1="665" y1="152" x2="665" y2="880" class="life"/><line x1="925" y1="152" x2="925" y2="880" class="life"/><line x1="1230" y1="152" x2="1230" y2="880" class="life"/>
+  </g>
+  <path d="M145 190 H400" class="ar"/><text x="160" y="182" class="lab">POST /assessments/{id}/replies {question_id, text} + Idempotency-Key</text>
+  <rect x="330" y="204" width="150" height="58" rx="8" class="pe"/><text x="340" y="226" class="lab">authz + validate</text><text x="340" y="246" class="lab">safety pre-screen</text>
+  <path d="M405 285 H660" class="ar"/><text x="420" y="277" class="lab">insert reply (queued), session → processing</text>
+  <path d="M405 315 H150" class="ar"/><text x="170" y="307" class="lab">202 {status: processing, reply_id}</text>
+  <path d="M665 345 H920" class="ar"/><text x="680" y="337" class="lab">job claimed (row lock)</text>
+  <path d="M925 375 H1225" class="ar"/><text x="940" y="367" class="lab">port.reply(ref, engine_question_ref, text)</text>
+  <rect x="1110" y="390" width="240" height="70" rx="8" class="su"/><text x="1122" y="412" class="lab">submit_reply → extractor,</text><text x="1122" y="430" class="lab">planner, conversation agent</text><text x="1122" y="448" class="lab">(may call on_finalizing)</text>
+  <path d="M1230 485 H930" class="ar"/><text x="960" y="477" class="lab">TurnResult {awaiting_reply | complete}</text>
+  <path d="M925 515 H670" class="ar"/><text x="690" y="507" class="lab">save messages, new public question_id</text>
+  <path d="M925 545 H150" class="ard"/><text x="420" y="537" class="lab">SSE turn.ready {question} (or the client polls GET /assessments/{id})</text>
+
+  <rect x="40" y="580" width="1360" height="290" rx="16" fill="none" stroke="#C9CCC4" stroke-dasharray="6 5"/>
+  <text x="60" y="606" class="t">Failure branch</text>
+  <path d="M1230 640 H930" class="ar"/><text x="960" y="632" class="lab">ENGINE_TIMEOUT / PROVIDER_UNAVAILABLE / SESSION_BUSY</text>
+  <rect x="840" y="655" width="170" height="54" rx="8" class="su"/><text x="852" y="678" class="lab">backoff 2s→30s</text><text x="852" y="696" class="lab">then port.get(ref)</text>
+  <path d="M925 735 H670" class="ar"/><text x="690" y="727" class="lab">still failing → reconnecting</text>
+  <path d="M925 765 H150" class="ard"/><text x="420" y="757" class="lab">SSE turn.reconnecting (answer saved, keeps retrying ≤10 min)</text>
+  <path d="M145 805 H400" class="ar"/><text x="160" y="797" class="lab">patient reopens later → GET triggers re-queue (no button)</text>
+  <path d="M405 835 H660" class="ar"/><text x="420" y="827" class="lab">re-queue the same reply</text>
+</svg>
+
+<!-- ============ STATE MACHINE ============ -->
+<svg id="state" width="1440" height="640" viewBox="0 0 1440 640">
+  <text x="40" y="48" class="h">Assessment session states (app-owned)</text>
+  <text x="40" y="74" class="s">Engine states are mapped into these; the UI only ever sees this list.</text>
+  <rect x="40" y="250" width="150" height="60" rx="30" class="su"/><text x="115" y="285" class="t" text-anchor="middle">starting</text>
+  <rect x="270" y="250" width="190" height="60" rx="30" class="g"/><text x="365" y="285" class="t" text-anchor="middle">awaiting_reply</text>
+  <rect x="560" y="250" width="170" height="60" rx="30" class="g"/><text x="645" y="285" class="t" text-anchor="middle">processing</text>
+  <rect x="830" y="250" width="170" height="60" rx="30" class="g"/><text x="915" y="285" class="t" text-anchor="middle">finalizing</text>
+  <rect x="1110" y="250" width="170" height="60" rx="30" class="sa"/><text x="1195" y="285" class="t" text-anchor="middle">complete</text>
+  <rect x="560" y="430" width="170" height="60" rx="30" class="pe"/><text x="645" y="465" class="t" text-anchor="middle">reconnecting</text>
+  <rect x="830" y="430" width="170" height="60" rx="30" class="pe"/><text x="915" y="465" class="t" text-anchor="middle">failed</text>
+  <rect x="1110" y="430" width="200" height="60" rx="30" class="su"/><text x="1210" y="465" class="t" text-anchor="middle">engine_retired</text>
+
+  <path d="M190 280 H270" class="ar"/>
+  <path d="M460 268 H560" class="ar"/><text x="468" y="258" class="lab">reply · stop</text>
+  <path d="M560 296 H460" class="ar"/><text x="470" y="316" class="lab">next question</text>
+  <path d="M730 280 H830" class="ar"/><text x="742" y="270" class="lab">on_finalizing</text>
+  <path d="M1000 280 H1110" class="ar"/><text x="1010" y="270" class="lab">handoff valid</text>
+  <path d="M700 250 C780 170 1060 170 1150 250" class="ar"/><text x="850" y="185" class="lab">complete (stop at opening)</text>
+  <path d="M630 310 V430" class="ar"/><text x="560" y="380" class="lab">retryable error</text>
+  <path d="M665 430 V310" class="ar"/><text x="672" y="380" class="lab">auto</text>
+  <path d="M730 470 H830" class="ar"/><text x="740" y="460" class="lab">non-retryable</text>
+  <path d="M915 310 V430" class="ar"/><text x="922" y="380" class="lab">handoff invalid</text>
+  <path d="M365 310 C365 540 1100 560 1150 490" class="ard"/><text x="560" y="560" class="lab">pinned engine removed before completion (explicit migration only)</text>
+
+  <rect x="40" y="590" width="1360" height="1" fill="#C9CCC4"/>
+  <text x="40" y="622" class="s">After complete, a separate review status applies: awaiting_review → in_review → reviewed. Review never changes the handoff or transcript.</text>
+  <text x="40" y="110" class="t">Mapping from the reference engine</text>
+  <text x="40" y="134" class="mono">awaiting_reply → awaiting_reply · complete → complete · interactive_timeout / HTTP 502-504 / busy lock → reconnecting</text>
+  <text x="40" y="154" class="mono">quota_limited → reconnecting (admin alert) · failed (other) / schema error → failed · interrupted → reconnecting</text>
+</svg>
+
+<!-- ============ DATA MODEL ============ -->
+<svg id="erd" width="1440" height="900" viewBox="0 0 1440 900">
+  <text x="40" y="48" class="h">App database (engine-independent)</text>
+  <text x="40" y="74" class="s">Engine files stay in private engine storage. The app keeps its own copy of messages so screens never read engine files.</text>
+  <g font-size="12.5">
+  <!-- users -->
+  <rect x="40" y="110" width="300" height="190" rx="14" class="box"/><rect x="40" y="110" width="300" height="38" rx="14" class="g"/><text x="56" y="135" class="t">users</text>
+  <text x="56" y="172" class="mono">id uuid PK</text><text x="56" y="192" class="mono">email · auth_provider (email|google|apple)</text><text x="56" y="212" class="mono">password_hash · mfa_enabled</text><text x="56" y="232" class="mono">status · created_at</text><text x="56" y="252" class="mono">pseudonym  e.g. P-0142</text><text x="56" y="272" class="mono">full_name · locale · country</text>
+  <rect x="40" y="330" width="300" height="130" rx="14" class="box"/><rect x="40" y="330" width="300" height="38" rx="14" class="g"/><text x="56" y="355" class="t">user_roles</text>
+  <text x="56" y="392" class="mono">user_id FK · role</text><text x="56" y="412" class="mono">patient | clinician | admin</text>
+  <rect x="40" y="490" width="300" height="130" rx="14" class="box"/><rect x="40" y="490" width="300" height="38" rx="14" class="g"/><text x="56" y="515" class="t">review_assignments</text>
+  <text x="56" y="552" class="mono">session_id FK · clinician_id FK</text><text x="56" y="572" class="mono">assigned_by · assigned_at</text>
+
+  <!-- sessions -->
+  <rect x="400" y="110" width="360" height="360" rx="14" class="box"/><rect x="400" y="110" width="360" height="38" rx="14" class="sa"/><text x="416" y="135" class="t">assessment_sessions</text>
+  <text x="416" y="172" class="mono">id uuid PK  (public assessment_id)</text><text x="416" y="192" class="mono">patient_id FK users</text><text x="416" y="212" class="mono">state · end_reason · review_status</text><text x="416" y="232" class="mono">age (int ≥ 18) · consent_version</text><text x="416" y="252" class="mono">current_question_id · accepted_replies</text><text x="416" y="272" class="mono">interface_version  "1.0"</text><text x="416" y="292" class="mono">engine_id · engine_version · profile</text><text x="416" y="312" class="mono">engine_mode  mock | live   (pinned)</text><text x="416" y="332" class="mono">engine_session_ref  (encrypted, internal)</text><text x="416" y="352" class="mono">row_version (optimistic lock)</text><text x="416" y="372" class="mono">created_at · completed_at</text><text x="416" y="392" class="mono">retention_until</text>
+  <text x="416" y="440" class="s">Pinned fields never change after start.</text>
+
+  <rect x="400" y="500" width="360" height="190" rx="14" class="box"/><rect x="400" y="500" width="360" height="38" rx="14" class="sa"/><text x="416" y="525" class="t">session_messages</text>
+  <text x="416" y="562" class="mono">id PK · session_id FK · seq</text><text x="416" y="582" class="mono">speaker  interviewer | patient</text><text x="416" y="602" class="mono">kind  opening|question|answer|closing</text><text x="416" y="622" class="mono">public_question_id (q_…) nullable</text><text x="416" y="642" class="mono">engine_message_ref (m0003, internal)</text><text x="416" y="662" class="mono">text · created_at</text>
+
+  <rect x="820" y="110" width="300" height="230" rx="14" class="box"/><rect x="820" y="110" width="300" height="38" rx="14" class="sa"/><text x="836" y="135" class="t">reply_submissions</text>
+  <text x="836" y="172" class="mono">id PK · session_id FK</text><text x="836" y="192" class="mono">idempotency_key UNIQUE</text><text x="836" y="212" class="mono">public_question_id</text><text x="836" y="232" class="mono">kind  answer | stop</text><text x="836" y="252" class="mono">text · text_sha256</text><text x="836" y="272" class="mono">status queued|done|needs_retry|failed</text><text x="836" y="292" class="mono">attempts · last_error_code</text><text x="836" y="312" class="mono">UNIQUE(session_id, public_question_id)</text>
+
+  <rect x="820" y="370" width="300" height="190" rx="14" class="box"/><rect x="820" y="370" width="300" height="38" rx="14" class="pe"/><text x="836" y="395" class="t">handoffs</text>
+  <text x="836" y="432" class="mono">session_id PK/FK</text><text x="836" y="452" class="mono">schema_version  "0.3.0"</text><text x="836" y="472" class="mono">payload jsonb (validated)</text><text x="836" y="492" class="mono">audit_passed · audit_report jsonb</text><text x="836" y="512" class="mono">engine_id · engine_version</text><text x="836" y="532" class="mono">created_at  (immutable)</text>
+
+  <rect x="820" y="590" width="300" height="150" rx="14" class="box"/><rect x="820" y="590" width="300" height="38" rx="14" class="pe"/><text x="836" y="615" class="t">reviews · review_notes</text>
+  <text x="836" y="652" class="mono">session_id FK · reviewer_id FK</text><text x="836" y="672" class="mono">status · note text · created_at</text><text x="836" y="692" class="mono">append-only notes</text>
+
+  <rect x="1160" y="110" width="250" height="230" rx="14" class="box"/><rect x="1160" y="110" width="250" height="38" rx="14" class="aq"/><text x="1176" y="135" class="t">engine_registry</text>
+  <text x="1176" y="172" class="mono">engine_id · engine_version</text><text x="1176" y="192" class="mono">profile · mode</text><text x="1176" y="212" class="mono">interfaces_supported</text><text x="1176" y="232" class="mono">handoff_schema_version</text><text x="1176" y="252" class="mono">capabilities jsonb</text><text x="1176" y="272" class="mono">status default|active|</text><text x="1176" y="292" class="mono">  draining|retired</text>
+
+  <rect x="1160" y="370" width="250" height="150" rx="14" class="box"/><rect x="1160" y="370" width="250" height="38" rx="14" class="aq"/><text x="1176" y="395" class="t">contract_test_runs</text>
+  <text x="1176" y="432" class="mono">engine FK · run_at</text><text x="1176" y="452" class="mono">passed · total</text><text x="1176" y="472" class="mono">capability_diff jsonb</text><text x="1176" y="492" class="mono">approved_by (if diff)</text>
+
+  <rect x="1160" y="550" width="250" height="150" rx="14" class="box"/><rect x="1160" y="550" width="250" height="38" rx="14" class="su"/><text x="1176" y="575" class="t">audit_events</text>
+  <text x="1176" y="612" class="mono">actor_id · role · action</text><text x="1176" y="632" class="mono">target · at · ip_hash</text><text x="1176" y="652" class="mono">append-only</text>
+  </g>
+  <path d="M340 200 H400" class="ar"/><path d="M190 300 V330" class="ar"/><path d="M340 560 C370 560 370 420 400 420" class="ar"/>
+  <path d="M580 470 V500" class="ar"/><path d="M760 220 H820" class="ar"/><path d="M760 440 H820" class="ar"/><path d="M760 660 H820" class="ar"/><path d="M1160 220 H1120" class="ar"/>
+  <path d="M1285 340 V370" class="ar"/>
+  <rect x="820" y="750" width="590" height="136" rx="14" class="box"/><rect x="820" y="750" width="590" height="38" rx="14" class="g"/><text x="836" y="775" class="t">Care tables (from the Figma screens, keyed by patient_id)</text>
+  <text x="836" y="808" class="mono">treatment_plans · plan_objectives · plan_reviews</text>
+  <text x="836" y="828" class="mono">therapy_sessions · therapy_messages · session_feedback</text>
+  <text x="836" y="848" class="mono">checkins (CORE-10 items) · safety_flags · trusted_contacts</text>
+  <text x="836" y="868" class="mono">activities · activity_logs · journal_entries · notification_prefs</text>
+  <rect x="40" y="740" width="720" height="130" rx="14" class="su"/>
+  <text x="56" y="770" class="t">Engine private storage (not in the database)</text>
+  <text x="56" y="794" class="mono">ENGINE_STORAGE/&lt;engine_id&gt;/&lt;engine_version&gt;/&lt;profile&gt;-&lt;mode&gt;/&lt;engine session folder&gt;</text>
+  <text x="56" y="816" class="s">Backend-only volume, encrypted at rest, never web-served. Holds the engine's own files (transcript, evidence,</text>
+  <text x="56" y="836" class="s">planner decisions, model logs with full prompts). Same retention as the session row; deleted together.</text>
+</svg>
+
+<!-- ============ ENGINE SWAP ============ -->
+<svg id="swap" width="1440" height="560" viewBox="0 0 1440 560">
+  <text x="40" y="48" class="h">Switching to the replacement engine without redesigning the app</text>
+  <text x="40" y="74" class="s">The browser API, UI, RBAC and database stay the same. Only a new adapter is added.</text>
+  <rect x="40" y="120" width="210" height="96" rx="16" class="g"/><text x="60" y="152" class="t">1 · New package</text><text x="60" y="176" class="s">Unzipped into its own dir;</text><text x="60" y="196" class="s">read before it runs</text>
+  <rect x="290" y="120" width="210" height="96" rx="16" class="g"/><text x="310" y="152" class="t">2 · Adapter</text><text x="310" y="176" class="s">Maps its API to the port;</text><text x="310" y="196" class="s">no other code changes</text>
+  <rect x="540" y="120" width="210" height="96" rx="16" class="sa"/><text x="560" y="152" class="t">3 · Contract tests</text><text x="560" y="176" class="s">Same 18 tests, offline</text><text x="560" y="196" class="s">mode first</text>
+  <rect x="790" y="120" width="210" height="96" rx="16" class="sa"/><text x="810" y="152" class="t">4 · Capability diff</text><text x="810" y="176" class="s">describe() + behaviour</text><text x="810" y="196" class="s">vs approved contract</text>
+  <rect x="1040" y="120" width="360" height="96" rx="16" class="g"/><text x="1060" y="152" class="t">5 · Default for new sessions</text><text x="1060" y="176" class="s">Registry flips the default; existing</text><text x="1060" y="196" class="s">sessions keep their pinned engine</text>
+  <path d="M250 168 H290" class="ar"/><path d="M500 168 H540" class="ar"/><path d="M750 168 H790" class="ar"/><path d="M1000 168 H1040" class="ar"/>
+  <text x="1010" y="150" class="lab">no diff</text>
+  <rect x="790" y="270" width="610" height="96" rx="16" class="pe"/><text x="810" y="302" class="t">Diff found → stop and show the owner</text><text x="810" y="326" class="s">Side-by-side report: what changed, which screens/API fields it touches.</text><text x="810" y="346" class="s">No screen or API change until explicit approval.</text>
+  <path d="M895 216 V270" class="ar"/>
+  <rect x="540" y="270" width="210" height="96" rx="16" class="pe"/><text x="560" y="302" class="t">Tests fail</text><text x="560" y="326" class="s">Fix adapter mapping or</text><text x="560" y="346" class="s">report engine gaps</text>
+  <path d="M645 216 V270" class="ar"/>
+  <rect x="40" y="410" width="1360" height="120" rx="16" class="su"/>
+  <text x="60" y="442" class="t">Sessions already in progress</text>
+  <text x="60" y="468" class="s">Default: keep running on the pinned engine_id + version + profile + mode until complete (the reference engine requires the same package, prompts, storage and mode).</text>
+  <text x="60" y="490" class="s">The old engine is set to "draining" and retired only when it has no in-progress sessions. Forced retirement: participant sees "This conversation can’t be continued"</text>
+  <text x="60" y="512" class="s">and can start a new one; the old transcript stays readable to reviewers. No transcript is replayed into a different engine without separate approval.</text>
+</svg>
+
+<script>
+  const id=(location.hash||"#arch").slice(1); const el=document.getElementById(id); if(el) el.classList.add("on");
+</script>
+</body>
+</html>

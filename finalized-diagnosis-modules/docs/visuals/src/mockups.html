@@ -1,0 +1,721 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Assessment App gap states</title>
+<!--
+  R2 gap-state and desktop mockups. They extend the 25 Figma frames in docs/visuals/figma/
+  and copy their style: warm cream canvas, serif headings, mint cards, green actions,
+  "Crisis Help" top-right. The Figma wordmark is removed (product name intentionally blank).
+  Render one frame with the hash, e.g. mockups.html#g01.
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lora:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F8F6EF; --surface:#FFFFFF; --card:#EAF0E5; --card-2:#F1F4EC; --ink:#26332C; --ink-2:#46524B; --muted:#8A8F87;
+  --line:#E6E3DA; --green:#47715E; --green-ink:#355646; --green-soft:#7F9D8D; --me:#DDE8DC; --crisis:#9A4E3F;
+  --warn-bg:#F6EBD8; --warn:#7A5418; --rose:#F4E3DE; --nav:#E9EEE5; --nav-line:#D5DDCF;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg);color:var(--ink);font:15px/1.45 Inter,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+.frame{display:none;min-height:100vh;position:relative;overflow:hidden;background:var(--bg)}
+.frame.on{display:flex;flex-direction:column}
+h1{font-family:Lora,Georgia,serif;font-weight:400;font-size:32px;line-height:1.15;letter-spacing:-.01em}
+h2{font-family:Lora,Georgia,serif;font-weight:400;font-size:22px;line-height:1.25}
+h3{font-size:15px;font-weight:600}
+.muted{color:var(--muted)} .ink2{color:var(--ink-2)} .small{font-size:13px} .tiny{font-size:11.5px}
+.eyebrow{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--green)}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;height:50px;padding:0 20px;border-radius:14px;border:0;font:inherit;font-weight:600;font-size:15px}
+.btn.primary{background:var(--green);color:#fff}
+.btn.outline{background:var(--surface);color:var(--green-ink);border:1.5px solid #C9D3C6}
+.btn.text{background:none;color:var(--green-ink)}
+.btn.sm{height:38px;font-size:13.5px;padding:0 14px;border-radius:12px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px}
+.card.mint{background:var(--card);border:0}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;font-size:12px;font-weight:600;background:var(--card);color:var(--green-ink)}
+.chip.out{background:var(--surface);border:1px solid #C9D3C6}
+.chip.warn{background:var(--warn-bg);color:var(--warn)}
+.icon{width:18px;height:18px;flex:none}
+.ref{font:600 11px/1 ui-monospace,Menlo,monospace;background:var(--card-2);padding:3px 6px;border-radius:6px;color:var(--ink-2)}
+.m{width:402px;max-width:402px}
+.status{height:46px;display:flex;align-items:center;justify-content:space-between;padding:0 26px;font-weight:600;font-size:15px}
+.top{height:48px;display:flex;align-items:center;justify-content:space-between;padding:0 22px}
+.crisis{display:flex;align-items:center;gap:6px;color:var(--crisis);font-weight:600;font-size:13.5px}
+.body{flex:1;padding:6px 22px 16px;display:flex;flex-direction:column;gap:14px}
+.tabbar{height:78px;border-top:1px solid var(--nav-line);display:flex;justify-content:space-around;align-items:flex-start;padding-top:10px;background:var(--nav);box-shadow:0 -4px 14px rgba(38,51,44,.06)}
+.tab{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;color:var(--muted);width:64px}
+.tab i{width:46px;height:28px;border-radius:14px;display:grid;place-items:center}
+.tab.on{color:var(--green-ink);font-weight:600} .tab.on i{background:#fff;box-shadow:0 1px 3px rgba(38,51,44,.12)}
+.home{height:30px;display:grid;place-items:center}.home b{width:140px;height:5px;border-radius:3px;background:var(--ink)}
+.bubble{max-width:82%;padding:12px 14px;border-radius:16px;font-size:14.5px}
+.bubble.ai{background:var(--surface);border:1px solid var(--line);align-self:flex-start}
+.bubble.me{background:var(--me);align-self:flex-end}
+.meta{font-size:11px;color:var(--muted);margin-top:6px}
+.bubble.me .meta{text-align:right}
+.input{display:flex;align-items:center;gap:10px;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:8px 8px 8px 16px;color:var(--muted)}
+.send{width:36px;height:36px;border-radius:50%;background:var(--green);display:grid;place-items:center;flex:none;margin-left:auto}
+.send.off{background:#BFC8BE}
+.progress{height:4px;border-radius:2px;background:#E3E6DC}.progress b{display:block;height:100%;background:var(--green);border-radius:2px}
+.typing{display:inline-flex;gap:5px}.typing i{width:7px;height:7px;border-radius:50%;background:var(--green-soft)}
+.typing i:nth-child(1){opacity:.45}.typing i:nth-child(2){opacity:.7}
+.scrim{position:absolute;inset:0;background:rgba(38,51,44,.35)}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:var(--bg);border-radius:24px 24px 0 0;padding:10px 22px 0;display:flex;flex-direction:column;gap:12px}
+.grab{width:40px;height:5px;border-radius:3px;background:#D8D5CC;align-self:center}
+.opt{display:flex;gap:12px;align-items:flex-start;padding:14px;border-radius:14px;background:var(--surface);border:1px solid var(--line)}
+.opt.sel{border:1.5px solid var(--green);background:#F4F8F1}
+.radio{width:20px;height:20px;border-radius:50%;border:2px solid #B9C3B6;flex:none;margin-top:1px}
+.opt.sel .radio{border:6px solid var(--green)}
+.row{display:flex;align-items:center;gap:12px}
+.list .item{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.list .item:last-child{border:0}
+.ic{width:34px;height:34px;border-radius:10px;background:var(--card);display:grid;place-items:center;flex:none;color:var(--green-ink)}
+.d{width:100%}
+.shell{display:grid;grid-template-columns:240px 1fr;flex:1;min-height:100vh}
+.side{background:var(--nav);border-right:1px solid var(--nav-line);padding:26px 18px;display:flex;flex-direction:column;gap:6px}
+.side .brand{height:34px}
+.nav{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:12px;color:var(--ink-2);font-weight:500;font-size:14.5px}
+.nav.on{background:#fff;color:var(--green-ink);font-weight:600;box-shadow:0 1px 3px rgba(38,51,44,.1)}
+.main{padding:28px 40px;display:flex;flex-direction:column;gap:20px}
+.dtop{display:flex;justify-content:space-between;align-items:flex-start}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600;text-align:left;padding:10px 16px;border-bottom:1px solid var(--line)}
+td{padding:14px 16px;border-bottom:1px solid var(--line)}
+tr:last-child td{border:0}
+.seg{display:inline-flex;gap:6px}
+.quote{border-left:3px solid var(--green-soft);padding:2px 0 2px 12px;font-size:14px;color:var(--ink-2)}
+.mark{background:#E2ECDC;border-radius:4px;padding:0 2px}
+.m .sample{top:16px;bottom:auto;left:50%;right:auto;transform:translateX(-50%)}
+.sample{position:absolute;right:14px;bottom:8px;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="heart" viewBox="0 0 20 20"><path d="M10 16.5s-6-3.7-6-8.2A3.3 3.3 0 0110 6.4a3.3 3.3 0 016 1.9c0 4.5-6 8.2-6 8.2z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M7 10h2l1-2 1.2 3 .8-1h1.5" fill="none" stroke="currentColor" stroke-width="1.3"/></symbol>
+  <symbol id="back" viewBox="0 0 20 20"><path d="M16 10H4m5-5l-5 5 5 5" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
+  <symbol id="up" viewBox="0 0 20 20"><path d="M10 15V5M5.5 9.5L10 5l4.5 4.5" fill="none" stroke="#fff" stroke-width="2"/></symbol>
+  <symbol id="t-home" viewBox="0 0 20 20"><path d="M3.5 9L10 3.5 16.5 9v7.5h-4.5v-4.5h-4v4.5H3.5z" fill="none" stroke="currentColor" stroke-width="1.5"/></symbol>
+  <symbol id="t-ther" viewBox="0 0 20 20"><rect x="3.5" y="3.5" width="13" height="13" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M7 13l2-.5 5-5-1.5-1.5-5 5z" fill="none" stroke="currentColor" stroke-width="1.3"/></symbol>
+  <symbol id="t-act" viewBox="0 0 20 20"><path d="M4 16c0-6 4-11 12-12-1 8-6 12-12 12zm0 0l6-6" fill="none" stroke="currentColor" stroke-width="1.5"/></symbol>
+  <symbol id="t-prog" viewBox="0 0 20 20"><path d="M5 16V11M10 16V6M15 16V9" stroke="currentColor" stroke-width="1.6"/></symbol>
+  <symbol id="t-prof" viewBox="0 0 20 20"><circle cx="10" cy="7" r="3.2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M4 17c.8-3.2 3.2-4.8 6-4.8s5.2 1.6 6 4.8" fill="none" stroke="currentColor" stroke-width="1.5"/></symbol>
+  <symbol id="t-pat" viewBox="0 0 20 20"><circle cx="7.5" cy="7.5" r="2.7" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="13.5" cy="8.5" r="2.2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M2.5 16c.6-2.8 2.6-4.2 5-4.2s4.4 1.4 5 4.2M12.5 12.2c2.2 0 3.8 1.2 4.4 3.6" fill="none" stroke="currentColor" stroke-width="1.5"/></symbol>
+  <symbol id="leaf" viewBox="0 0 60 40"><path d="M6 34C16 30 30 22 54 8M22 26c-6-6-4-14 4-18 4 8 2 14-4 18zM34 18c2-8 10-12 18-10-2 8-10 12-18 10zM14 30c-8-2-12-8-10-14 8 2 12 8 10 14z" fill="none" stroke="#7F9D8D" stroke-width="1.4"/></symbol>
+  <symbol id="check" viewBox="0 0 20 20"><path d="M5 10.5l3.2 3L15 6.5" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+  <symbol id="phone" viewBox="0 0 20 20"><path d="M6 3.5l2.2 3-1.4 1.6a9 9 0 004.1 4.1l1.6-1.4 3 2.2-1 2.5c-6 .3-11.4-5.1-11-11z" fill="none" stroke="currentColor" stroke-width="1.5"/></symbol>
+  <symbol id="spark" viewBox="0 0 20 20"><path d="M10 3v14M3 10h14M5 5l10 10M15 5L5 15" stroke="currentColor" stroke-width="1.3"/></symbol>
+  <symbol id="wave" viewBox="0 0 20 20"><path d="M3 8c2-2 4-2 6 0s4 2 6 0M3 12c2-2 4-2 6 0s4 2 6 0" fill="none" stroke="currentColor" stroke-width="1.5"/></symbol>
+</svg>
+
+<!-- g01 Home: first visit (no assessment yet) -->
+<section class="frame m" id="g01">
+  <div class="status"><span>9:41</span><span>▮▮▮ ▭</span></div>
+  <div class="top"><span></span><span class="crisis"><svg class="icon"><use href="#heart"/></svg>Crisis Help</span></div>
+  <div class="body">
+    <span class="eyebrow" style="color:var(--muted)">Tuesday, 6 October</span>
+    <h1 style="font-size:28px">Good morning, Barry</h1>
+    <p class="muted" style="margin-top:-8px">A little space for you, today.</p>
+    <div class="card mint" style="display:flex;flex-direction:column;gap:10px;padding:20px">
+      <svg width="60" height="40"><use href="#leaf"/></svg>
+      <span class="eyebrow">Start here · about 10–15 min</span>
+      <h2>Let’s understand how you’ve been</h2>
+      <p class="small ink2">A short conversation with the AI guide, one question at a time. You can pause or stop whenever you like.</p>
+      <div class="btn primary" style="margin-top:4px">Start Mental Health Assessment</div>
+    </div>
+    <div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:4px"><h2 style="font-size:20px">While you’re here</h2><span class="small" style="color:var(--green-ink);font-weight:600">See all →</span></div>
+    <div class="card list" style="padding:4px 16px">
+      <div class="item"><span class="ic"><svg class="icon"><use href="#spark"/></svg></span><div style="flex:1"><h3>Grounding · 2 min</h3><span class="tiny muted">Find steadiness in this moment</span></div></div>
+      <div class="item"><span class="ic"><svg class="icon"><use href="#wave"/></svg></span><div style="flex:1"><h3>Mindful breathing</h3><span class="tiny muted">Return to the present with your breath</span></div></div>
+    </div>
+    <p class="tiny muted">Your plan, progress and sessions appear here after your assessment.</p>
+  </div>
+  <div class="tabbar"><div class="tab on"><i><svg class="icon"><use href="#t-home"/></svg></i>Home</div><div class="tab"><i><svg class="icon"><use href="#t-ther"/></svg></i>Therapy</div><div class="tab"><i><svg class="icon"><use href="#t-act"/></svg></i>Activities</div><div class="tab"><i><svg class="icon"><use href="#t-prog"/></svg></i>Progress</div><div class="tab"><i><svg class="icon"><use href="#t-prof"/></svg></i>Profile</div></div>
+</section>
+
+<!-- g02 Home: assessment paused -->
+<section class="frame m" id="g02">
+  <div class="status"><span>9:41</span><span>▮▮▮ ▭</span></div>
+  <div class="top"><span></span><span class="crisis"><svg class="icon"><use href="#heart"/></svg>Crisis Help</span></div>
+  <div class="body">
+    <span class="eyebrow" style="color:var(--muted)">Tuesday, 6 October</span>
+    <h1 style="font-size:28px">Welcome back, Barry</h1>
+    <p class="muted" style="margin-top:-8px">Pick up whenever you’re ready.</p>
+    <div class="card mint" style="display:flex;flex-direction:column;gap:12px;padding:20px">
+      <div style="display:flex;justify-content:space-between;align-items:center"><span class="eyebrow">Assessment · paused</span><span class="chip out">3 answers saved</span></div>
+      <h2>Your conversation is waiting for you</h2>
+      <div class="progress"><b style="width:35%"></b></div>
+      <p class="small ink2">Last question: “Have you noticed changes in your sleep or energy over the past two weeks?”</p>
+      <div class="btn primary">Continue where you left off</div>
+    </div>
+    <div class="card" style="display:flex;gap:12px;align-items:flex-start">
+      <span class="ic"><svg class="icon"><use href="#check"/></svg></span>
+      <div><h3>Everything you shared is saved</h3><p class="small muted">Nothing is lost if you close the app. A clinician reviews it only once the assessment ends.</p></div>
+    </div>
+  </div>
+  <div class="tabbar"><div class="tab on"><i><svg class="icon"><use href="#t-home"/></svg></i>Home</div><div class="tab"><i><svg class="icon"><use href="#t-ther"/></svg></i>Therapy</div><div class="tab"><i><svg class="icon"><use href="#t-act"/></svg></i>Activities</div><div class="tab"><i><svg class="icon"><use href="#t-prog"/></svg></i>Progress</div><div class="tab"><i><svg class="icon"><use href="#t-prof"/></svg></i>Profile</div></div>
+</section>
+
+<!-- g03 Assessment: thinking -->
+<section class="frame m" id="g03">
+  <div class="status"><span>9:41</span><span>▮▮▮ ▭</span></div>
+  <div class="top"><svg class="icon" style="color:var(--green-ink)"><use href="#back"/></svg><span class="crisis"><svg class="icon"><use href="#heart"/></svg>Crisis Help</span></div>
+  <div class="body" style="gap:12px">
+    <h1>Let’s understand you.</h1>
+    <p class="muted" style="margin-top:-8px">Mental Health Assessment</p>
+    <div style="display:flex;justify-content:space-between;align-items:center"><span class="chip">Conversation · Part II</span><span class="tiny muted">Saved automatically ✓ · <b style="color:var(--green-ink)">End early</b></span></div>
+    <div class="progress"><b style="width:50%"></b></div>
+    <div class="bubble ai">That sounds tiring, Barry. Thank you for sharing it. Have you noticed changes in your sleep or energy over the past two weeks?<div class="meta">AI guide · 9:32 AM</div></div>
+    <div class="bubble me">I wake up early and feel tired most of the day.<div class="meta">You · 9:33 AM · Saved ✓</div></div>
+    <div class="bubble ai" style="padding:14px 16px"><span class="typing"><i></i><i></i><i></i></span></div>
+    <span class="tiny muted" style="margin-top:-6px">AI guide is thinking about your answer…</span>
+    <div style="flex:1"></div>
+    <p class="tiny muted">Your answer is saved. You can close the app and come back.</p>
+    <div class="input">Waiting for the next question…<span class="send off"><svg class="icon"><use href="#up"/></svg></span></div>
+  </div>
+  <div class="home"><b></b></div>
+</section>
+
+<!-- g04 Assessment: slow / retry -->
+<section class="frame m" id="g04">
+  <div class="status"><span>9:41</span><span>▮▮▮ ▭</span></div>
+  <div class="top"><svg class="icon" style="color:var(--green-ink)"><use href="#back"/></svg><span class="crisis"><svg class="icon"><use href="#heart"/></svg>Crisis Help</span></div>
+  <div class="body" style="gap:12px">
+    <h1>Let’s understand you.</h1>
+    <p class="muted" style="margin-top:-8px">Mental Health Assessment</p>
+    <div style="display:flex;justify-content:space-between;align-items:center"><span class="chip">Conversation · Part II</span><span class="tiny muted">Saved automatically ✓ · <b style="color:var(--green-ink)">End early</b></span></div>
+    <div class="progress"><b style="width:50%"></b></div>
+    <div class="bubble ai">Have you noticed changes in your sleep or energy over the past two weeks?<div class="meta">AI guide · 9:32 AM</div></div>
+    <div class="bubble me">I wake up early and feel tired most of the day.<div class="meta">You · 9:33 AM · Saved ✓</div></div>
+    <div style="flex:1"></div>
+    <div class="card" style="background:var(--warn-bg);border:0;display:flex;flex-direction:column;gap:10px">
+      <div class="row"><span class="typing"><i></i><i></i><i></i></span><h3 style="color:var(--warn)">Still working on it</h3></div>
+      <p class="small" style="color:var(--warn)">The connection is slow, so we’re reconnecting automatically. Your answer is saved. You can stay, or leave and we’ll continue from here when you’re back.</p>
+    </div>
+    <div class="input">Waiting for the next question…<span class="send off"><svg class="icon"><use href="#up"/></svg></span></div>
+  </div>
+  <div class="home"><b></b></div>
+</section>
+
+<!-- g05 End early sheet -->
+<section class="frame m" id="g05">
+  <div class="status"><span>9:41</span><span>▮▮▮ ▭</span></div>
+  <div class="top"><svg class="icon"><use href="#back"/></svg><span class="crisis"><svg class="icon"><use href="#heart"/></svg>Crisis Help</span></div>
+  <div class="body"><h1>Let’s understand you.</h1><div class="bubble ai">Have you noticed changes in your sleep or energy over the past two weeks?</div></div>
+  <div class="scrim"></div>
+  <div class="sheet">
+    <div class="grab"></div>
+    <h2>End the assessment now?</h2>
+    <p class="small muted" style="margin-top:-6px">Need a break instead? Just leave. Everything is saved automatically and you can continue from Home.</p>
+    <div class="card mint" style="padding:14px"><p class="small ink2">If you end now, the conversation finishes here and a clinician reviews what you’ve shared so far (3 answers).</p></div>
+    <div class="btn primary">Keep going</div>
+    <div class="btn outline">End now</div>
+    <div class="home"><b></b></div>
+  </div>
+</section>
+
+<!-- g06 Safety intercept -->
+<section class="frame m" id="g06">
+  <div class="status"><span>9:41</span><span>▮▮▮ ▭</span></div>
+  <div class="top"><svg class="icon" style="color:var(--green-ink)"><use href="#back"/></svg><span class="crisis"><svg class="icon"><use href="#heart"/></svg>Crisis Help</span></div>
+  <div class="body" style="gap:14px">
+    <span class="eyebrow" style="color:var(--crisis)">Your safety comes first</span>
+    <h1>Let’s get you support right now</h1>
+    <p class="ink2 small">It sounds like you might be going through something really hard. The AI guide can’t help with thoughts of harming yourself, so <b>your message wasn’t sent</b>. You don’t have to handle this alone.</p>
+    <div class="card" style="display:flex;flex-direction:column;gap:6px">
+      <span class="tiny" style="font-weight:600;letter-spacing:.05em;color:var(--muted)">IF YOU’RE IN IMMEDIATE DANGER</span>
+      <p class="small ink2">Call ambulance <b>123</b> or go to the nearest emergency department.</p>
+    </div>
+    <div class="btn primary">Call 16328 · Egypt mental-health hotline</div>
+    <div class="card list" style="padding:4px 16px">
+      <div class="item"><span class="ic"><svg class="icon"><use href="#phone"/></svg></span><div style="flex:1"><h3>Iris · Trusted person</h3><span class="tiny muted">Call or message · Ask her to stay with you</span></div><span class="muted">›</span></div>
+      <div class="item"><span class="ic"><svg class="icon"><use href="#spark"/></svg></span><div style="flex:1"><h3>Grounding · Two-minute arrival</h3><span class="tiny muted">While you connect with support</span></div><span class="muted">›</span></div>
+    </div>
+    <div style="flex:1"></div>
+    <div class="btn outline">Open my safety plan</div>
+    <div class="btn text">Back to the conversation</div>
+  </div>
+  <div class="home"><b></b></div>
+</section>
+
+<!-- g07 Results: stopped early / not enough information -->
+<section class="frame m" id="g07">
+  <div class="status"><span>9:41</span><span>▮▮▮ ▭</span></div>
+  <div class="top"><svg class="icon" style="color:var(--green-ink)"><use href="#back"/></svg><span class="crisis"><svg class="icon"><use href="#heart"/></svg>Crisis Help</span></div>
+  <div class="body">
+    <h1>Assessment Results</h1>
+    <p class="muted" style="margin-top:-8px">A reflection on what you shared.</p>
+    <div class="card mint" style="display:flex;flex-direction:column;gap:10px;padding:20px">
+      <span class="eyebrow">AI-generated · Provisional</span>
+      <h2>Not enough to go on yet</h2>
+      <p class="small ink2">We talked about feeling low and missing a shift at work. Some details are still unclear, so it isn’t possible to describe a pattern yet.</p>
+      <p class="small" style="font-weight:600;color:var(--green-ink)">This is not a confirmed clinical diagnosis.</p>
+    </div>
+    <h2 style="font-size:20px;margin-top:4px">What happens next</h2>
+    <p class="small muted" style="margin-top:-6px">A clinician will look at what you shared and may suggest a follow-up conversation. Activities and Crisis Help are available any time.</p>
+    <div class="btn primary">Go to Home</div>
+    <div class="btn text">Explore activities</div>
+    <p class="tiny muted">AI support does not replace professional care. If you feel unsafe, open Crisis Help now.</p>
+  </div>
+  <div class="home"><b></b></div>
+</section>
+
+<!-- g08 Clinician: evidence drill-down -->
+<section class="frame m" id="g08">
+  <div class="status"><span>9:41</span><span>▮▮▮ ▭</span></div>
+  <div class="top"><svg class="icon" style="color:var(--green-ink)"><use href="#back"/></svg><span></span></div>
+  <div class="body" style="gap:12px">
+    <h1 style="font-size:28px">Patient-reported evidence</h1>
+    <p class="muted small" style="margin-top:-8px">Barry Allen · Assessment handoff · 9 findings</p>
+    <div class="seg"><span class="chip" style="background:var(--green);color:#fff">All · 9</span><span class="chip out">Present · 7</span><span class="chip out">Unclear · 2</span></div>
+    <div class="card" style="display:flex;flex-direction:column;gap:8px">
+      <div style="display:flex;justify-content:space-between"><h3>Low mood · 3 weeks</h3><span class="chip">Reported</span></div>
+      <div class="quote">“I’ve felt low for about three weeks. Mornings are the worst.”</div>
+      <span class="tiny muted"><span class="ref">f0001</span> · from <span class="ref">m0002</span> · View in transcript →</span>
+    </div>
+    <div class="card" style="display:flex;flex-direction:column;gap:8px">
+      <div style="display:flex;justify-content:space-between"><h3>Daily functioning · routine</h3><span class="chip">Reported</span></div>
+      <div class="quote">“I’ve been putting things off. Even making breakfast feels like a lot some days.”</div>
+      <span class="tiny muted"><span class="ref">f0003</span> · from <span class="ref">m0004</span> · View in transcript →</span>
+    </div>
+    <div class="card" style="display:flex;flex-direction:column;gap:8px">
+      <div style="display:flex;justify-content:space-between"><h3>Sleep · early waking</h3><span class="chip warn">Unclear</span></div>
+      <div class="quote">“I wake up early and feel tired most of the day.”</div>
+      <span class="tiny muted"><span class="ref">f0005</span> · from <span class="ref">m0006</span> · View in transcript →</span>
+    </div>
+    <div class="card mint" style="padding:14px"><h3>Open questions · 2</h3><p class="small ink2" style="margin-top:4px">Earlier similar periods · Appetite or weight change</p></div>
+  </div>
+  <div class="tabbar"><div class="tab"><i><svg class="icon"><use href="#t-home"/></svg></i>Home</div><div class="tab on"><i><svg class="icon"><use href="#t-pat"/></svg></i>Patients</div><div class="tab"><i><svg class="icon"><use href="#t-prof"/></svg></i>Profile</div></div>
+  <span class="sample">Sample data</span>
+</section>
+
+<!-- d01 Patient home: desktop -->
+<section class="frame d" id="d01">
+  <div class="shell">
+    <aside class="side">
+      <div class="brand" aria-label="Product name intentionally blank"></div>
+      <div class="nav on"><svg class="icon"><use href="#t-home"/></svg>Home</div>
+      <div class="nav"><svg class="icon"><use href="#t-ther"/></svg>Therapy</div>
+      <div class="nav"><svg class="icon"><use href="#t-act"/></svg>Activities</div>
+      <div class="nav"><svg class="icon"><use href="#t-prog"/></svg>Progress</div>
+      <div class="nav"><svg class="icon"><use href="#t-prof"/></svg>Profile</div>
+      <div style="flex:1"></div>
+      <div class="card" style="background:var(--rose);border:0;display:flex;flex-direction:column;gap:8px"><span class="crisis"><svg class="icon"><use href="#heart"/></svg>Crisis Help</span><span class="tiny ink2">Call 16328, or 123 in an emergency</span></div>
+    </aside>
+    <main class="main">
+      <div><span class="eyebrow" style="color:var(--muted)">Tuesday, 6 October</span><h1 style="margin-top:6px">Good morning, Barry</h1><p class="muted">A little space for you, today.</p></div>
+      <div style="display:grid;grid-template-columns:1.2fr 1fr;gap:20px">
+        <div class="card mint" style="padding:22px;display:flex;gap:24px;align-items:flex-end">
+          <div style="flex:1"><h2>Your progress</h2><p class="small muted">A simple look at how things have been feeling over time.</p>
+            <svg width="320" height="130" viewBox="0 0 320 130" style="margin-top:12px"><g fill="#47715E"><rect x="10" y="100" width="34" height="20" rx="4"/><rect x="60" y="82" width="34" height="38" rx="4"/><rect x="110" y="64" width="34" height="56" rx="4"/><rect x="160" y="44" width="34" height="76" rx="4"/><rect x="210" y="22" width="34" height="98" rx="4"/></g><text x="10" y="130" font-size="10" fill="#8A8F87">Earlier</text><text x="216" y="130" font-size="10" fill="#8A8F87">Now</text></svg>
+            <p class="tiny muted">Score based on Recent Sessions</p></div>
+          <div style="width:150px"><h3>A little perspective</h3><p class="small ink2">Small steps, at your pace.</p></div>
+        </div>
+        <div class="card" style="padding:22px;display:flex;flex-direction:column;gap:10px">
+          <span class="eyebrow" style="color:var(--muted)">Your active plan</span><h2>Manage depression symptoms</h2>
+          <p class="small muted">6 sessions · Preliminary plan · Goals: better sleep and loss of interest</p>
+          <div class="card mint" style="display:flex;justify-content:space-between;align-items:center;margin-top:auto"><div><span class="tiny muted" style="font-weight:600">UP NEXT · AT YOUR PACE</span><h2 style="font-size:20px">Session 1</h2><span class="tiny muted">AI-guided · 40 min</span></div><div class="btn primary sm">Begin session →</div></div>
+        </div>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:baseline"><h2>Recommended activities</h2><span class="small" style="font-weight:600;color:var(--green-ink)">See all →</span></div>
+      <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:14px">
+        <div class="card"><h3>Journaling · 6 min</h3><p class="tiny muted">Make space for your thoughts</p><p class="small" style="color:var(--green);margin-top:10px">✓ Done</p></div>
+        <div class="card"><h3>Grounding · 2 min</h3><p class="tiny muted">Find steadiness in this moment</p><p class="small" style="color:var(--green);margin-top:10px">✓ Done</p></div>
+        <div class="card"><h3>Mindful breathing</h3><p class="tiny muted">Return to the present</p><p class="small" style="color:var(--green);margin-top:10px">✓ Done</p></div>
+        <div class="card"><h3>Gentle stretching</h3><p class="tiny muted">Release tension</p><p class="small" style="color:var(--green);margin-top:10px">✓ Done</p></div>
+        <div class="card"><h3>Body scan</h3><p class="tiny muted">Notice sensations</p><p class="small muted" style="margin-top:10px">○ Not yet</p></div>
+      </div>
+    </main>
+  </div>
+  <span class="sample">Sample data</span>
+</section>
+
+<!-- d02 Assessment conversation: desktop -->
+<section class="frame d" id="d02">
+  <div class="shell">
+    <aside class="side">
+      <div class="brand"></div>
+      <div class="nav on"><svg class="icon"><use href="#t-home"/></svg>Home</div>
+      <div class="nav"><svg class="icon"><use href="#t-ther"/></svg>Therapy</div>
+      <div class="nav"><svg class="icon"><use href="#t-act"/></svg>Activities</div>
+      <div class="nav"><svg class="icon"><use href="#t-prog"/></svg>Progress</div>
+      <div class="nav"><svg class="icon"><use href="#t-prof"/></svg>Profile</div>
+      <div style="flex:1"></div>
+      <div class="card" style="background:var(--rose);border:0"><span class="crisis"><svg class="icon"><use href="#heart"/></svg>Crisis Help</span></div>
+    </aside>
+    <main class="main" style="display:grid;grid-template-columns:1fr 300px;gap:32px;align-items:start">
+      <div style="display:flex;flex-direction:column;gap:14px;max-width:720px">
+        <h1>Let’s understand you.</h1><p class="muted" style="margin-top:-8px">Mental Health Assessment</p>
+        <div style="display:flex;justify-content:space-between;align-items:center"><span class="chip">Conversation · Part II</span><span class="tiny muted">Saved automatically ✓ · <b style="color:var(--green-ink)">End early</b></span></div>
+        <div class="progress"><b style="width:50%"></b></div>
+        <div class="bubble ai" style="max-width:70%">You mentioned feeling low lately. How has this been affecting your everyday routine?<div class="meta">AI guide · 9:31 AM</div></div>
+        <div class="bubble me" style="max-width:70%">I’ve been putting things off. Even making breakfast feels like a lot some days.<div class="meta">You · 9:32 AM</div></div>
+        <div class="bubble ai" style="max-width:70%">That sounds tiring, Barry. Thank you for sharing it. Have you noticed changes in your sleep or energy over the past two weeks?<div class="meta">AI guide · 9:32 AM</div></div>
+        <div class="bubble me" style="max-width:70%">I wake up early and feel tired most of the day.<div class="meta">You · 9:33 AM</div></div>
+        <div class="bubble ai" style="max-width:70%">When you wake up early, what tends to be on your mind?<div class="meta">AI guide · 9:33 AM</div></div>
+        <p class="tiny muted" style="margin-top:8px">You can skip a question or pause at any time.</p>
+        <div class="input" style="padding:12px 12px 12px 18px">Write what’s on your mind…<span class="send"><svg class="icon"><use href="#up"/></svg></span></div>
+        <span class="tiny muted">Enter to send · Shift+Enter for a new line</span>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:14px">
+        <div class="card mint" style="display:flex;flex-direction:column;gap:8px"><h3>What to expect</h3><p class="small ink2">Questions about how you’ve been feeling. There are no right or wrong answers.</p></div>
+        <div class="card" style="display:flex;flex-direction:column;gap:8px"><h3>You’re in control</h3><p class="small muted">Every answer is saved automatically. Leave any time and continue later from Home. Say “skip” to move on.</p><div class="btn outline sm">End early</div></div>
+        <p class="tiny muted">Not for emergencies. Crisis Help is always available.</p>
+      </div>
+    </main>
+  </div>
+</section>
+
+<!-- d03 Clinician review queue: desktop -->
+<section class="frame d" id="d03">
+  <div class="shell">
+    <aside class="side">
+      <div class="brand"></div>
+      <div class="nav on"><svg class="icon"><use href="#t-home"/></svg>Home</div>
+      <div class="nav"><svg class="icon"><use href="#t-pat"/></svg>Patients</div>
+      <div class="nav"><svg class="icon"><use href="#t-prof"/></svg>Profile</div>
+      <div style="flex:1"></div>
+      <div class="row"><div style="width:36px;height:36px;border-radius:50%;background:var(--card);display:grid;place-items:center;font-family:Lora,serif">HW</div><div><div class="small" style="font-weight:600">Harrison Wells</div><div class="tiny muted">Mental health professional</div></div></div>
+    </aside>
+    <main class="main">
+      <div><h1>Review queue</h1><p class="muted">Assigned cases and follow-up</p></div>
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:16px">
+        <div class="card mint"><h1 style="font-size:30px">2</h1><span class="small" style="font-weight:600">Reviews due</span></div>
+        <div class="card mint"><h1 style="font-size:30px">1</h1><span class="small" style="font-weight:600">Reviews done</span></div>
+        <div class="card"><h1 style="font-size:30px">4</h1><span class="small" style="font-weight:600">Assigned patients</span></div>
+        <div class="card" style="background:var(--rose);border:0"><h1 style="font-size:30px">0</h1><span class="small" style="font-weight:600;color:var(--crisis)">Safety flags</span></div>
+      </div>
+      <h2>Needs attention</h2>
+      <div class="card" style="padding:0">
+        <table>
+          <tr><th>Patient</th><th>Item</th><th>AI result</th><th>Ended because</th><th>Due</th><th></th></tr>
+          <tr><td><b>Barry Allen</b></td><td>Assessment findings</td><td>Depression-related symptoms <span class="chip out" style="margin-left:6px">Provisional</span></td><td>Interview complete</td><td><span class="chip">Due today</span></td><td><div class="btn primary sm">Open</div></td></tr>
+          <tr><td><b>Nadia Hassan</b></td><td>Additional assessment</td><td class="muted">Not enough information</td><td>Stopped by patient</td><td><span class="chip">Due today</span></td><td><div class="btn outline sm">Open</div></td></tr>
+          <tr><td><b>Lina Saad</b></td><td>Treatment plan</td><td>Draft · decision pending</td><td>—</td><td class="muted">Thu</td><td><div class="btn outline sm">Open</div></td></tr>
+          <tr><td><b>Omar Nabil</b></td><td>Treatment plan</td><td>Draft · decision pending</td><td>—</td><td class="muted">Fri</td><td><div class="btn outline sm">Open</div></td></tr>
+        </table>
+      </div>
+      <p class="tiny muted">AI findings are provisional and require professional review.</p>
+    </main>
+  </div>
+  <span class="sample">Sample data</span>
+</section>
+
+<!-- d04 Clinician assessment review: desktop -->
+<section class="frame d" id="d04">
+  <div class="shell">
+    <aside class="side">
+      <div class="brand"></div>
+      <div class="nav"><svg class="icon"><use href="#t-home"/></svg>Home</div>
+      <div class="nav on"><svg class="icon"><use href="#t-pat"/></svg>Patients</div>
+      <div class="nav"><svg class="icon"><use href="#t-prof"/></svg>Profile</div>
+    </aside>
+    <main class="main" style="gap:16px">
+      <div class="dtop"><div><span class="small muted">Patients › Barry Allen</span><h1 style="margin-top:4px">Assessment review</h1><p class="muted">Barry Allen · Diagnostic handoff</p></div><div style="display:flex;gap:8px"><span class="chip out">Next step: wants to discuss</span><span class="chip out">Handoff check passed</span></div></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 360px;gap:18px;align-items:start">
+        <div style="display:flex;flex-direction:column;gap:14px">
+          <div class="card mint" style="display:flex;flex-direction:column;gap:8px"><span class="chip out" style="align-self:flex-start">AI-generated · Provisional</span><h2>Diagnosis: Depression</h2><p class="small ink2">Major depressive disorder, single episode, supported by <span class="ref">f0001</span> <span class="ref">f0003</span> <span class="ref">f0005</span></p></div>
+          <div class="card" style="display:flex;flex-direction:column;gap:8px"><h3>Alternatives considered</h3><p class="small ink2">Adjustment disorder with depressed mood: stressor timing not yet clear <span class="ref">f0004</span></p></div>
+          <div class="card" style="display:flex;flex-direction:column;gap:8px"><h3>Limits &amp; open questions</h3><p class="small ink2">Earlier similar periods not discussed · Appetite or weight change unknown</p></div>
+        </div>
+        <div class="card" style="display:flex;flex-direction:column;gap:12px">
+          <div style="display:flex;justify-content:space-between"><h3>Patient-reported evidence</h3><span class="small muted">9 findings</span></div>
+          <div class="quote">“I’ve been putting things off. Even making breakfast feels like a lot some days.” <span class="ref">m0004</span></div>
+          <div class="quote"><span class="mark">“I wake up early and feel tired most of the day.”</span> <span class="ref">m0006</span></div>
+          <div class="quote">“I’ve felt low for about three weeks.” <span class="ref">m0002</span></div>
+          <span class="small" style="font-weight:600;color:var(--green-ink)">View sessions &amp; transcripts →</span>
+        </div>
+        <div class="card" style="display:flex;flex-direction:column;gap:12px">
+          <h3>Professional review outcome</h3>
+          <div style="display:flex;gap:8px;flex-wrap:wrap"><span class="chip" style="background:var(--green);color:#fff">Agree</span><span class="chip out">Amend</span><span class="chip out">Insufficient evidence</span></div>
+          <h3 style="margin-top:4px">Professional interpretation</h3>
+          <div class="input" style="min-height:110px;align-items:flex-start;padding-top:12px">Add interpretation and rationale</div>
+          <div style="display:flex;gap:8px"><div class="btn outline sm" style="flex:1">Request more info</div><div class="btn primary sm" style="flex:1">Record review</div></div>
+          <p class="tiny muted">Your review is stored separately. The AI handoff and transcript can’t be edited.</p>
+        </div>
+      </div>
+    </main>
+  </div>
+  <span class="sample">Sample data</span>
+</section>
+
+<!-- ===================== R3: treatment plan + therapy flows (from the integrated code) ===================== -->
+
+<!-- g09 Plan: preparing -->
+<section class="frame m" id="g09">
+  <div class="status"><span>9:41</span><span>▮▮▮ ▭</span></div>
+  <div class="top"><span></span><span class="crisis"><svg class="icon"><use href="#heart"/></svg>Crisis Help</span></div>
+  <div class="body" style="gap:16px;padding-top:40px">
+    <svg width="90" height="60" style="align-self:center"><use href="#leaf"/></svg>
+    <h1 style="text-align:center">Shaping your plan</h1>
+    <p class="muted" style="text-align:center;margin-top:-8px">This usually takes about a minute. You can leave; we’ll keep it ready for you.</p>
+    <div class="card" style="display:flex;flex-direction:column;gap:14px">
+      <div class="row"><span class="ic"><svg class="icon"><use href="#check"/></svg></span><div><h3>Reading what you shared</h3><span class="tiny muted">Your own words, nothing added</span></div></div>
+      <div class="row"><span class="ic"><svg class="icon"><use href="#check"/></svg></span><div><h3>Checking care guidelines</h3><span class="tiny muted">Evidence-based approaches for depression</span></div></div>
+      <div class="row"><span class="ic" style="background:#fff;border:1.5px solid var(--card)"><span class="typing"><i></i><i></i><i></i></span></span><div><h3>Drafting your sessions</h3><span class="tiny muted">Goals, weekly focus and small practices</span></div></div>
+      <div class="row" style="opacity:.5"><span class="ic"></span><div><h3>Ready for you</h3><span class="tiny muted">A clinician reviews it before it’s final</span></div></div>
+    </div>
+    <div style="flex:1"></div>
+    <div class="btn outline">Go to Home while I wait</div>
+  </div>
+  <div class="home"><b></b></div>
+</section>
+
+<!-- g10 Plan: weekly timeline (real plan structure: Week N (Session N): Focus - activities. Homework: ...) -->
+<section class="frame m" id="g10">
+  <div class="status"><span>9:41</span><span>▮▮▮ ▭</span></div>
+  <div class="top"><svg class="icon" style="color:var(--green-ink)"><use href="#back"/></svg><span class="crisis"><svg class="icon"><use href="#heart"/></svg>Crisis Help</span></div>
+  <div class="body" style="gap:12px">
+    <span class="eyebrow">Preliminary plan · 12 weekly sessions</span>
+    <h1 style="font-size:28px">Session by session</h1>
+    <div class="card mint" style="padding:14px;display:flex;flex-direction:column;gap:4px"><span class="tiny muted" style="font-weight:600">YOUR GOAL</span><p class="small ink2">Re-engage in a daily work routine and restore sleep patterns within 12 weeks.</p></div>
+    <div class="card list" style="padding:4px 16px">
+      <div class="item" style="align-items:flex-start"><span class="ic" style="background:var(--green);color:#fff;font-weight:600">1</span><div style="flex:1"><div style="display:flex;justify-content:space-between"><h3>Assessment &amp; Psychoeducation</h3><span class="chip">Next</span></div><span class="tiny muted">Week 1 · Homework: begin daily mood monitoring and a sleep log</span></div></div>
+      <div class="item" style="align-items:flex-start"><span class="ic">2</span><div style="flex:1"><h3>Psychoeducation &amp; Behavioral Activation</h3><span class="tiny muted">Week 2 · Homework: a structured activity schedule (2–3 activities)</span></div></div>
+      <div class="item" style="align-items:flex-start"><span class="ic">3</span><div style="flex:1"><h3>Behavioral Activation &amp; Sleep Hygiene</h3><span class="tiny muted">Week 3 · Homework: keep the schedule, try 2–3 sleep habits</span></div></div>
+      <div class="item" style="align-items:flex-start"><span class="ic">4</span><div style="flex:1"><h3>Behavioral Activation &amp; Cognitive Assessment</h3><span class="tiny muted">Week 4 · Homework: start a thought record</span></div></div>
+    </div>
+    <span class="small" style="font-weight:600;color:var(--green-ink)">Show weeks 5–12 ↓</span>
+    <p class="tiny muted">Session names and homework come from your plan. Your clinician may adjust them after review.</p>
+  </div>
+  <div class="tabbar"><div class="tab"><i><svg class="icon"><use href="#t-home"/></svg></i>Home</div><div class="tab on"><i><svg class="icon"><use href="#t-ther"/></svg></i>Therapy</div><div class="tab"><i><svg class="icon"><use href="#t-act"/></svg></i>Activities</div><div class="tab"><i><svg class="icon"><use href="#t-prog"/></svg></i>Progress</div><div class="tab"><i><svg class="icon"><use href="#t-prof"/></svg></i>Profile</div></div>
+  <span class="sample">Sample data</span>
+</section>
+
+<!-- g12 Session: preparing agenda -->
+<section class="frame m" id="g12">
+  <div class="status"><span>9:41</span><span>▮▮▮ ▭</span></div>
+  <div class="top"><svg class="icon" style="color:var(--green-ink)"><use href="#back"/></svg><span class="crisis"><svg class="icon"><use href="#heart"/></svg>Crisis Help</span></div>
+  <div class="body" style="gap:16px">
+    <span class="eyebrow">Session 2 of 12</span>
+    <h1>Settling in</h1>
+    <p class="muted" style="margin-top:-8px">Your AI guide is preparing today’s session from your plan and last time.</p>
+    <div class="card mint" style="display:flex;flex-direction:column;gap:12px;padding:20px">
+      <h3>Picking up from last time</h3>
+      <div class="quote">You agreed to try two short walks this week.</div>
+      <div class="quote">You wanted to come back to the meeting that kept replaying.</div>
+    </div>
+    <div class="card" style="display:flex;flex-direction:column;gap:10px">
+      <h3>While you wait, take a breath</h3>
+      <p class="small muted">Breathe in for 4, hold for 2, out slowly for 6.</p>
+      <div class="progress"><b style="width:60%"></b></div>
+    </div>
+    <div style="flex:1"></div>
+    <p class="tiny muted" style="text-align:center">Private · about 30–40 minutes · saved as you go</p>
+  </div>
+  <div class="home"><b></b></div>
+</section>
+
+<!-- g13 Session: in progress with agenda -->
+<section class="frame m" id="g13">
+  <div class="status"><span>9:41</span><span>▮▮▮ ▭</span></div>
+  <div class="top" style="height:60px"><div class="row"><span style="width:36px;height:36px;border-radius:50%;background:var(--card);display:grid;place-items:center;font-size:12px;font-weight:600;color:var(--green-ink)">AI</span><div><h3>Session 2 of 12</h3><span class="tiny muted">AI-guided · Private</span></div></div><span class="crisis"><svg class="icon"><use href="#heart"/></svg>Crisis Help</span></div>
+  <div style="padding:4px 22px 8px">
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px">
+      <div class="progress"><b style="width:100%"></b></div><div class="progress"><b style="width:100%"></b></div><div class="progress"><b style="width:40%"></b></div><div class="progress"></div>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:6px" class="tiny"><span class="muted">Check-in ✓</span><span class="muted">Agenda ✓</span><span style="font-weight:600;color:var(--green-ink)">Practice</span><span class="muted">Wrap-up</span></div>
+  </div>
+  <div class="body" style="gap:10px;padding-top:4px">
+    <div class="bubble ai">It sounds like the “yes” happened before you had room to check what you could carry. Shall we look at that moment together?<div class="meta">AI guide · 9:44 AM</div></div>
+    <div class="bubble me">Yes. I felt like saying no would make me look lazy.<div class="meta">You · 9:45 AM</div></div>
+    <div class="bubble ai">That thought, “saying no makes me look lazy”, how strongly do you believe it right now, and what evidence do you notice for and against it?<div class="meta">AI guide · 9:45 AM</div></div>
+    <div class="card mint" style="padding:12px;display:flex;gap:10px;align-items:center"><span class="ic" style="background:#fff">✎</span><div><h3 style="font-size:14px">Thought record</h3><span class="tiny muted">Today’s practice · step 2 of 4</span></div></div>
+    <div style="flex:1"></div>
+    <div class="input">Share your thoughts…<span class="send"><svg class="icon"><use href="#up"/></svg></span></div>
+    <span class="tiny muted" style="text-align:center">Saved as you go ✓ · <b style="color:var(--green-ink)">End session</b></span>
+  </div>
+  <div class="home"><b></b></div>
+  <span class="sample">Sample data</span>
+</section>
+
+<!-- g14 Session: summary before feedback -->
+<section class="frame m" id="g14">
+  <div class="status"><span>9:41</span><span>▮▮▮ ▭</span></div>
+  <div class="top"><span></span><span class="crisis"><svg class="icon"><use href="#heart"/></svg>Crisis Help</span></div>
+  <div class="body">
+    <span class="eyebrow">Session 2 complete</span>
+    <h1>What you worked on today</h1>
+    <div class="card mint" style="display:flex;flex-direction:column;gap:6px;padding:18px">
+      <h3>Today’s focus</h3>
+      <p class="small ink2">Noticing the moment you agree to more than you can carry, and the thought behind it.</p>
+    </div>
+    <div class="card" style="display:flex;flex-direction:column;gap:4px">
+      <h3>Your practice this week</h3>
+      <div class="list">
+        <div class="item"><span class="radio"></span><span class="small">Pause for one breath before saying yes at work</span></div>
+        <div class="item"><span class="radio"></span><span class="small">Write one thought record when you feel stretched</span></div>
+      </div>
+    </div>
+    <div class="card" style="display:flex;flex-direction:column;gap:6px">
+      <h3>Next time</h3>
+      <p class="small muted">How the pause went · Talking to your manager about workload</p>
+    </div>
+    <div style="flex:1"></div>
+    <div class="btn primary">Continue</div>
+    <p class="tiny muted" style="text-align:center">Your practices also appear on Home.</p>
+  </div>
+  <div class="home"><b></b></div>
+  <span class="sample">Sample data</span>
+</section>
+
+<!-- g15 Activities: category detail (library content) -->
+<section class="frame m" id="g15">
+  <div class="status"><span>9:41</span><span>▮▮▮ ▭</span></div>
+  <div class="top"><svg class="icon" style="color:var(--green-ink)"><use href="#back"/></svg><span class="crisis"><svg class="icon"><use href="#heart"/></svg>Crisis Help</span></div>
+  <div class="body" style="gap:12px">
+    <div class="card" style="background:#E4E2F4;border:0;padding:20px;display:flex;flex-direction:column;gap:6px">
+      <span class="eyebrow" style="color:#4F4A86">Cognitive Behavioral Therapy (CBT)</span>
+      <h1 style="font-size:26px">Explore thoughts and behaviors</h1>
+      <p class="small ink2">Short reads and practices. Formal exercises happen with your AI guide in sessions.</p>
+    </div>
+    <div class="seg"><span class="chip" style="background:var(--green);color:#fff">Learn · 12</span><span class="chip out">Practice · 4</span></div>
+    <div class="card" style="display:flex;flex-direction:column;gap:6px"><span class="tiny muted" style="font-weight:600">3 MIN READ</span><h3>How thoughts, feelings and actions connect</h3><p class="small muted">What we think shapes how we feel and what we do, and it works the other way too.</p></div>
+    <div class="card" style="display:flex;flex-direction:column;gap:6px"><span class="tiny muted" style="font-weight:600">2 MIN READ</span><h3>Thinking traps</h3><p class="small muted">Common patterns like all-or-nothing thinking, and gentle ways to notice them.</p></div>
+    <div class="card" style="display:flex;flex-direction:column;gap:6px"><span class="tiny muted" style="font-weight:600">PRACTICE · 5 MIN</span><h3>Catch a thought</h3><p class="small muted">Notice one moment today, write the thought down, and rate how strongly you believe it.</p></div>
+  </div>
+  <div class="tabbar"><div class="tab"><i><svg class="icon"><use href="#t-home"/></svg></i>Home</div><div class="tab"><i><svg class="icon"><use href="#t-ther"/></svg></i>Therapy</div><div class="tab on"><i><svg class="icon"><use href="#t-act"/></svg></i>Activities</div><div class="tab"><i><svg class="icon"><use href="#t-prog"/></svg></i>Progress</div><div class="tab"><i><svg class="icon"><use href="#t-prof"/></svg></i>Profile</div></div>
+</section>
+
+<!-- g16 Home: practices from sessions -->
+<section class="frame m" id="g16">
+  <div class="status"><span>9:41</span><span>▮▮▮ ▭</span></div>
+  <div class="top"><span></span><span class="crisis"><svg class="icon"><use href="#heart"/></svg>Crisis Help</span></div>
+  <div class="body" style="gap:12px">
+    <span class="eyebrow" style="color:var(--muted)">Thursday, 8 October</span>
+    <h1 style="font-size:28px">Good evening, Barry</h1>
+    <div class="card mint" style="display:flex;flex-direction:column;gap:6px;padding:18px">
+      <div style="display:flex;justify-content:space-between"><h2 style="font-size:20px">This week’s practice</h2><span class="chip out">1 of 2</span></div>
+      <span class="tiny muted">From Session 2 · Tuesday</span>
+      <div class="list">
+        <div class="item"><span class="ic" style="background:var(--green);color:#fff"><svg class="icon"><use href="#check"/></svg></span><span class="small">Pause for one breath before saying yes at work</span></div>
+        <div class="item"><span class="ic" style="background:#fff"></span><span class="small">Write one thought record when you feel stretched</span></div>
+      </div>
+    </div>
+    <div style="display:flex;justify-content:space-between;align-items:baseline"><h2 style="font-size:20px">Recommended activities</h2><span class="small" style="font-weight:600;color:var(--green-ink)">See all →</span></div>
+    <div class="card list" style="padding:4px 16px">
+      <div class="item"><span class="ic"><svg class="icon"><use href="#spark"/></svg></span><div style="flex:1"><h3>Grounding · 2 min</h3><span class="tiny muted">Find steadiness in this moment</span></div></div>
+      <div class="item"><span class="ic">✎</span><div style="flex:1"><h3>Catch a thought · 5 min</h3><span class="tiny muted">Goes with this week’s practice</span></div></div>
+    </div>
+    <div class="card" style="display:flex;justify-content:space-between;align-items:center"><div><span class="tiny muted" style="font-weight:600">UP NEXT</span><h2 style="font-size:20px">Session 3</h2><span class="tiny muted">Sleep and rhythm</span></div><div class="btn primary sm">Begin →</div></div>
+  </div>
+  <div class="tabbar"><div class="tab on"><i><svg class="icon"><use href="#t-home"/></svg></i>Home</div><div class="tab"><i><svg class="icon"><use href="#t-ther"/></svg></i>Therapy</div><div class="tab"><i><svg class="icon"><use href="#t-act"/></svg></i>Activities</div><div class="tab"><i><svg class="icon"><use href="#t-prog"/></svg></i>Progress</div><div class="tab"><i><svg class="icon"><use href="#t-prof"/></svg></i>Profile</div></div>
+  <span class="sample">Sample data</span>
+</section>
+
+<!-- g17 Clinician: full AI plan (the plan as generated) -->
+<section class="frame m" id="g17">
+  <div class="status"><span>9:41</span><span>▮▮▮ ▭</span></div>
+  <div class="top"><svg class="icon" style="color:var(--green-ink)"><use href="#back"/></svg><span></span></div>
+  <div class="body" style="gap:10px">
+    <h1 style="font-size:28px">Full AI plan</h1>
+    <p class="muted small" style="margin-top:-8px">Barry Allen · Generated 6 Oct · Preliminary</p>
+    <div class="card" style="display:flex;flex-direction:column;gap:6px">
+      <span class="tiny muted" style="font-weight:600">PROBLEM 1</span>
+      <p class="small ink2">Depressive symptoms with low mood, tiredness and disrupted sleep, affecting daily routine.</p>
+      <span class="tiny muted" style="font-weight:600;margin-top:4px">GOAL</span>
+      <p class="small ink2">Re-engage in a daily work routine and restore sleep patterns within 12 weeks.</p>
+    </div>
+    <div class="card" style="display:flex;flex-direction:column;gap:8px">
+      <h3>Objective 3 · Behavioral activation</h3>
+      <p class="small ink2">3-1 Identify activities that brought pleasure or accomplishment <span class="ref">G2</span></p>
+      <p class="small ink2">3-2 Build a structured activity schedule in small steps <span class="ref">G2</span></p>
+      <span class="small" style="font-weight:600;color:var(--green-ink)">All 5 objectives ↓</span>
+    </div>
+    <div class="card" style="background:var(--rose);border:0;display:flex;flex-direction:column;gap:6px"><h3 style="color:var(--crisis)">Safety &amp; escalation</h3><p class="small ink2">Ongoing assessment for suicidal ideation; escalate immediately if it emerges.</p></div>
+    <div class="card" style="display:flex;flex-direction:column;gap:6px"><h3>Gaps · Monitoring · Timeline · References</h3><p class="small muted">No gaps identified · reassess every 4 weeks · 12 sessions · [G1]–[G3]</p></div>
+  </div>
+  <div class="tabbar"><div class="tab"><i><svg class="icon"><use href="#t-home"/></svg></i>Home</div><div class="tab on"><i><svg class="icon"><use href="#t-pat"/></svg></i>Patients</div><div class="tab"><i><svg class="icon"><use href="#t-prof"/></svg></i>Profile</div></div>
+  <span class="sample">Sample data</span>
+</section>
+
+<!-- g18 Clinician: session detail -->
+<section class="frame m" id="g18">
+  <div class="status"><span>9:41</span><span>▮▮▮ ▭</span></div>
+  <div class="top"><svg class="icon" style="color:var(--green-ink)"><use href="#back"/></svg><span></span></div>
+  <div class="body" style="gap:12px">
+    <h1 style="font-size:28px">Session 2</h1>
+    <p class="muted small" style="margin-top:-8px">Barry Allen · Tue 6 Oct · 22 turns · Helpful 4/5</p>
+    <div class="card mint" style="display:flex;flex-direction:column;gap:6px"><h3>Session goal</h3><p class="small ink2">Identify the automatic thought behind over-committing at work.</p></div>
+    <div class="card" style="display:flex;flex-direction:column;gap:8px">
+      <h3>Agenda</h3>
+      <div class="small ink2">✓ Check-in · mood and homework review</div>
+      <div class="small ink2">✓ Agree today’s focus</div>
+      <div class="small ink2">✓ Thought record <span class="chip out" style="margin-left:4px">CBT</span></div>
+      <div class="small ink2">✓ Homework and close</div>
+    </div>
+    <div class="card" style="display:flex;flex-direction:column;gap:8px">
+      <h3>Updates recorded</h3>
+      <p class="small ink2"><b>Thought:</b> “Saying no makes me look lazy” (identified)</p>
+      <p class="small ink2"><b>Homework:</b> 2 assigned · <b>Coping:</b> paced breathing</p>
+      <p class="small ink2"><b>Safety note:</b> none raised</p>
+    </div>
+    <div class="btn outline sm">Open full transcript</div>
+  </div>
+  <div class="tabbar"><div class="tab"><i><svg class="icon"><use href="#t-home"/></svg></i>Home</div><div class="tab on"><i><svg class="icon"><use href="#t-pat"/></svg></i>Patients</div><div class="tab"><i><svg class="icon"><use href="#t-prof"/></svg></i>Profile</div></div>
+  <span class="sample">Sample data</span>
+</section>
+
+<!-- g19 Progress: growth roadmap (winding road with milestone pins) -->
+<section class="frame m" id="g19">
+  <div class="status"><span>9:41</span><span>▮▮▮ ▭</span></div>
+  <div class="top"><span></span><span class="crisis"><svg class="icon"><use href="#heart"/></svg>Crisis Help</span></div>
+  <div class="body" style="gap:10px;padding-bottom:6px">
+    <h1 style="font-size:28px">Your growth roadmap</h1>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:-4px"><span class="chip">Week 5 of 12</span><span class="chip">9 practices done</span><span class="chip">Feeling lighter ↑</span></div>
+    <div class="card mint" style="padding:10px 8px 4px"><svg width="100%" viewBox="0 0 360 300" style="display:block"><line x1="52" y1="58.0" x2="342" y2="58.0" stroke="#D5DDCF" stroke-width="1" stroke-dasharray="3 5"/><text x="44" y="62.0" text-anchor="end" font-size="9" fill="#8A8F87" font-family="Inter,sans-serif">Lighter</text><line x1="52" y1="154.0" x2="342" y2="154.0" stroke="#D5DDCF" stroke-width="1" stroke-dasharray="3 5"/><line x1="52" y1="250.0" x2="342" y2="250.0" stroke="#D5DDCF" stroke-width="1" stroke-dasharray="3 5"/><text x="44" y="254.0" text-anchor="end" font-size="9" fill="#8A8F87" font-family="Inter,sans-serif">Heavier</text><text x="52.0" y="270" text-anchor="middle" font-size="9" fill="#8A8F87" font-weight="500" font-family="Inter,sans-serif">Wk 1</text><text x="104.72727272727272" y="270" text-anchor="middle" font-size="9" fill="#8A8F87" font-weight="500" font-family="Inter,sans-serif">3</text><text x="157.45454545454544" y="270" text-anchor="middle" font-size="9" fill="#355646" font-weight="700" font-family="Inter,sans-serif">5</text><text x="236.54545454545453" y="270" text-anchor="middle" font-size="9" fill="#8A8F87" font-weight="500" font-family="Inter,sans-serif">8</text><text x="289.27272727272725" y="270" text-anchor="middle" font-size="9" fill="#8A8F87" font-weight="500" font-family="Inter,sans-serif">10</text><text x="342.0" y="270" text-anchor="middle" font-size="9" fill="#8A8F87" font-weight="500" font-family="Inter,sans-serif">Wk 12</text><polyline points="157.45454545454544,138.64000000000001 342.0,138.64000000000001" fill="none" stroke="#DCE4D8" stroke-width="18" stroke-linecap="round"/><polyline points="157.45454545454544,138.64000000000001 342.0,138.64000000000001" fill="none" stroke="#fff" stroke-width="1.6" stroke-dasharray="7 7"/><polyline points="52.0,215.44 78.36363636363636,184.72 104.72727272727272,196.24 131.0909090909091,154.0 157.45454545454544,138.64000000000001" fill="none" stroke="#6F9180" stroke-width="18" stroke-linejoin="round" stroke-linecap="round"/><polyline points="52.0,215.44 78.36363636363636,184.72 104.72727272727272,196.24 131.0909090909091,154.0 157.45454545454544,138.64000000000001" fill="none" stroke="#fff" stroke-width="1.8" stroke-dasharray="7 7" stroke-linejoin="round"/><circle cx="52.0" cy="215.44" r="5.040000000000001" fill="#fff" stroke="#47715E" stroke-width="2"/><circle cx="78.36363636363636" cy="184.72" r="5.040000000000001" fill="#fff" stroke="#47715E" stroke-width="2"/><circle cx="104.72727272727272" cy="196.24" r="5.040000000000001" fill="#fff" stroke="#47715E" stroke-width="2"/><circle cx="131.0909090909091" cy="154.0" r="5.040000000000001" fill="#fff" stroke="#47715E" stroke-width="2"/><circle cx="157.45454545454544" cy="138.64000000000001" r="5.040000000000001" fill="#fff" stroke="#47715E" stroke-width="2"/><circle cx="52.0" cy="215.44" r="14.3" fill="#fff" stroke="#47715E" stroke-width="2.5"/><text x="52.0" y="214.44" text-anchor="middle" font-size="5.46" font-weight="800" fill="#47715E" font-family="Inter,sans-serif">START</text><text x="52.0" y="221.29" text-anchor="middle" font-size="5.46" font-weight="800" fill="#47715E" font-family="Inter,sans-serif">HERE</text><line x1="78.36363636363636" y1="184.72" x2="78.36363636363636" y2="163.92" stroke="#47715E" stroke-width="2.5"/><circle cx="78.36363636363636" cy="150.92" r="13" fill="#47715E" stroke="#47715E" stroke-width="2.5"/><text x="78.36363636363636" y="155.85999999999999" text-anchor="middle" font-size="13.65" font-weight="700" fill="#fff" font-family="Inter,sans-serif">✓</text><line x1="104.72727272727272" y1="196.24" x2="104.72727272727272" y2="217.04000000000002" stroke="#47715E" stroke-width="2.5"/><circle cx="104.72727272727272" cy="230.04000000000002" r="13" fill="#47715E" stroke="#47715E" stroke-width="2.5"/><text x="104.72727272727272" y="234.98000000000002" text-anchor="middle" font-size="13.65" font-weight="700" fill="#fff" font-family="Inter,sans-serif">✓</text><line x1="157.45454545454544" y1="138.64000000000001" x2="157.45454545454544" y2="119.79" stroke="#26332C" stroke-width="2.5"/><circle cx="157.45454545454544" cy="104.84" r="14.95" fill="#47715E" stroke="#26332C" stroke-width="2.5"/><text x="157.45454545454544" y="110.521" text-anchor="middle" font-size="15.6975" font-weight="700" fill="#fff" font-family="Inter,sans-serif">★</text><line x1="236.54545454545453" y1="138.64000000000001" x2="236.54545454545453" y2="159.44000000000003" stroke="#9FB5A6" stroke-width="2.5"/><circle cx="236.54545454545453" cy="172.44000000000003" r="13" fill="#fff" stroke="#9FB5A6" stroke-width="2.5"/><text x="236.54545454545453" y="177.38000000000002" text-anchor="middle" font-size="13.65" font-weight="700" fill="#47715E" font-family="Inter,sans-serif">4</text><line x1="315.6363636363636" y1="138.64000000000001" x2="315.6363636363636" y2="117.84" stroke="#9FB5A6" stroke-width="2.5"/><circle cx="315.6363636363636" cy="104.84" r="13" fill="#fff" stroke="#9FB5A6" stroke-width="2.5"/><text x="315.6363636363636" y="109.78" text-anchor="middle" font-size="13.65" font-weight="700" fill="#47715E" font-family="Inter,sans-serif">⚑</text></svg></div>
+    <div class="card list" style="padding:2px 14px">
+      <div class="item" style="padding:8px 0"><span class="ic" style="background:var(--green);color:#fff;width:28px;height:28px"><svg class="icon"><use href="#check"/></svg></span><div style="flex:1"><h3 style="font-size:14px">Plan ready</h3><span class="tiny muted">24 Sep · 12 sessions</span></div></div>
+      <div class="item" style="padding:8px 0"><span class="ic" style="background:var(--green);color:#fff;width:28px;height:28px"><svg class="icon"><use href="#check"/></svg></span><div style="flex:1"><h3 style="font-size:14px">Getting going</h3><span class="tiny muted">Wks 1–3 · activation, sleep</span></div><span class="chip out">3/3 ✓</span></div>
+      <div class="item" style="padding:8px 0"><span class="ic" style="background:#26332C;color:#fff;width:28px;height:28px">★</span><div style="flex:1"><h3 style="font-size:14px">Understanding thoughts</h3><span class="tiny muted">Wks 4–7</span></div><span class="chip" style="background:var(--green);color:#fff">You are here</span></div>
+      <div class="item" style="padding:8px 0;opacity:.6"><span class="ic" style="background:#fff;border:1.5px solid #9FB5A6;width:28px;height:28px">4</span><div style="flex:1"><h3 style="font-size:14px">Building skills · Staying well</h3><span class="tiny muted">Wks 8–12</span></div></div>
+    </div>
+  </div>
+  <div class="tabbar"><div class="tab"><i><svg class="icon"><use href="#t-home"/></svg></i>Home</div><div class="tab"><i><svg class="icon"><use href="#t-ther"/></svg></i>Therapy</div><div class="tab"><i><svg class="icon"><use href="#t-act"/></svg></i>Activities</div><div class="tab on"><i><svg class="icon"><use href="#t-prog"/></svg></i>Progress</div><div class="tab"><i><svg class="icon"><use href="#t-prof"/></svg></i>Profile</div></div>
+  <span class="sample">Sample data</span>
+</section>
+
+<!-- d05 Progress roadmap: desktop -->
+<section class="frame d" id="d05">
+  <div class="shell">
+    <aside class="side">
+      <div class="brand"></div>
+      <div class="nav"><svg class="icon"><use href="#t-home"/></svg>Home</div>
+      <div class="nav"><svg class="icon"><use href="#t-ther"/></svg>Therapy</div>
+      <div class="nav"><svg class="icon"><use href="#t-act"/></svg>Activities</div>
+      <div class="nav on"><svg class="icon"><use href="#t-prog"/></svg>Progress</div>
+      <div class="nav"><svg class="icon"><use href="#t-prof"/></svg>Profile</div>
+      <div style="flex:1"></div>
+      <div class="card" style="background:var(--rose);border:0"><span class="crisis"><svg class="icon"><use href="#heart"/></svg>Crisis Help</span></div>
+    </aside>
+    <main class="main" style="gap:14px">
+      <div><h1>Your growth roadmap</h1><p class="muted">Each point is a week, placed by how you’ve been feeling. Pins mark where you are in your plan.</p></div>
+      <div style="display:flex;gap:8px"><span class="chip">Week 5 of 12</span><span class="chip">9 practices done</span><span class="chip">Feeling lighter 3 weeks running ↑</span></div>
+      <div class="card mint" style="padding:16px 14px 6px;overflow:hidden"><svg width="100%" viewBox="0 0 1140 560" style="display:block"><line x1="110" y1="70.0" x2="1090" y2="70.0" stroke="#D5DDCF" stroke-width="1" stroke-dasharray="3 5"/><text x="102" y="74.0" text-anchor="end" font-size="12" fill="#8A8F87" font-family="Inter,sans-serif">Lighter</text><line x1="110" y1="270.0" x2="1090" y2="270.0" stroke="#D5DDCF" stroke-width="1" stroke-dasharray="3 5"/><line x1="110" y1="470.0" x2="1090" y2="470.0" stroke="#D5DDCF" stroke-width="1" stroke-dasharray="3 5"/><text x="102" y="474.0" text-anchor="end" font-size="12" fill="#8A8F87" font-family="Inter,sans-serif">Heavier</text><text x="110.0" y="493" text-anchor="middle" font-size="12" fill="#8A8F87" font-weight="500" font-family="Inter,sans-serif">Wk 1</text><text x="199.0909090909091" y="493" text-anchor="middle" font-size="12" fill="#8A8F87" font-weight="500" font-family="Inter,sans-serif">Wk 2</text><text x="288.1818181818182" y="493" text-anchor="middle" font-size="12" fill="#8A8F87" font-weight="500" font-family="Inter,sans-serif">Wk 3</text><text x="377.27272727272725" y="493" text-anchor="middle" font-size="12" fill="#8A8F87" font-weight="500" font-family="Inter,sans-serif">Wk 4</text><text x="466.3636363636364" y="493" text-anchor="middle" font-size="12" fill="#355646" font-weight="700" font-family="Inter,sans-serif">Wk 5</text><text x="555.4545454545455" y="493" text-anchor="middle" font-size="12" fill="#8A8F87" font-weight="500" font-family="Inter,sans-serif">Wk 6</text><text x="644.5454545454545" y="493" text-anchor="middle" font-size="12" fill="#8A8F87" font-weight="500" font-family="Inter,sans-serif">Wk 7</text><text x="733.6363636363636" y="493" text-anchor="middle" font-size="12" fill="#8A8F87" font-weight="500" font-family="Inter,sans-serif">Wk 8</text><text x="822.7272727272727" y="493" text-anchor="middle" font-size="12" fill="#8A8F87" font-weight="500" font-family="Inter,sans-serif">Wk 9</text><text x="911.8181818181819" y="493" text-anchor="middle" font-size="12" fill="#8A8F87" font-weight="500" font-family="Inter,sans-serif">Wk 10</text><text x="1000.9090909090909" y="493" text-anchor="middle" font-size="12" fill="#8A8F87" font-weight="500" font-family="Inter,sans-serif">Wk 11</text><text x="1090.0" y="493" text-anchor="middle" font-size="12" fill="#8A8F87" font-weight="500" font-family="Inter,sans-serif">Wk 12</text><polyline points="466.3636363636364,238.00000000000003 1090.0,238.00000000000003" fill="none" stroke="#DCE4D8" stroke-width="30" stroke-linecap="round"/><polyline points="466.3636363636364,238.00000000000003 1090.0,238.00000000000003" fill="none" stroke="#fff" stroke-width="1.6" stroke-dasharray="7 7"/><polyline points="110.0,398.0 199.0909090909091,334.0 288.1818181818182,358.0 377.27272727272725,270.0 466.3636363636364,238.00000000000003" fill="none" stroke="#6F9180" stroke-width="30" stroke-linejoin="round" stroke-linecap="round"/><polyline points="110.0,398.0 199.0909090909091,334.0 288.1818181818182,358.0 377.27272727272725,270.0 466.3636363636364,238.00000000000003" fill="none" stroke="#fff" stroke-width="1.8" stroke-dasharray="7 7" stroke-linejoin="round"/><circle cx="110.0" cy="398.0" r="8.4" fill="#fff" stroke="#47715E" stroke-width="2"/><circle cx="199.0909090909091" cy="334.0" r="8.4" fill="#fff" stroke="#47715E" stroke-width="2"/><circle cx="288.1818181818182" cy="358.0" r="8.4" fill="#fff" stroke="#47715E" stroke-width="2"/><circle cx="377.27272727272725" cy="270.0" r="8.4" fill="#fff" stroke="#47715E" stroke-width="2"/><circle cx="466.3636363636364" cy="238.00000000000003" r="8.4" fill="#fff" stroke="#47715E" stroke-width="2"/><circle cx="110.0" cy="398.0" r="26.400000000000002" fill="#fff" stroke="#47715E" stroke-width="2.5"/><text x="110.0" y="397.0" text-anchor="middle" font-size="10.08" font-weight="800" fill="#47715E" font-family="Inter,sans-serif">START</text><text x="110.0" y="408.8" text-anchor="middle" font-size="10.08" font-weight="800" fill="#47715E" font-family="Inter,sans-serif">HERE</text><line x1="199.0909090909091" y1="334.0" x2="199.0909090909091" y2="295.6" stroke="#47715E" stroke-width="2.5"/><circle cx="199.0909090909091" cy="271.6" r="24" fill="#47715E" stroke="#47715E" stroke-width="2.5"/><text x="199.0909090909091" y="280.72" text-anchor="middle" font-size="25.200000000000003" font-weight="700" fill="#fff" font-family="Inter,sans-serif">✓</text><text x="233.0909090909091" y="268.6" font-size="15" font-weight="650" fill="#26332C" font-family="Inter,sans-serif">Plan ready</text><text x="233.0909090909091" y="286.6" font-size="13" fill="#8A8F87" font-family="Inter,sans-serif">24 Sep</text><line x1="288.1818181818182" y1="358.0" x2="288.1818181818182" y2="396.4" stroke="#47715E" stroke-width="2.5"/><circle cx="288.1818181818182" cy="420.4" r="24" fill="#47715E" stroke="#47715E" stroke-width="2.5"/><text x="288.1818181818182" y="429.52" text-anchor="middle" font-size="25.200000000000003" font-weight="700" fill="#fff" font-family="Inter,sans-serif">✓</text><text x="322.1818181818182" y="417.4" font-size="15" font-weight="650" fill="#26332C" font-family="Inter,sans-serif">Getting going</text><text x="322.1818181818182" y="435.4" font-size="13" fill="#8A8F87" font-family="Inter,sans-serif">Wks 1–3 · 3/3 practices ✓</text><line x1="466.3636363636364" y1="238.00000000000003" x2="466.3636363636364" y2="203.20000000000002" stroke="#26332C" stroke-width="2.5"/><circle cx="466.3636363636364" cy="175.60000000000002" r="27.599999999999998" fill="#47715E" stroke="#26332C" stroke-width="2.5"/><text x="466.3636363636364" y="186.08800000000002" text-anchor="middle" font-size="28.98" font-weight="700" fill="#fff" font-family="Inter,sans-serif">★</text><text x="503.9636363636364" y="172.60000000000002" font-size="15" font-weight="650" fill="#26332C" font-family="Inter,sans-serif">Understanding thoughts</text><text x="503.9636363636364" y="190.60000000000002" font-size="13" fill="#8A8F87" font-family="Inter,sans-serif">Wks 4–7 · you are here</text><line x1="733.6363636363636" y1="238.00000000000003" x2="733.6363636363636" y2="276.40000000000003" stroke="#9FB5A6" stroke-width="2.5"/><circle cx="733.6363636363636" cy="300.40000000000003" r="24" fill="#fff" stroke="#9FB5A6" stroke-width="2.5"/><text x="733.6363636363636" y="309.52000000000004" text-anchor="middle" font-size="25.200000000000003" font-weight="700" fill="#47715E" font-family="Inter,sans-serif">4</text><text x="767.6363636363636" y="297.40000000000003" font-size="15" font-weight="650" fill="#26332C" font-family="Inter,sans-serif">Building skills</text><text x="767.6363636363636" y="315.40000000000003" font-size="13" fill="#8A8F87" font-family="Inter,sans-serif">Wks 8–10</text><line x1="1000.9090909090909" y1="238.00000000000003" x2="1000.9090909090909" y2="199.60000000000002" stroke="#9FB5A6" stroke-width="2.5"/><circle cx="1000.9090909090909" cy="175.60000000000002" r="24" fill="#fff" stroke="#9FB5A6" stroke-width="2.5"/><text x="1000.9090909090909" y="184.72000000000003" text-anchor="middle" font-size="25.200000000000003" font-weight="700" fill="#47715E" font-family="Inter,sans-serif">⚑</text><text x="1034.909090909091" y="172.60000000000002" font-size="15" font-weight="650" fill="#26332C" font-family="Inter,sans-serif">Staying well</text><text x="1034.909090909091" y="190.60000000000002" font-size="13" fill="#8A8F87" font-family="Inter,sans-serif">Wks 11–12</text><text x="482.3636363636364" y="268.0" font-size="13" font-weight="700" fill="#355646" font-family="Inter,sans-serif">↑ lighter than week 1</text></svg></div>
+    </main>
+  </div>
+  <span class="sample">Sample data</span>
+</section>
+
+<!-- g20 Talk it through (between sessions, lower priority) -->
+<section class="frame m" id="g20">
+  <div class="status"><span>9:41</span><span>▮▮▮ ▭</span></div>
+  <div class="top"><svg class="icon" style="color:var(--green-ink)"><use href="#back"/></svg><span class="crisis"><svg class="icon"><use href="#heart"/></svg>Crisis Help</span></div>
+  <div class="body" style="gap:12px">
+    <span class="eyebrow">Between sessions</span>
+    <h1 style="font-size:28px">Talk it through</h1>
+    <p class="small muted" style="margin-top:-8px">A short, open conversation, with no agenda. Anything important is shared with your next session.</p>
+    <div class="bubble ai">Hi Barry. What’s on your mind today?<div class="meta">AI guide · 7:12 PM</div></div>
+    <div class="bubble me">Work was a lot again. I said yes to another deadline.<div class="meta">You · 7:13 PM</div></div>
+    <div class="bubble ai">That sounds like the moment you’ve been practising with. Did you get a chance to take that one breath before answering?<div class="meta">AI guide · 7:13 PM</div></div>
+    <div style="flex:1"></div>
+    <div class="row" style="gap:8px;flex-wrap:wrap"><span class="chip out">Grounding · 2 min</span><span class="chip out">Open journal</span></div>
+    <div class="input">Share your thoughts…<span class="send"><svg class="icon"><use href="#up"/></svg></span></div>
+  </div>
+  <div class="home"><b></b></div>
+  <span class="sample">Sample data</span>
+</section>
+
+<script>const el=document.getElementById((location.hash||"#g01").slice(1)); if(el) el.classList.add("on");</script>
+</body>
+</html>

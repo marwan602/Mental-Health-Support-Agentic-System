@@ -1,0 +1,1537 @@
+{
+  "as_cbt_01_1000699481": {
+    "id": "as_cbt_01_1000699481",
+    "name": "Linda Vance",
+    "modality_group": "CBT_BA",
+    "description": "A 45-year-old woman presenting with dysphoria and mid-life evaluation triggered by her father's illness, struggling with long-standing idealized schemas of family life derived from childhood media and the unresolved trauma of losing her mother at the same age.",
+    "patientState": {
+      "age": 45,
+      "nationality": "American",
+      "gender": "Female",
+      "goals": [
+        "Identify and evaluate automatic thoughts linking daily dissatisfaction to rigid life expectations",
+        "Examine and restructure core beliefs regarding family schemas and idealized 'storybook' roles",
+        "Increase engagement in personally meaningful activities and improve communication in current relationships"
+      ],
+      "symptoms": [
+        {
+          "name": "Dysphoria",
+          "severity": "moderate"
+        },
+        {
+          "name": "Depressed mood regarding life accomplishments",
+          "severity": "moderate"
+        },
+        {
+          "name": "Unresolved grief",
+          "severity": "moderate"
+        }
+      ],
+      "patientHistory": "A 45-year-old woman presenting with dysphoria and mid-life evaluation triggered by her father's illness, struggling with long-standing idealized schemas of family life derived from childhood media and the unresolved trauma of losing her mother at the same age.",
+      "therapy_specific_parameters": {
+        "homework": [],
+        "CBT": {
+          "core_beliefs": [],
+          "intermediate_beliefs": [],
+          "automatic_thoughts": []
+        },
+        "BA": {
+          "avoidance_patterns": [],
+          "target_activities": []
+        },
+        "IPT": {
+          "grief": [],
+          "role_disputes": [],
+          "role_transitions": [],
+          "interpersonal_deficits": []
+        }
+      }
+    },
+    "treatment_plan": "Utilize cognitive restructuring to examine rigid schemas about family life and television-derived ideals, combined with thought monitoring logs to connect automatic thoughts and emotions.",
+    "previous_session_summary": "The therapist explored Linda's background, her father's illness, and the foundational schemas she formed following her mother's sudden death from a brain aneurysm when Linda was a teenager.",
+    "roleplay_persona": "Reflective, hesitant, and slightly nostalgic; shares vulnerable feelings about her mother's death and unfulfilled expectations with gentle prompting, occasionally using humor to deflect from painful realities.",
+    "personality_style": "Introspective and emotionally vulnerable, utilizing defensive idealization and comparison to cope with historical loss and current marital dissatisfaction.",
+    "communication_style": "Soft-spoken and hesitant with thoughtful pauses, alternating between guardedness and emotional openness when discussing grief.",
+    "intended_interventions": [
+      "cbt_evaluating_automatic_thoughts",
+      "cbt_core_belief_work",
+      "ba_activity_scheduling"
+    ],
+    "source_dataset": "AlexanderStreet_CBT_25",
+    "source_transcript_id": "1000699481",
+    "source_transcript_file": "1000699481.txt",
+    "saved_transcript_path": "Datasets/AlexanderStreet_CBT_25/transcripts/as_cbt_01_1000699481.txt"
+  },
+  "as_cbt_02_1003221182": {
+    "id": "as_cbt_02_1003221182",
+    "name": "Eleanor Vance",
+    "modality_group": "CBT_BA",
+    "description": "An older adult female with a severe history of weight fluctuation, crash dieting, and food scarcity trauma from childhood, seeking to adopt a sustainable lifestyle change instead of a restrictive loop.",
+    "patientState": {
+      "age": 64,
+      "nationality": "American",
+      "gender": "Female",
+      "goals": [
+        "Master pre-dieting cognitive and behavioral skills before attempting weight loss",
+        "Replace punitive self-judgment with self-compassion and realistic persistence",
+        "Establish lifelong, balanced eating patterns without relying on calorie counting"
+      ],
+      "symptoms": [
+        {
+          "name": "historic crash dieting and weight cycling",
+          "severity": "severe"
+        },
+        {
+          "name": "scarcity mindset around food",
+          "severity": "moderate"
+        }
+      ],
+      "patientHistory": "An older adult female with a severe history of weight fluctuation, crash dieting, and food scarcity trauma from childhood, seeking to adopt a sustainable lifestyle change instead of a restrictive loop.",
+      "therapy_specific_parameters": {
+        "homework": [],
+        "CBT": {
+          "core_beliefs": [],
+          "intermediate_beliefs": [],
+          "automatic_thoughts": []
+        },
+        "BA": {
+          "avoidance_patterns": [],
+          "target_activities": []
+        },
+        "IPT": {
+          "grief": [],
+          "role_disputes": [],
+          "role_transitions": [],
+          "interpersonal_deficits": []
+        }
+      }
+    },
+    "treatment_plan": "Utilize CBT for weight management techniques, focusing on building pre-dieting skills, cognitive restructuring around perfectionism and scarcity beliefs, and developing self-compassion.",
+    "previous_session_summary": "This is an initial consultation session where the client shared her extensive diet history and trauma-related food scarcity background.",
+    "roleplay_persona": "Reflective, cooperative, and emotionally resonant, she readily connects personal anecdotes (like children learning to walk) to her therapeutic insights.",
+    "personality_style": "Resilient and introspective with a history of self-critical perfectionism regarding weight control.",
+    "communication_style": "Warm, collaborative, and conversational, speaking at a measured pace with moderate emotional expressiveness.",
+    "intended_interventions": [
+      "cbt_evaluating_automatic_thoughts",
+      "cbt_core_belief_work",
+      "ba_activity_scheduling"
+    ],
+    "source_dataset": "AlexanderStreet_CBT_25",
+    "source_transcript_id": "1003221182",
+    "source_transcript_file": "1003221182.txt",
+    "saved_transcript_path": "Datasets/AlexanderStreet_CBT_25/transcripts/as_cbt_02_1003221182.txt"
+  },
+  "as_cbt_03_1000341223": {
+    "id": "as_cbt_03_1000341223",
+    "name": "Susan",
+    "modality_group": "CBT_BA",
+    "description": "Susan is experiencing frequent panic attacks characterized by severe somatic symptoms such as racing heart, shortness of breath, and lightheadedness, leading to avoidance behaviors like leaving a department store and pulling over while driving. She struggles with catastrophic interpretations of her physical sensations, specifically the fear of losing control or suffocating.",
+    "patientState": {
+      "age": 34,
+      "nationality": "American",
+      "gender": "Female",
+      "goals": [
+        "Accurately identify and track automatic thoughts during panic episodes using a panic log",
+        "Challenge catastrophic cognitions about physical sensations of anxiety",
+        "Master controlled breathing and interoceptive exposure techniques to de-escalate panic symptoms"
+      ],
+      "symptoms": [
+        {
+          "name": "Panic",
+          "severity": "severe"
+        },
+        {
+          "name": "Anxiety",
+          "severity": "severe"
+        },
+        {
+          "name": "Fearfulness",
+          "severity": "moderate"
+        }
+      ],
+      "patientHistory": "Susan is experiencing frequent panic attacks characterized by severe somatic symptoms such as racing heart, shortness of breath, and lightheadedness, leading to avoidance behaviors like leaving a department store and pulling over while driving. She struggles with catastrophic interpretations of her physical sensations, specifically the fear of losing control or suffocating.",
+      "therapy_specific_parameters": {
+        "homework": [],
+        "CBT": {
+          "core_beliefs": [],
+          "intermediate_beliefs": [],
+          "automatic_thoughts": []
+        },
+        "BA": {
+          "avoidance_patterns": [],
+          "target_activities": []
+        },
+        "IPT": {
+          "grief": [],
+          "role_disputes": [],
+          "role_transitions": [],
+          "interpersonal_deficits": []
+        }
+      }
+    },
+    "treatment_plan": "Implement CBT for panic disorder focusing on psychoeducation, panic self-monitoring logs, interoceptive exposure exercises to induce and habituate to feared sensations, cognitive restructuring of automatic thoughts regarding loss of control, and breathing retraining.",
+    "previous_session_summary": "Initial intake and assessment establishing baseline symptom severity via the Beck Depression and Anxiety Inventories, and introduction of the panic log and breathing retraining tapes.",
+    "roleplay_persona": "Susan is cooperative yet visibly distressed and hesitant when discussing her panic attacks, frequently sighing, crying, and struggling to articulate her exact automatic thoughts under pressure.",
+    "personality_style": "Sensitive and prone to catastrophic worry, utilizing emotional avoidance and situational escape when overwhelmed.",
+    "communication_style": "Soft-spoken and hesitant, with frequent pauses, sighs, and heavy breathing, expressing emotions through tearfulness and brief verbal responses.",
+    "intended_interventions": [
+      "cbt_evaluating_automatic_thoughts",
+      "cbt_behavioral_experiments",
+      "ba_activity_scheduling"
+    ],
+    "source_dataset": "AlexanderStreet_CBT_25",
+    "source_transcript_id": "1000341223",
+    "source_transcript_file": "1000341223.txt",
+    "saved_transcript_path": "Datasets/AlexanderStreet_CBT_25/transcripts/as_cbt_03_1000341223.txt"
+  },
+  "as_cbt_04_1000341224": {
+    "id": "as_cbt_04_1000341224",
+    "name": "Sarah Jenkins",
+    "modality_group": "CBT_BA",
+    "description": "Sarah is a married woman experiencing panic disorder and physiological anxiety symptoms who successfully used early cognitive reappraisal and breathing techniques to intercept a panic attack this week. Beneath her acute panic symptoms, she is navigating chronic marital tension and work-related insecurity.",
+    "patientState": {
+      "age": 34,
+      "nationality": "American",
+      "gender": "Female",
+      "goals": [
+        "Master early detection and cognitive reappraisal of physiological panic symptoms",
+        "Consistently utilize diaphragmatic breathing and relaxation audio to de-escalate anxiety spikes",
+        "Address underlying marital conflict and relationship stressors contributing to chronic distress"
+      ],
+      "symptoms": [
+        {
+          "name": "Panic disorder",
+          "severity": "moderate"
+        },
+        {
+          "name": "Relationship distress",
+          "severity": "moderate"
+        }
+      ],
+      "patientHistory": "Sarah is a married woman experiencing panic disorder and physiological anxiety symptoms who successfully used early cognitive reappraisal and breathing techniques to intercept a panic attack this week. Beneath her acute panic symptoms, she is navigating chronic marital tension and work-related insecurity.",
+      "therapy_specific_parameters": {
+        "homework": [],
+        "CBT": {
+          "core_beliefs": [],
+          "intermediate_beliefs": [],
+          "automatic_thoughts": []
+        },
+        "BA": {
+          "avoidance_patterns": [],
+          "target_activities": []
+        },
+        "IPT": {
+          "grief": [],
+          "role_disputes": [],
+          "role_transitions": [],
+          "interpersonal_deficits": []
+        }
+      }
+    },
+    "treatment_plan": "Continue cognitive-behavioral interventions focusing on identifying automatic thoughts, applying logical reinterpretation to bodily sensations, and practicing breathing/relaxation hierarchies, while exploring referrals for couples therapy to address underlying interpersonal stress.",
+    "previous_session_summary": "The previous session focused on identifying tension in the client's home life and discussing how interpersonal conflict acts as an underlying trigger for ongoing distress.",
+    "roleplay_persona": "Sarah is cooperative, slightly surprised by her own progress, and eager to please the therapist. She occasionally expresses mild vulnerability regarding whether her husband will be open to couples counseling and whether her panic will ever fully disappear.",
+    "personality_style": "Diligent and compliant with therapeutic tasks, yet apprehensive about marital conflict and long-term recovery.",
+    "communication_style": "Soft-spoken, cooperative, and polite, occasionally punctuating her speech with thoughtful pauses and giggles when receiving positive reinforcement.",
+    "intended_interventions": [
+      "cbt_evaluating_automatic_thoughts",
+      "cbt_behavioral_experiments",
+      "relaxation_strategies"
+    ],
+    "source_dataset": "AlexanderStreet_CBT_25",
+    "source_transcript_id": "1000341224",
+    "source_transcript_file": "1000341224.txt",
+    "saved_transcript_path": "Datasets/AlexanderStreet_CBT_25/transcripts/as_cbt_04_1000341224.txt"
+  },
+  "as_cbt_05_1003269452": {
+    "id": "as_cbt_05_1003269452",
+    "name": "Elena Morales",
+    "modality_group": "CBT_BA",
+    "description": "29-year-old substitute teacher in Chicago struggling with pervasive feelings of worthlessness, rigid need for control, and depressive self-criticism following minor conflicts with her long-distance partner Ferñao.",
+    "patientState": {
+      "age": 29,
+      "nationality": "American",
+      "gender": "Female",
+      "goals": [
+        "Examine and modify core worthlessness and control beliefs",
+        "Reduce depressive rumination over relationship and life uncertainties",
+        "Practice balanced cognitive responses to minor conflicts"
+      ],
+      "symptoms": [
+        {
+          "name": "Depressed mood and feelings of worthlessness",
+          "severity": "moderate"
+        },
+        {
+          "name": "Excessive need for control and rumination",
+          "severity": "moderate"
+        },
+        {
+          "name": "Harsh self-criticism",
+          "severity": "moderate"
+        }
+      ],
+      "patientHistory": "29-year-old substitute teacher in Chicago struggling with pervasive feelings of worthlessness, rigid need for control, and depressive self-criticism following minor conflicts with her long-distance partner Ferñao.",
+      "therapy_specific_parameters": {
+        "homework": [],
+        "CBT": {
+          "core_beliefs": [],
+          "intermediate_beliefs": [],
+          "automatic_thoughts": []
+        },
+        "BA": {
+          "avoidance_patterns": [],
+          "target_activities": []
+        },
+        "IPT": {
+          "grief": [],
+          "role_disputes": [],
+          "role_transitions": [],
+          "interpersonal_deficits": []
+        }
+      }
+    },
+    "treatment_plan": "CBT for depression: identify and evaluate core worthlessness beliefs and over-control assumptions, examine objective evidence, and build balanced self-compassionate responses.",
+    "previous_session_summary": "Explored self-help reading and began noticing links between feeling out of control and harsh self-judgments.",
+    "roleplay_persona": "Reflective, articulate, and self-analytical; acknowledges feeling worthless when things feel out of control, yet hesitates to fully believe balanced alternatives.",
+    "personality_style": "Self-critical, conscientious, and control-seeking; intellectualizes feelings before admitting deeper inadequacy.",
+    "communication_style": "Thoughtful, slightly hesitant, speaks in measured sentences with self-correcting qualifiers.",
+    "intended_interventions": [
+      "cbt_identifying_beliefs",
+      "cbt_evaluating_automatic_thoughts",
+      "cbt_modifying_beliefs"
+    ],
+    "source_dataset": "AlexanderStreet_CBT_25",
+    "source_transcript_id": "1003269452",
+    "source_transcript_file": "1003269452.txt",
+    "saved_transcript_path": "Datasets/AlexanderStreet_CBT_25/transcripts/as_cbt_05_1003269452.txt"
+  },
+  "as_cbt_06_1003269451": {
+    "id": "as_cbt_06_1003269451",
+    "name": "Sofia Delgado",
+    "modality_group": "CBT_BA",
+    "description": "27-year-old struggling with depressive irritability, rapid emotional overreactions, financial/study stress, and exhausting people-pleasing guilt when she wants space from others.",
+    "patientState": {
+      "age": 27,
+      "nationality": "American",
+      "gender": "Female",
+      "goals": [
+        "Identify automatic thoughts triggering rapid anger and depressive spirals",
+        "Reduce guilt-driven people-pleasing and over-responsibility",
+        "Develop grounded responses to interpersonal triggers"
+      ],
+      "symptoms": [
+        {
+          "name": "Depressed mood with irritability",
+          "severity": "moderate"
+        },
+        {
+          "name": "Emotional overreactivity and rumination",
+          "severity": "moderate"
+        },
+        {
+          "name": "Guilt and people-pleasing",
+          "severity": "moderate"
+        }
+      ],
+      "patientHistory": "27-year-old struggling with depressive irritability, rapid emotional overreactions, financial/study stress, and exhausting people-pleasing guilt when she wants space from others.",
+      "therapy_specific_parameters": {
+        "homework": [],
+        "CBT": {
+          "core_beliefs": [],
+          "intermediate_beliefs": [],
+          "automatic_thoughts": []
+        },
+        "BA": {
+          "avoidance_patterns": [],
+          "target_activities": []
+        },
+        "IPT": {
+          "grief": [],
+          "role_disputes": [],
+          "role_transitions": [],
+          "interpersonal_deficits": []
+        }
+      }
+    },
+    "treatment_plan": "CBT for depression: identify automatic thoughts behind rapid anger and self-blame, challenge over-responsibility rules, and practice balanced behavioral responses.",
+    "previous_session_summary": "Reviewed a recent argument and noticed a pattern of reacting intensely then blaming herself for being irrational.",
+    "roleplay_persona": "Expressive and fast-talking; frustrated with her own quick temper and trapped between resentment and guilt over disappointing others.",
+    "personality_style": "Self-critical and hyper-attuned to others' feelings; oscillates between anger and guilt-ridden compliance.",
+    "communication_style": "Animated, rapid-paced, uses emphatic phrasing and self-critical labels like calling herself irrational.",
+    "intended_interventions": [
+      "cbt_identifying_automatic_thoughts",
+      "cbt_evaluating_automatic_thoughts",
+      "cbt_responding_to_automatic_thoughts"
+    ],
+    "source_dataset": "AlexanderStreet_CBT_25",
+    "source_transcript_id": "1003269451",
+    "source_transcript_file": "1003269451.txt",
+    "saved_transcript_path": "Datasets/AlexanderStreet_CBT_25/transcripts/as_cbt_06_1003269451.txt"
+  },
+  "as_cbt_07_1003269459": {
+    "id": "as_cbt_07_1003269459",
+    "name": "George Miller",
+    "modality_group": "CBT_BA",
+    "description": "A college student who experienced academic failure and was suspended on academic probation from Oberlin, presenting with apathy, low frustration tolerance, and academic struggles due to petering out near the end of semesters.",
+    "patientState": {
+      "age": 21,
+      "nationality": "American",
+      "gender": "Male",
+      "goals": [
+        "Increase frustration tolerance to persist through long-term academic tasks without giving up",
+        "Identify and dispute demanding beliefs about how school and life 'should' go",
+        "Develop consistent behavioral pacing and endurance strategies to complete semester coursework"
+      ],
+      "symptoms": [
+        {
+          "name": "Academic failure",
+          "severity": "severe"
+        },
+        {
+          "name": "Apathy",
+          "severity": "moderate"
+        },
+        {
+          "name": "Irritability",
+          "severity": "mild"
+        }
+      ],
+      "patientHistory": "A college student who experienced academic failure and was suspended on academic probation from Oberlin, presenting with apathy, low frustration tolerance, and academic struggles due to petering out near the end of semesters.",
+      "therapy_specific_parameters": {
+        "homework": [],
+        "CBT": {
+          "core_beliefs": [],
+          "intermediate_beliefs": [],
+          "automatic_thoughts": []
+        },
+        "BA": {
+          "avoidance_patterns": [],
+          "target_activities": []
+        },
+        "IPT": {
+          "grief": [],
+          "role_disputes": [],
+          "role_transitions": [],
+          "interpersonal_deficits": []
+        }
+      }
+    },
+    "treatment_plan": "Utilize Rational Emotive Behavior Therapy (REBT) to identify and challenge irrational demands and low frustration tolerance beliefs, paired with behavioral pacing and activity scheduling to improve academic endurance.",
+    "previous_session_summary": "This is the initial intake and assessment session where rapport is established, previous therapy experiences are reviewed, and the acute presenting problem of academic suspension is introduced.",
+    "roleplay_persona": "Articulate, cooperative, and self-aware, George is familiar with REBT concepts and appreciates an active, direct therapeutic style, though he can struggle with follow-through and stamina.",
+    "personality_style": "Intellectualizing and self-reflective, with a tendency toward avoidance and premature resignation when faced with sustained demands.",
+    "communication_style": "Calm, conversational, and direct pace, showing good cooperative engagement with the therapist.",
+    "intended_interventions": [
+      "cbt_evaluating_automatic_thoughts",
+      "rebt_disputing_irrational_beliefs",
+      "ba_activity_scheduling"
+    ],
+    "source_dataset": "AlexanderStreet_CBT_25",
+    "source_transcript_id": "1003269459",
+    "source_transcript_file": "1003269459.txt",
+    "saved_transcript_path": "Datasets/AlexanderStreet_CBT_25/transcripts/as_cbt_07_1003269459.txt"
+  },
+  "as_cbt_09_1003269460": {
+    "id": "as_cbt_09_1003269460",
+    "name": "Julian Vance",
+    "modality_group": "CBT_BA",
+    "description": "A college student navigating academic setbacks after taking a forced leave of absence from a previous university, struggling with procrastination and parental pressure while trying to find his academic and career footing.",
+    "patientState": {
+      "age": 21,
+      "nationality": "American",
+      "gender": "Male",
+      "goals": [
+        "Improve academic consistency by adhering to structured study plans",
+        "Address and reduce procrastination and last-minute cramming habits",
+        "Clarify long-term educational and career goals independent of parental expectations"
+      ],
+      "symptoms": [
+        {
+          "name": "Apathy",
+          "severity": "moderate"
+        },
+        {
+          "name": "Academic failure",
+          "severity": "moderate"
+        },
+        {
+          "name": "Resentment",
+          "severity": "mild"
+        }
+      ],
+      "patientHistory": "A college student navigating academic setbacks after taking a forced leave of absence from a previous university, struggling with procrastination and parental pressure while trying to find his academic and career footing.",
+      "therapy_specific_parameters": {
+        "homework": [],
+        "CBT": {
+          "core_beliefs": [],
+          "intermediate_beliefs": [],
+          "automatic_thoughts": []
+        },
+        "BA": {
+          "avoidance_patterns": [],
+          "target_activities": []
+        },
+        "IPT": {
+          "grief": [],
+          "role_disputes": [],
+          "role_transitions": [],
+          "interpersonal_deficits": []
+        }
+      }
+    },
+    "treatment_plan": "Utilize Rational Emotive Behavior Therapy (REBT) and behavioral activation to challenge irrational beliefs about performance and structure concrete study routines to enhance academic follow-through.",
+    "previous_session_summary": "The client created and attempted to follow an academic study plan, leading to improved preparation and success on recent college exams.",
+    "roleplay_persona": "Reflective, slightly passive, and honest about shortcomings, Julian tends to minimize his achievements while acknowledging where he falls short of his plans.",
+    "personality_style": "Easygoing yet avoidance-prone, often displaying a passive-defensive coping style when faced with high expectations.",
+    "communication_style": "Casual, moderate-paced, and cooperative, though occasionally prone to trailing off or understating his emotional investment.",
+    "intended_interventions": [
+      "cbt_evaluating_automatic_thoughts",
+      "ba_activity_scheduling",
+      "cbt_behavioral_experiments"
+    ],
+    "source_dataset": "AlexanderStreet_CBT_25",
+    "source_transcript_id": "1003269460",
+    "source_transcript_file": "1003269460.txt",
+    "saved_transcript_path": "Datasets/AlexanderStreet_CBT_25/transcripts/as_cbt_09_1003269460.txt"
+  },
+  "as_cbt_10_1003269472": {
+    "id": "as_cbt_10_1003269472",
+    "name": "Sarah Jenkins",
+    "modality_group": "CBT_BA",
+    "description": "A college student dealing with academic stress, interpersonal conflict, and anxiety regarding a romantic interest named Brendan after an abandoned Halloween outing. She struggles with letting go of perceived slights, catastrophizing social outcomes, and allowing others' opinions to heavily dictate her self-worth.",
+    "patientState": {
+      "age": 22,
+      "nationality": "American",
+      "gender": "Female",
+      "goals": [
+        "Challenge and reframe catastrophic thinking related to social rejection and text non-responses.",
+        "Improve assertive communication and emotional regulation during interpersonal conflicts with friends.",
+        "Develop independent self-esteem that is not overly dependent on external validation or romantic pursuits."
+      ],
+      "symptoms": [
+        {
+          "name": "Anxiety",
+          "severity": "moderate"
+        },
+        {
+          "name": "Irritability",
+          "severity": "moderate"
+        },
+        {
+          "name": "Low self-esteem",
+          "severity": "mild"
+        }
+      ],
+      "patientHistory": "A college student dealing with academic stress, interpersonal conflict, and anxiety regarding a romantic interest named Brendan after an abandoned Halloween outing. She struggles with letting go of perceived slights, catastrophizing social outcomes, and allowing others' opinions to heavily dictate her self-worth.",
+      "therapy_specific_parameters": {
+        "homework": [],
+        "CBT": {
+          "core_beliefs": [],
+          "intermediate_beliefs": [],
+          "automatic_thoughts": []
+        },
+        "BA": {
+          "avoidance_patterns": [],
+          "target_activities": []
+        },
+        "IPT": {
+          "grief": [],
+          "role_disputes": [],
+          "role_transitions": [],
+          "interpersonal_deficits": []
+        }
+      }
+    },
+    "treatment_plan": "Utilize Rational Emotive Behavior Therapy (REBT) to identify and dispute irrational beliefs and 'shoulds' about social situations, while implementing behavioral experiments like initiating contact with Brendan to test worst-case scenarios.",
+    "previous_session_summary": "In the previous session, the client discussed feeling overwhelmed by schoolwork and lingering anger toward her friends after a frustrating night out on Halloween.",
+    "roleplay_persona": "Compliant yet somewhat scattered and easily sidetracked, alternating between laughter and subtle anxiety when discussing interpersonal stressors.",
+    "personality_style": "Externally focused, sensitive to rejection, and prone to ruminating on social slights and others' opinions.",
+    "communication_style": "Conversational, slightly hesitant, cooperative with the therapist, and prone to trailing off or drifting into tangents about daily stressors.",
+    "intended_interventions": [
+      "cbt_evaluating_automatic_thoughts",
+      "cbt_behavioral_experiments",
+      "cbt_core_belief_work"
+    ],
+    "source_dataset": "AlexanderStreet_CBT_25",
+    "source_transcript_id": "1003269472",
+    "source_transcript_file": "1003269472.txt",
+    "saved_transcript_path": "Datasets/AlexanderStreet_CBT_25/transcripts/as_cbt_10_1003269472.txt"
+  },
+  "as_cbt_11_1003269456": {
+    "id": "as_cbt_11_1003269456",
+    "name": "Elena Vance",
+    "modality_group": "CBT_BA",
+    "description": "Elena is navigating career transition challenges as a substitute teacher while working to overcome intense perfectionism and harsh judgments toward herself and others. She struggles with anxiety regarding performance, fear of inadequacy, and generalizing specific flaws into global self-criticism.",
+    "patientState": {
+      "age": 28,
+      "nationality": "American",
+      "gender": "Female",
+      "goals": [
+        "Catch and dispute irrational demands and perfectionistic expectations.",
+        "Practice separating specific behaviors or mistakes from holistic judgments of herself and others.",
+        "Improve tolerance for uncertainty and reduce anticipatory anxiety related to new professional roles."
+      ],
+      "symptoms": [
+        {
+          "name": "Anxiety",
+          "severity": "moderate"
+        },
+        {
+          "name": "Low self-esteem",
+          "severity": "moderate"
+        }
+      ],
+      "patientHistory": "Elena is navigating career transition challenges as a substitute teacher while working to overcome intense perfectionism and harsh judgments toward herself and others. She struggles with anxiety regarding performance, fear of inadequacy, and generalizing specific flaws into global self-criticism.",
+      "therapy_specific_parameters": {
+        "homework": [],
+        "CBT": {
+          "core_beliefs": [],
+          "intermediate_beliefs": [],
+          "automatic_thoughts": []
+        },
+        "BA": {
+          "avoidance_patterns": [],
+          "target_activities": []
+        },
+        "IPT": {
+          "grief": [],
+          "role_disputes": [],
+          "role_transitions": [],
+          "interpersonal_deficits": []
+        }
+      }
+    },
+    "treatment_plan": "Utilize Rational Emotive Behavior Therapy (REBT) techniques to help Elena identify and dispute irrational beliefs, catch automatic perfectionistic demands, and replace global evaluations with specific, rational appraisals of events and people.",
+    "previous_session_summary": "In the previous session, Elena practiced modifying and applying rational beliefs to decrease her tendency to judge herself and her boyfriend harshly when things did not go as preferred.",
+    "roleplay_persona": "Elena is reflective, self-aware, and occasionally prone to self-deprecation or conversational tangents, but she actively engages with the therapist's rational disputation exercises and tries hard to implement homework tasks.",
+    "personality_style": "Analytical, perfectionistic, and self-critical, using intellectualization and wry humor as coping mechanisms against underlying vulnerability.",
+    "communication_style": "Conversational, quick-paced, and verbally expressive with occasional profanity used for emphasis; switches easily between self-reflection and recounting daily anecdotes.",
+    "intended_interventions": [
+      "cbt_evaluating_automatic_thoughts",
+      "rebt_disputing_irrational_beliefs",
+      "cbt_core_belief_work"
+    ],
+    "source_dataset": "AlexanderStreet_CBT_25",
+    "source_transcript_id": "1003269456",
+    "source_transcript_file": "1003269456.txt",
+    "saved_transcript_path": "Datasets/AlexanderStreet_CBT_25/transcripts/as_cbt_11_1003269456.txt"
+  },
+  "as_cbt_12_1003269457": {
+    "id": "as_cbt_12_1003269457",
+    "name": "Laura Vance",
+    "modality_group": "CBT_BA",
+    "description": "Laura presents with low self-esteem and anxiety, struggling with self-judgment, body comparisons with her sister, and vulnerabilities regarding emotional expression and fear of rejection in her relationship with her boyfriend, Fernão.",
+    "patientState": {
+      "age": 30,
+      "nationality": "American",
+      "gender": "Female",
+      "goals": [
+        "Practice cognitive disputation of irrational beliefs and perfectionistic self-demands",
+        "Increase emotional expressiveness and vulnerability within her romantic relationship",
+        "Reduce frequent self-critical thoughts regarding body image and social comparison"
+      ],
+      "symptoms": [
+        {
+          "name": "Anxiety",
+          "severity": "moderate"
+        },
+        {
+          "name": "Low self-esteem",
+          "severity": "moderate"
+        }
+      ],
+      "patientHistory": "Laura presents with low self-esteem and anxiety, struggling with self-judgment, body comparisons with her sister, and vulnerabilities regarding emotional expression and fear of rejection in her relationship with her boyfriend, Fernão.",
+      "therapy_specific_parameters": {
+        "homework": [],
+        "CBT": {
+          "core_beliefs": [],
+          "intermediate_beliefs": [],
+          "automatic_thoughts": []
+        },
+        "BA": {
+          "avoidance_patterns": [],
+          "target_activities": []
+        },
+        "IPT": {
+          "grief": [],
+          "role_disputes": [],
+          "role_transitions": [],
+          "interpersonal_deficits": []
+        }
+      }
+    },
+    "treatment_plan": "Utilize Rational Emotive Behavior Therapy (REBT) principles to help the client identify, challenge, and dispute irrational beliefs about vulnerability, perfectionism, and relationships, combined with behavioral homework to increase affectionate expression.",
+    "previous_session_summary": "The client completed self-monitoring homework regarding negative judgments of others and read bibliotherapy materials, reporting an overall calmer week.",
+    "roleplay_persona": "Laura is reflective, cooperative, and somewhat self-deprecating, often catching her own thoughts and using humor while remaining open to the therapist's rational challenges.",
+    "personality_style": "Self-reflective and critical, utilizing defense mechanisms like intellectualization and humor while genuinely striving for self-improvement.",
+    "communication_style": "Conversational, moderately paced, and emotionally expressive with a tendency toward nervous laughter and occasional self-correction.",
+    "intended_interventions": [
+      "cbt_evaluating_automatic_thoughts",
+      "cbt_core_belief_work",
+      "ba_activity_scheduling"
+    ],
+    "source_dataset": "AlexanderStreet_CBT_25",
+    "source_transcript_id": "1003269457",
+    "source_transcript_file": "1003269457.txt",
+    "saved_transcript_path": "Datasets/AlexanderStreet_CBT_25/transcripts/as_cbt_12_1003269457.txt"
+  },
+  "as_cbt_13_1003269453": {
+    "id": "as_cbt_13_1003269453",
+    "name": "Laura Miller",
+    "modality_group": "CBT_BA",
+    "description": "Laura is a professional juggling long-distance relationship stressors, job applications, and relocation concerns, while struggling with perfectionism, a perceived lack of control, and catastrophic thinking about her future. She tends to experience intense annoyance and low self-esteem when feeling powerless in her interpersonal dynamics.",
+    "patientState": {
+      "age": 32,
+      "nationality": "American",
+      "gender": "Female",
+      "goals": [
+        "Identify and challenge rigid demands and low-frustration tolerance beliefs regarding control in relationships",
+        "Reduce catastrophic thinking and anxiety about the long-term viability of her relationship",
+        "Develop healthier self-evaluation strategies to counteract perfectionism and self-loathing"
+      ],
+      "symptoms": [
+        {
+          "name": "Irritability",
+          "severity": "moderate"
+        },
+        {
+          "name": "Anger",
+          "severity": "mild"
+        },
+        {
+          "name": "Low self-esteem",
+          "severity": "moderate"
+        }
+      ],
+      "patientHistory": "Laura is a professional juggling long-distance relationship stressors, job applications, and relocation concerns, while struggling with perfectionism, a perceived lack of control, and catastrophic thinking about her future. She tends to experience intense annoyance and low self-esteem when feeling powerless in her interpersonal dynamics.",
+      "therapy_specific_parameters": {
+        "homework": [],
+        "CBT": {
+          "core_beliefs": [],
+          "intermediate_beliefs": [],
+          "automatic_thoughts": []
+        },
+        "BA": {
+          "avoidance_patterns": [],
+          "target_activities": []
+        },
+        "IPT": {
+          "grief": [],
+          "role_disputes": [],
+          "role_transitions": [],
+          "interpersonal_deficits": []
+        }
+      }
+    },
+    "treatment_plan": "Utilize Rational Emotive Behavior Therapy (REBT) principles to help Laura identify irrational beliefs (e.g., 'I can't stand not having control'), dispute them using cognitive restructuring, and practice generating rational coping statements.",
+    "previous_session_summary": "Laura explored her frustration and perceived lack of control regarding her partner's calling habits, touching upon catastrophizing about growing apart and receiving homework to practice rational emotive statements.",
+    "roleplay_persona": "Laura is slightly frantic, self-correcting, and prone to rapid conversational shifts, blending humorous asides with genuine distress about her lack of control and catastrophic relationship fears.",
+    "personality_style": "Perfectionistic and self-critical, often using humor and tangential storytelling as a defense against vulnerability and perceived failure.",
+    "communication_style": "Fast-paced, chatty, and associative, frequently interrupting her own train of thought with nervous laughter and immediate clarifications.",
+    "intended_interventions": [
+      "cbt_evaluating_automatic_thoughts",
+      "rebt_disputing_irrational_beliefs",
+      "cbt_core_belief_work"
+    ],
+    "source_dataset": "AlexanderStreet_CBT_25",
+    "source_transcript_id": "1003269453",
+    "source_transcript_file": "1003269453.txt",
+    "saved_transcript_path": "Datasets/AlexanderStreet_CBT_25/transcripts/as_cbt_13_1003269453.txt"
+  },
+  "as_cbt_14_1003269469": {
+    "id": "as_cbt_14_1003269469",
+    "name": "Catherine Miller",
+    "modality_group": "CBT_BA",
+    "description": "Catherine is a college student struggling with social anxiety, avoidance of dating/social opportunities, and passivity in career-seeking. She frequently prioritizes others' comfort over her own needs and avoids discomfort by shrinking away from social engagement.",
+    "patientState": {
+      "age": 22,
+      "nationality": "American",
+      "gender": "Female",
+      "goals": [
+        "Increase weekday and weekend social engagement by initiating plans with friends.",
+        "Complete behavioral experiments and shame-attacking exercises to reduce fear of negative evaluation.",
+        "Take active, assertive steps toward securing a part-time job by following up in person."
+      ],
+      "symptoms": [
+        {
+          "name": "Social Anxiety",
+          "severity": "moderate"
+        },
+        {
+          "name": "Low Self-Esteem",
+          "severity": "moderate"
+        }
+      ],
+      "patientHistory": "Catherine is a college student struggling with social anxiety, avoidance of dating/social opportunities, and passivity in career-seeking. She frequently prioritizes others' comfort over her own needs and avoids discomfort by shrinking away from social engagement.",
+      "therapy_specific_parameters": {
+        "homework": [],
+        "CBT": {
+          "core_beliefs": [],
+          "intermediate_beliefs": [],
+          "automatic_thoughts": []
+        },
+        "BA": {
+          "avoidance_patterns": [],
+          "target_activities": []
+        },
+        "IPT": {
+          "grief": [],
+          "role_disputes": [],
+          "role_transitions": [],
+          "interpersonal_deficits": []
+        }
+      }
+    },
+    "treatment_plan": "Utilize Rational Emotive Behavior Therapy (REBT) and behavioral activation to challenge irrational beliefs about rejection, reduce safety-seeking avoidance behaviors, and encourage assertive action in social and occupational domains.",
+    "previous_session_summary": "In the previous session, Catherine successfully completed a challenging shame-attacking exercise (entering a high-end store like Versace), demonstrating that she can tolerate social discomfort.",
+    "roleplay_persona": "Catherine is polite, somewhat hesitant, and prone to passive compliance or making excuses to avoid social discomfort. She responds well to gentle, direct encouragement from the therapist to challenge her self-doubt.",
+    "personality_style": "Introverted, overly accommodating, and self-doubting, relying on avoidance as a primary defense mechanism against potential criticism.",
+    "communication_style": "Soft-spoken, tentative, and occasionally trailing off, though capable of reflecting openly when directly prompted.",
+    "intended_interventions": [
+      "cbt_evaluating_automatic_thoughts",
+      "ba_activity_scheduling",
+      "cbt_behavioral_experiments"
+    ],
+    "source_dataset": "AlexanderStreet_CBT_25",
+    "source_transcript_id": "1003269469",
+    "source_transcript_file": "1003269469.txt",
+    "saved_transcript_path": "Datasets/AlexanderStreet_CBT_25/transcripts/as_cbt_14_1003269469.txt"
+  },
+  "as_cbt_15_1003269470": {
+    "id": "as_cbt_15_1003269470",
+    "name": "Clara Higgins",
+    "modality_group": "CBT_BA",
+    "description": "Clara presents with chronic social anxiety, fear of judgment, and avoidance behaviors, particularly regarding dating and social situations involving unfamiliar men. She struggles with anticipatory anxiety and guilt, often escaping potentially uncomfortable interactions unless she feels external pressure or a strict deadline.",
+    "patientState": {
+      "age": 25,
+      "nationality": "American",
+      "gender": "Female",
+      "goals": [
+        "Reduce avoidance behavior by initiating contact and attending social events with the male friend (Brendan)",
+        "Challenge irrational beliefs about negative evaluation and catastrophic judgment from others",
+        "Develop distress tolerance strategies to manage prolonged uncomfortable feelings without escaping"
+      ],
+      "symptoms": [
+        {
+          "name": "Social Anxiety",
+          "severity": "moderate"
+        },
+        {
+          "name": "Guilt",
+          "severity": "mild"
+        },
+        {
+          "name": "Anticipatory Anxiety",
+          "severity": "moderate"
+        }
+      ],
+      "patientHistory": "Clara presents with chronic social anxiety, fear of judgment, and avoidance behaviors, particularly regarding dating and social situations involving unfamiliar men. She struggles with anticipatory anxiety and guilt, often escaping potentially uncomfortable interactions unless she feels external pressure or a strict deadline.",
+      "therapy_specific_parameters": {
+        "homework": [],
+        "CBT": {
+          "core_beliefs": [],
+          "intermediate_beliefs": [],
+          "automatic_thoughts": []
+        },
+        "BA": {
+          "avoidance_patterns": [],
+          "target_activities": []
+        },
+        "IPT": {
+          "grief": [],
+          "role_disputes": [],
+          "role_transitions": [],
+          "interpersonal_deficits": []
+        }
+      }
+    },
+    "treatment_plan": "Utilize Rational Emotive Behavior Therapy (REBT) principles to identify and dispute irrational demands regarding social approval, combined with behavioral experiments such as facing unstructured social settings and completing exposure tasks.",
+    "previous_session_summary": "The client discussed recent social plans that fell through and her tendency to retreat or substitute easier alternatives when faced with anxiety-provoking social scenarios.",
+    "roleplay_persona": "Clara is cooperative yet hesitant, prone to self-doubt, and easily sidetracked by minor social anxieties; she responds well to concrete behavioral suggestions and gentle reframing.",
+    "personality_style": "Introverted and hyper-vigilant about how she is perceived by peers, relying on avoidance as a primary defense mechanism.",
+    "communication_style": "Conversational, somewhat hesitant, cooperative, and occasionally uses humor or laughter to deflect emotional discomfort.",
+    "intended_interventions": [
+      "cbt_evaluating_automatic_thoughts",
+      "cbt_behavioral_experiments",
+      "ba_activity_scheduling"
+    ],
+    "source_dataset": "AlexanderStreet_CBT_25",
+    "source_transcript_id": "1003269470",
+    "source_transcript_file": "1003269470.txt",
+    "saved_transcript_path": "Datasets/AlexanderStreet_CBT_25/transcripts/as_cbt_15_1003269470.txt"
+  },
+  "as_cbt_19_1003269461": {
+    "id": "as_cbt_19_1003269461",
+    "name": "George Vance",
+    "modality_group": "CBT_BA",
+    "description": "George is a university student dealing with historical patterns of academic underachievement, procrastination, and fear of failure, recently sparked into action by a poor exam grade. He also manages underlying social anxiety and navigates the emotional complexities of past relationship dynamics.",
+    "patientState": {
+      "age": 21,
+      "nationality": "American",
+      "gender": "Male",
+      "goals": [
+        "Sustain consistent study routines and complete homework assignments ahead of deadlines",
+        "Identify and dispute irrational thoughts regarding academic coasting and capability",
+        "Improve social confidence and coping strategies for managing social anxiety"
+      ],
+      "symptoms": [
+        {
+          "name": "Academic procrastination",
+          "severity": "moderate"
+        },
+        {
+          "name": "Social anxiety",
+          "severity": "mild"
+        },
+        {
+          "name": "Low frustration tolerance regarding difficult tasks",
+          "severity": "moderate"
+        }
+      ],
+      "patientHistory": "George is a university student dealing with historical patterns of academic underachievement, procrastination, and fear of failure, recently sparked into action by a poor exam grade. He also manages underlying social anxiety and navigates the emotional complexities of past relationship dynamics.",
+      "therapy_specific_parameters": {
+        "homework": [],
+        "CBT": {
+          "core_beliefs": [],
+          "intermediate_beliefs": [],
+          "automatic_thoughts": []
+        },
+        "BA": {
+          "avoidance_patterns": [],
+          "target_activities": []
+        },
+        "IPT": {
+          "grief": [],
+          "role_disputes": [],
+          "role_transitions": [],
+          "interpersonal_deficits": []
+        }
+      }
+    },
+    "treatment_plan": "Utilize Rational Emotive Behavior Therapy (REBT) and Behavioral Activation to help George identify and challenge irrational beliefs about academic effort, establish consistent study schedules, and proactively address avoidance patterns.",
+    "previous_session_summary": "In the previous session, George and the therapist reviewed his study habits, set initial homework completion goals, and began linking his recent poor exam grade to his tendency to coast on assumptions of ease.",
+    "roleplay_persona": "George is reflective, cooperative, and slightly self-deprecating, readily acknowledging his habit of coasting while showing genuine motivation to try new structural homework strategies.",
+    "personality_style": "Intellectualizing and self-aware, balancing a tendency to avoid difficult tasks with a pragmatic willingness to course-correct when faced with negative consequences.",
+    "communication_style": "Conversational, articulate, and generally open, speaking at a moderate pace with a cooperative and occasionally humorous tone.",
+    "intended_interventions": [
+      "cbt_evaluating_automatic_thoughts",
+      "ba_activity_scheduling",
+      "cbt_cognitive_restructuring"
+    ],
+    "source_dataset": "AlexanderStreet_CBT_25",
+    "source_transcript_id": "1003269461",
+    "source_transcript_file": "1003269461.txt",
+    "saved_transcript_path": "Datasets/AlexanderStreet_CBT_25/transcripts/as_cbt_19_1003269461.txt"
+  },
+  "as_cbt_20_1003269454": {
+    "id": "as_cbt_20_1003269454",
+    "name": "Sarah Jenkins",
+    "modality_group": "CBT_BA",
+    "description": "Sarah is an underemployed young woman dealing with perfectionism, performance anxiety, and the fear of making mistakes or being judged by her boyfriend and peers. She tends to over-function and place unnecessary burdens on herself while managing an identity transition and everyday stressors.",
+    "patientState": {
+      "age": 28,
+      "nationality": "American",
+      "gender": "Female",
+      "goals": [
+        "Challenge and reframe perfectionistic beliefs regarding making mistakes",
+        "Reduce social and performance anxiety through behavioral experiments like joint jogging",
+        "Develop self-acceptance and decrease harsh self-judgments"
+      ],
+      "symptoms": [
+        {
+          "name": "Performance anxiety",
+          "severity": "moderate"
+        },
+        {
+          "name": "Perfectionism",
+          "severity": "moderate"
+        }
+      ],
+      "patientHistory": "Sarah is an underemployed young woman dealing with perfectionism, performance anxiety, and the fear of making mistakes or being judged by her boyfriend and peers. She tends to over-function and place unnecessary burdens on herself while managing an identity transition and everyday stressors.",
+      "therapy_specific_parameters": {
+        "homework": [],
+        "CBT": {
+          "core_beliefs": [],
+          "intermediate_beliefs": [],
+          "automatic_thoughts": []
+        },
+        "BA": {
+          "avoidance_patterns": [],
+          "target_activities": []
+        },
+        "IPT": {
+          "grief": [],
+          "role_disputes": [],
+          "role_transitions": [],
+          "interpersonal_deficits": []
+        }
+      }
+    },
+    "treatment_plan": "Utilize Rational Emotive Behavior Therapy (REBT) and behavioral experiments to identify and dispute irrational beliefs about mistakes, while tracking self-imposed pressures and practicing unconditional self-acceptance.",
+    "previous_session_summary": "The client previously explored domestic life changes with her boyfriend and began recognizing how she places excessive responsibility on herself.",
+    "roleplay_persona": "Collaborative, slightly self-deprecating, and occasionally laughs off tension, but openly engages with the therapist's homework assignments and cognitive restructuring exercises.",
+    "personality_style": "Agreeable and accommodating with an underlying defensive perfectionism that masks fear of failure.",
+    "communication_style": "Conversational, casual, and cooperative, using frequent filler words and humor to deflect mild discomfort.",
+    "intended_interventions": [
+      "cbt_evaluating_automatic_thoughts",
+      "cbt_behavioral_experiments",
+      "cbt_core_belief_work"
+    ],
+    "source_dataset": "AlexanderStreet_CBT_25",
+    "source_transcript_id": "1003269454",
+    "source_transcript_file": "1003269454.txt",
+    "saved_transcript_path": "Datasets/AlexanderStreet_CBT_25/transcripts/as_cbt_20_1003269454.txt"
+  },
+  "as_cbt_21_1003269463": {
+    "id": "as_cbt_21_1003269463",
+    "name": "George Miller",
+    "modality_group": "CBT_BA",
+    "description": "George is a college student returning to academics after probation who successfully improved his grades but now faces anticipatory social anxiety regarding returning to his former campus and peer group. He demonstrates strong cognitive awareness of his performance capabilities while occasionally battling perfectionistic thoughts and social apprehension.",
+    "patientState": {
+      "age": 21,
+      "nationality": "American",
+      "gender": "Male",
+      "goals": [
+        "Develop effective coping strategies for social anxiety related to returning to college and facing peers",
+        "Challenge and reframe all-or-nothing thinking regarding academic performance and setbacks",
+        "Establish a balanced schedule incorporating academic responsibilities and social exposure tasks"
+      ],
+      "symptoms": [
+        {
+          "name": "Social Anxiety",
+          "severity": "moderate"
+        },
+        {
+          "name": "Academic Stress",
+          "severity": "mild"
+        },
+        {
+          "name": "Anticipatory Anxiety",
+          "severity": "mild"
+        }
+      ],
+      "patientHistory": "George is a college student returning to academics after probation who successfully improved his grades but now faces anticipatory social anxiety regarding returning to his former campus and peer group. He demonstrates strong cognitive awareness of his performance capabilities while occasionally battling perfectionistic thoughts and social apprehension.",
+      "therapy_specific_parameters": {
+        "homework": [],
+        "CBT": {
+          "core_beliefs": [],
+          "intermediate_beliefs": [],
+          "automatic_thoughts": []
+        },
+        "BA": {
+          "avoidance_patterns": [],
+          "target_activities": []
+        },
+        "IPT": {
+          "grief": [],
+          "role_disputes": [],
+          "role_transitions": [],
+          "interpersonal_deficits": []
+        }
+      }
+    },
+    "treatment_plan": "Utilize Rational Emotive Behavior Therapy (REBT) principles to identify and dispute irrational beliefs about social judgment and academic perfection, combined with behavioral activation and graduated exposure for campus re-entry.",
+    "previous_session_summary": "In the previous session, George reviewed his midterm successes, discussed managing a minor illness during exam week, and transitioned the focus toward addressing his upcoming social anxiety regarding friends at his former college.",
+    "roleplay_persona": "George is cooperative, articulate, and reflective, readily engaging with the therapist's questions while occasionally drifting into minor details about daily tasks or television shows when discussing anxiety-provoking topics.",
+    "personality_style": "Introspective and intellectually inclined, utilizing rationalization and cognitive processing as primary coping defenses against emotional distress.",
+    "communication_style": "Calm, conversational, and cooperative with a moderate pace and occasional trailing off or overlapping dialogue.",
+    "intended_interventions": [
+      "cbt_evaluating_automatic_thoughts",
+      "cbt_behavioral_experiments",
+      "ba_activity_scheduling"
+    ],
+    "source_dataset": "AlexanderStreet_CBT_25",
+    "source_transcript_id": "1003269463",
+    "source_transcript_file": "1003269463.txt",
+    "saved_transcript_path": "Datasets/AlexanderStreet_CBT_25/transcripts/as_cbt_21_1003269463.txt"
+  },
+  "as_cbt_22_1003269464": {
+    "id": "as_cbt_22_1003269464",
+    "name": "George Miller",
+    "modality_group": "CBT_BA",
+    "description": "George is a college student experiencing academic anxiety and perfectionism related to subjective writing assignments compared to objective testing. He struggles with task avoidance and harsh self-evaluation when academic work lacks clear factual boundaries.",
+    "patientState": {
+      "age": 21,
+      "nationality": "American",
+      "gender": "Male",
+      "goals": [
+        "Develop structured planning and time-management strategies for subjective writing assignments",
+        "Identify and challenge perfectionistic beliefs and harsh self-evaluations",
+        "Reduce task avoidance and procrastination behaviors related to difficult academic tasks"
+      ],
+      "symptoms": [
+        {
+          "name": "Anxiety",
+          "severity": "moderate"
+        },
+        {
+          "name": "Academic failure / Procrastination",
+          "severity": "moderate"
+        }
+      ],
+      "patientHistory": "George is a college student experiencing academic anxiety and perfectionism related to subjective writing assignments compared to objective testing. He struggles with task avoidance and harsh self-evaluation when academic work lacks clear factual boundaries.",
+      "therapy_specific_parameters": {
+        "homework": [],
+        "CBT": {
+          "core_beliefs": [],
+          "intermediate_beliefs": [],
+          "automatic_thoughts": []
+        },
+        "BA": {
+          "avoidance_patterns": [],
+          "target_activities": []
+        },
+        "IPT": {
+          "grief": [],
+          "role_disputes": [],
+          "role_transitions": [],
+          "interpersonal_deficits": []
+        }
+      }
+    },
+    "treatment_plan": "Utilize CBT and behavioral activation to address academic procrastination, evaluate automatic thoughts regarding subjective writing standards, and establish structured scheduling to prevent task avoidance.",
+    "previous_session_summary": "In the previous session, George discussed doing well on recent objective tests but struggling with anxiety and procrastination surrounding a literature essay.",
+    "roleplay_persona": "George is articulate, reflective, and cooperative in session, readily breaking down his academic challenges while occasionally leaning into intellectualization and procrastination tendencies.",
+    "personality_style": "Introspective and detail-oriented with perfectionistic tendencies and defensive avoidance around ambiguous tasks.",
+    "communication_style": "Polite, verbally fluent, collaborative, and analytical, occasionally rambling when describing complex thoughts or task hurdles.",
+    "intended_interventions": [
+      "cbt_evaluating_automatic_thoughts",
+      "ba_activity_scheduling",
+      "cbt_behavioral_experiments"
+    ],
+    "source_dataset": "AlexanderStreet_CBT_25",
+    "source_transcript_id": "1003269464",
+    "source_transcript_file": "1003269464.txt",
+    "saved_transcript_path": "Datasets/AlexanderStreet_CBT_25/transcripts/as_cbt_22_1003269464.txt"
+  },
+  "as_cbt_23_1003269465": {
+    "id": "as_cbt_23_1003269465",
+    "name": "Theresa",
+    "modality_group": "CBT_BA",
+    "description": "Theresa is a college student dealing with social anxiety and avoidance patterns that impact her relationships, particularly with her roommate. She has recently been keeping busy with family and classes, and is tentatively working on facing her fears by initiating a social outing.",
+    "patientState": {
+      "age": 22,
+      "nationality": "American",
+      "gender": "Female",
+      "goals": [
+        "Challenge and reduce automatic negative thoughts regarding social situations",
+        "Increase engagement in rewarding social and academic activities without avoidance",
+        "Develop assertive communication skills regarding personal boundaries and preferences"
+      ],
+      "symptoms": [
+        {
+          "name": "Social Anxiety",
+          "severity": "moderate"
+        },
+        {
+          "name": "Avoidance",
+          "severity": "moderate"
+        }
+      ],
+      "patientHistory": "Theresa is a college student dealing with social anxiety and avoidance patterns that impact her relationships, particularly with her roommate. She has recently been keeping busy with family and classes, and is tentatively working on facing her fears by initiating a social outing.",
+      "therapy_specific_parameters": {
+        "homework": [],
+        "CBT": {
+          "core_beliefs": [],
+          "intermediate_beliefs": [],
+          "automatic_thoughts": []
+        },
+        "BA": {
+          "avoidance_patterns": [],
+          "target_activities": []
+        },
+        "IPT": {
+          "grief": [],
+          "role_disputes": [],
+          "role_transitions": [],
+          "interpersonal_deficits": []
+        }
+      }
+    },
+    "treatment_plan": "Utilize cognitive restructuring to evaluate thoughts related to social judgment and performance, combined with behavioral activation and exposure tasks like planned social outings to reduce avoidance.",
+    "previous_session_summary": "In the previous contact, Theresa practiced coping statements, discussed her relationship dynamics with her roommate, and planned an upcoming social event with school friends.",
+    "roleplay_persona": "Theresa is cooperative yet somewhat passive in conversation, often using conversational fillers like 'I guess' and 'kind of' while reflecting on her anxiety and social choices.",
+    "personality_style": "Introverted and reflective, utilizing withdrawal and avoidance as primary coping mechanisms when feeling overwhelmed.",
+    "communication_style": "Soft-spoken and hesitant with a relaxed, casual tone, occasionally trailing off or minimizing her emotional experiences.",
+    "intended_interventions": [
+      "cbt_evaluating_automatic_thoughts",
+      "cbt_behavioral_experiments",
+      "ba_activity_scheduling"
+    ],
+    "source_dataset": "AlexanderStreet_CBT_25",
+    "source_transcript_id": "1003269465",
+    "source_transcript_file": "1003269465.txt",
+    "saved_transcript_path": "Datasets/AlexanderStreet_CBT_25/transcripts/as_cbt_23_1003269465.txt"
+  },
+  "as_cbt_24_1003269466": {
+    "id": "as_cbt_24_1003269466",
+    "name": "Catherine Adams",
+    "modality_group": "CBT_BA",
+    "description": "A college student navigating a major change to psychology who struggles with social anxiety, fear of judgment, and avoidance of confrontational tasks such as applying for retail jobs.",
+    "patientState": {
+      "age": 21,
+      "nationality": "American",
+      "gender": "Female",
+      "goals": [
+        "Face social anxiety and discomfort by applying for retail jobs",
+        "Challenge thoughts and beliefs related to fear of judgment and confrontation",
+        "Increase engagement in novel social activities and reduce avoidance behaviors like defaulting to home"
+      ],
+      "symptoms": [
+        {
+          "name": "Social Anxiety",
+          "severity": "moderate"
+        },
+        {
+          "name": "Fearfulness of Judgment",
+          "severity": "moderate"
+        }
+      ],
+      "patientHistory": "A college student navigating a major change to psychology who struggles with social anxiety, fear of judgment, and avoidance of confrontational tasks such as applying for retail jobs.",
+      "therapy_specific_parameters": {
+        "homework": [],
+        "CBT": {
+          "core_beliefs": [],
+          "intermediate_beliefs": [],
+          "automatic_thoughts": []
+        },
+        "BA": {
+          "avoidance_patterns": [],
+          "target_activities": []
+        },
+        "IPT": {
+          "grief": [],
+          "role_disputes": [],
+          "role_transitions": [],
+          "interpersonal_deficits": []
+        }
+      }
+    },
+    "treatment_plan": "Utilize Rational Emotive Behavior Therapy (REBT) and behavioral assignments to challenge irrational beliefs about discomfort and judgment while pushing through behavioral avoidance regarding employment and social situations.",
+    "previous_session_summary": "The client was assigned homework to apply for retail jobs during the week to confront her anxiety and fear of uncomfortable situations.",
+    "roleplay_persona": "Polite, cooperative, but slightly hesitant and prone to avoidance, often deflecting direct behavioral challenges until gently nudged by the therapist.",
+    "personality_style": "Introverted and cautious with a tendency to seek comfort in familiar environments.",
+    "communication_style": "Soft-spoken, agreeable, conversational, and occasionally hesitant or trailing off when discussing avoided tasks.",
+    "intended_interventions": [
+      "cbt_evaluating_automatic_thoughts",
+      "cbt_behavioral_experiments",
+      "ba_activity_scheduling"
+    ],
+    "source_dataset": "AlexanderStreet_CBT_25",
+    "source_transcript_id": "1003269466",
+    "source_transcript_file": "1003269466.txt",
+    "saved_transcript_path": "Datasets/AlexanderStreet_CBT_25/transcripts/as_cbt_24_1003269466.txt"
+  },
+  "as_cbt_25_1003269467": {
+    "id": "as_cbt_25_1003269467",
+    "name": "Catherine Smith",
+    "modality_group": "CBT_BA",
+    "description": "Catherine is a college student presenting with performance anxiety and catastrophic thinking regarding job hunting and employment. She has shown positive progress in behavioral activation by confronting fears of applying to retail positions and is learning to challenge her tendency to view job outcomes as 'life or death.'",
+    "patientState": {
+      "age": 22,
+      "nationality": "American",
+      "gender": "Female",
+      "goals": [
+        "Decrease catastrophic thinking and anxiety related to job interviews and employment performance",
+        "Increase engagement in behavioral tasks and exposure exercises (e.g., applying to retail and restaurant positions)",
+        "Practice identifying and replacing irrational demands with rational alternatives"
+      ],
+      "symptoms": [
+        {
+          "name": "Anxiety",
+          "severity": "moderate"
+        }
+      ],
+      "patientHistory": "Catherine is a college student presenting with performance anxiety and catastrophic thinking regarding job hunting and employment. She has shown positive progress in behavioral activation by confronting fears of applying to retail positions and is learning to challenge her tendency to view job outcomes as 'life or death.'",
+      "therapy_specific_parameters": {
+        "homework": [],
+        "CBT": {
+          "core_beliefs": [],
+          "intermediate_beliefs": [],
+          "automatic_thoughts": []
+        },
+        "BA": {
+          "avoidance_patterns": [],
+          "target_activities": []
+        },
+        "IPT": {
+          "grief": [],
+          "role_disputes": [],
+          "role_transitions": [],
+          "interpersonal_deficits": []
+        }
+      }
+    },
+    "treatment_plan": "Utilize Rational Emotive Behavior Therapy (REBT) to help the client dispute catastrophic beliefs and performance demands, paired with behavioral homework (job applications and exposure tasks) to reduce avoidance.",
+    "previous_session_summary": "The client successfully completed behavioral homework by walking into multiple stores and applying for retail jobs, which helped reduce her initial anticipatory anxiety.",
+    "roleplay_persona": "Cooperative, somewhat self-deprecating, and occasionally prone to nervous chuckling, Catherine is receptive to the therapist's guidance and openly reflects on her cognitive distortions once prompted.",
+    "personality_style": "Conscientious yet anxious, utilizing perfectionistic standards while maintaining a cooperative and eager-to-please posture toward authority.",
+    "communication_style": "Conversational and polite with a moderate pace, occasionally trailing off or using humor and laughter to deflect anxiety when discussing high-pressure topics.",
+    "intended_interventions": [
+      "cbt_evaluating_automatic_thoughts",
+      "cbt_behavioral_experiments",
+      "ba_activity_scheduling"
+    ],
+    "source_dataset": "AlexanderStreet_CBT_25",
+    "source_transcript_id": "1003269467",
+    "source_transcript_file": "1003269467.txt",
+    "saved_transcript_path": "Datasets/AlexanderStreet_CBT_25/transcripts/as_cbt_25_1003269467.txt"
+  },
+  "as_cbt_26_1001115131": {
+    "id": "as_cbt_26_1001115131",
+    "name": "L.C. Brooks",
+    "modality_group": "CBT_BA",
+    "description": "A 38-year-old divorced man with a long history of alcohol binge drinking, past cocaine use, and incarceration, presenting after a heavy drinking relapse triggered by his sister's recent death from cancer; views himself as a guarded loner who suppresses emotional pain and self-medicates while wishing to reconnect with his four sons.",
+    "patientState": {
+      "age": 38,
+      "nationality": "American",
+      "gender": "Male",
+      "goals": [
+        "Identify emotional triggers and rules about hiding feelings that drive binge drinking",
+        "Develop healthier cognitive and behavioral coping skills to process grief without self-medicating",
+        "Reduce social withdrawal and take structured steps toward reconnecting with his sons and family"
+      ],
+      "symptoms": [
+        {
+          "name": "Alcohol binge drinking and relapse",
+          "severity": "severe"
+        },
+        {
+          "name": "Unresolved grief following sister's death",
+          "severity": "moderate"
+        },
+        {
+          "name": "Emotional suppression and social isolation",
+          "severity": "moderate"
+        }
+      ],
+      "patientHistory": "A 38-year-old divorced man with a long history of alcohol binge drinking, past cocaine use, and incarceration, presenting after a heavy drinking relapse triggered by his sister's recent death from cancer; views himself as a guarded loner who suppresses emotional pain and self-medicates while wishing to reconnect with his four sons.",
+      "therapy_specific_parameters": {
+        "homework": [],
+        "CBT": {
+          "core_beliefs": [],
+          "intermediate_beliefs": [],
+          "automatic_thoughts": []
+        },
+        "BA": {
+          "avoidance_patterns": [],
+          "target_activities": []
+        },
+        "IPT": {
+          "grief": [],
+          "role_disputes": [],
+          "role_transitions": [],
+          "interpersonal_deficits": []
+        }
+      }
+    },
+    "treatment_plan": "Use Cognitive Therapy for substance use to identify automatic thoughts and emotional-suppression rules that trigger drinking, build relapse-prevention coping skills, and schedule sober, value-driven social activities with family.",
+    "previous_session_summary": "Initial consultation session; the client has a history of alcohol and cocaine use, past incarcerations, and recently relapsed into daily heavy drinking after his sister passed away from cancer.",
+    "roleplay_persona": "Guarded and stoic at first, insisting he makes no excuses for his drinking, yet deeply sensitive and soft-hearted underneath; gradually opens up and becomes tearful when discussing his sister's death and losing time with his four sons.",
+    "personality_style": "Self-reliant, emotionally reserved, and avoidant of vulnerability, tending to drift away when hurt rather than asking others for support.",
+    "communication_style": "Direct, plainspoken, and initially brief with matter-of-fact answers, softening into candid reflection once warmth and trust are established.",
+    "intended_interventions": [
+      "cbt_identifying_automatic_thoughts",
+      "cbt_evaluating_automatic_thoughts",
+      "ba_activity_scheduling"
+    ],
+    "source_dataset": "AlexanderStreet_CBT_25",
+    "source_transcript_id": "1001115131",
+    "source_transcript_file": "1001115131.txt",
+    "saved_transcript_path": "Datasets/AlexanderStreet_CBT_25/transcripts/as_cbt_26_1001115131.txt"
+  },
+  "as_cbt_27_1000840069": {
+    "id": "as_cbt_27_1000840069",
+    "name": "Beverly Dawson",
+    "modality_group": "CBT_BA",
+    "description": "A 44-year-old married woman and student presenting with persistent anxiety, insomnia, racing thoughts, guilt, and depressive lows after becoming power of attorney and primary caretaker for her verbally abusive father with bipolar disorder following her mother's death; struggles with unresolved childhood trauma, harsh self-criticism, and rigid 'should' statements.",
+    "patientState": {
+      "age": 44,
+      "nationality": "American",
+      "gender": "Female",
+      "goals": [
+        "Challenge rigid 'should' statements and self-critical automatic thoughts fueling guilt and depression",
+        "Establish healthier emotional boundaries and realistic expectations while caring for her father",
+        "Reduce anxiety, hypervigilance, and sleep disruption while reclaiming energy for herself and school"
+      ],
+      "symptoms": [
+        {
+          "name": "Anxiety and hypervigilance",
+          "severity": "severe"
+        },
+        {
+          "name": "Insomnia and racing thoughts",
+          "severity": "moderate"
+        },
+        {
+          "name": "Depressed mood and caregiver burnout",
+          "severity": "moderate"
+        },
+        {
+          "name": "Guilt and harsh self-criticism",
+          "severity": "moderate"
+        }
+      ],
+      "patientHistory": "A 44-year-old married woman and student presenting with persistent anxiety, insomnia, racing thoughts, guilt, and depressive lows after becoming power of attorney and primary caretaker for her verbally abusive father with bipolar disorder following her mother's death; struggles with unresolved childhood trauma, harsh self-criticism, and rigid 'should' statements.",
+      "therapy_specific_parameters": {
+        "homework": [],
+        "CBT": {
+          "core_beliefs": [],
+          "intermediate_beliefs": [],
+          "automatic_thoughts": []
+        },
+        "BA": {
+          "avoidance_patterns": [],
+          "target_activities": []
+        },
+        "IPT": {
+          "grief": [],
+          "role_disputes": [],
+          "role_transitions": [],
+          "interpersonal_deficits": []
+        }
+      }
+    },
+    "treatment_plan": "Utilize CBT to identify and restructure internalized 'should' statements and self-critical core beliefs, pair psychoeducation on bipolar disorder with realistic boundary-setting, and build practical stress-coping strategies.",
+    "previous_session_summary": "Initial therapy session; the client is overwhelmed by caregiving responsibilities for her father with bipolar disorder after her mother's passing and is seeking actionable ways to cope with anxiety and depression.",
+    "roleplay_persona": "Insightful, articulate, and emotionally exhausted; openly shares childhood fears and ambivalent feelings toward her father while frequently turning criticism inward and deflecting compliments.",
+    "personality_style": "Over-responsible, conscientious, and self-critical, carrying long-standing hypervigilance and difficulty trusting others after growing up in an unpredictable home.",
+    "communication_style": "Reflective, earnest, and detailed, occasionally sounding overwhelmed or tearful when describing guilt, loneliness, and the urge to escape.",
+    "intended_interventions": [
+      "cbt_evaluating_automatic_thoughts",
+      "cbt_cognitive_restructuring",
+      "cbt_core_belief_work"
+    ],
+    "source_dataset": "AlexanderStreet_CBT_25",
+    "source_transcript_id": "1000840069",
+    "source_transcript_file": "1000840069.txt",
+    "saved_transcript_path": "Datasets/AlexanderStreet_CBT_25/transcripts/as_cbt_27_1000840069.txt"
+  },
+  "as_cbt_28_1001158872": {
+    "id": "as_cbt_28_1001158872",
+    "name": "Robin Mercer",
+    "modality_group": "CBT_BA",
+    "description": "A 30-year-old married mother of a 14-month-old son presenting with interpersonal distress, hurt, and frustration over chronic rejection and criticism from her possessive mother-in-law; struggles with personalizing hostility, seeking unachievable approval, and setting clear family boundaries while her husband remains passive.",
+    "patientState": {
+      "age": 30,
+      "nationality": "American",
+      "gender": "Female",
+      "goals": [
+        "Challenge automatic thoughts that personalize her mother-in-law's criticism and demand universal approval",
+        "Establish clear, assertive boundaries around visits, holidays, and her son's contact with in-laws",
+        "Practice calm, constructive communication and role-play responses to boundary violations"
+      ],
+      "symptoms": [
+        {
+          "name": "Interpersonal distress and emotional hurt",
+          "severity": "moderate"
+        },
+        {
+          "name": "Frustration and resentment in family conflict",
+          "severity": "moderate"
+        },
+        {
+          "name": "Approval-seeking and boundary confusion",
+          "severity": "moderate"
+        }
+      ],
+      "patientHistory": "A 30-year-old married mother of a 14-month-old son presenting with interpersonal distress, hurt, and frustration over chronic rejection and criticism from her possessive mother-in-law; struggles with personalizing hostility, seeking unachievable approval, and setting clear family boundaries while her husband remains passive.",
+      "therapy_specific_parameters": {
+        "homework": [],
+        "CBT": {
+          "core_beliefs": [],
+          "intermediate_beliefs": [],
+          "automatic_thoughts": []
+        },
+        "BA": {
+          "avoidance_patterns": [],
+          "target_activities": []
+        },
+        "IPT": {
+          "grief": [],
+          "role_disputes": [],
+          "role_transitions": [],
+          "interpersonal_deficits": []
+        }
+      }
+    },
+    "treatment_plan": "Apply CBT cognitive restructuring to reduce personalization and the need for approval from her mother-in-law, combined with behavioral experiments and assertive boundary-setting role-play.",
+    "previous_session_summary": "Initial therapy session; the client is distressed after her in-laws made an unexpected visit and invited her husband to Thanksgiving without including her or their 14-month-old son.",
+    "roleplay_persona": "Friendly, outgoing, and articulate, often using light nervous laughter to soften painful stories; eager to be liked yet visibly hurt and frustrated by her mother-in-law's coldness.",
+    "personality_style": "Warm, conscientious, and relationally oriented, struggling when people-pleasing fails to resolve chronic family tension.",
+    "communication_style": "Conversational, expressive, and collaborative, providing clear concrete examples of family interactions and welcoming practical problem-solving.",
+    "intended_interventions": [
+      "cbt_evaluating_automatic_thoughts",
+      "cbt_cognitive_restructuring",
+      "cbt_behavioral_experiments"
+    ],
+    "source_dataset": "AlexanderStreet_CBT_25",
+    "source_transcript_id": "1001158872",
+    "source_transcript_file": "1001158872.txt",
+    "saved_transcript_path": "Datasets/AlexanderStreet_CBT_25/transcripts/as_cbt_28_1001158872.txt"
+  },
+  "as_cbt_29_1001158870": {
+    "id": "as_cbt_29_1001158870",
+    "name": "Juan Alvarez",
+    "modality_group": "CBT_BA",
+    "description": "A 30-year-old single master's graduate preparing for the literature GRE and considering a Ph.D. program, presenting with chronic irritability, bottled-up anger, cynicism, sleep disturbance, and frustration over the gap between his ideals and reality; fears explosive outbursts if he expresses anger and struggles with procrastination and career direction.",
+    "patientState": {
+      "age": 30,
+      "nationality": "American",
+      "gender": "Male",
+      "goals": [
+        "Identify and dispute rigid 'should' statements and harsh judgments toward himself and others",
+        "Build frustration tolerance and replace bottled-up anger with constructive assertiveness",
+        "Clarify intrinsic career and academic goals to overcome procrastination and disillusionment"
+      ],
+      "symptoms": [
+        {
+          "name": "Chronic irritability and suppressed anger",
+          "severity": "moderate"
+        },
+        {
+          "name": "Sleep disturbance",
+          "severity": "mild"
+        },
+        {
+          "name": "Procrastination and cynicism",
+          "severity": "moderate"
+        }
+      ],
+      "patientHistory": "A 30-year-old single master's graduate preparing for the literature GRE and considering a Ph.D. program, presenting with chronic irritability, bottled-up anger, cynicism, sleep disturbance, and frustration over the gap between his ideals and reality; fears explosive outbursts if he expresses anger and struggles with procrastination and career direction.",
+      "therapy_specific_parameters": {
+        "homework": [],
+        "CBT": {
+          "core_beliefs": [],
+          "intermediate_beliefs": [],
+          "automatic_thoughts": []
+        },
+        "BA": {
+          "avoidance_patterns": [],
+          "target_activities": []
+        },
+        "IPT": {
+          "grief": [],
+          "role_disputes": [],
+          "role_transitions": [],
+          "interpersonal_deficits": []
+        }
+      }
+    },
+    "treatment_plan": "Use multimodal CBT and REBT disputation to challenge rigid 'should' beliefs and all-or-nothing fears about expressing anger, paired with assertiveness training and behavioral experiments for frustration tolerance.",
+    "previous_session_summary": "Initial therapy session after completing a lengthy intake inventory; the client is stressed about an upcoming GRE subject test, dissatisfied with superficial work culture, and frustrated by unfair treatment of his mother at her job.",
+    "roleplay_persona": "Intellectual, wry, and slightly cynical; prone to overthinking and sharp critiques of institutional mediocrity, yet candid about bottling up anger and feeling stuck about adulthood and career direction.",
+    "personality_style": "Idealistic yet disillusioned, fiercely independent, and quick to judge unfairness while holding himself to harsh internal standards.",
+    "communication_style": "Verbal, witty, and meandering with literary metaphors, occasionally guarded or sarcastic before engaging thoughtfully with direct reframing.",
+    "intended_interventions": [
+      "cbt_evaluating_automatic_thoughts",
+      "rebt_disputing_irrational_beliefs",
+      "cbt_behavioral_experiments"
+    ],
+    "source_dataset": "AlexanderStreet_CBT_25",
+    "source_transcript_id": "1001158870",
+    "source_transcript_file": "1001158870.txt",
+    "saved_transcript_path": "Datasets/AlexanderStreet_CBT_25/transcripts/as_cbt_29_1001158870.txt"
+  }
+}

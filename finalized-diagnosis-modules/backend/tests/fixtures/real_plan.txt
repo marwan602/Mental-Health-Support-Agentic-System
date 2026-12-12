@@ -1,0 +1,56 @@
+Client Name: David Miller
+DOB: 10/14/1988
+Age: 37
+Date: 10/06/2026
+Diagnosis: (F32.2) Major Depressive Disorder, Single Episode, Severe without Psychotic Features
+
+Clinical Information Gaps: None identified.
+
+Problem 1: Major Depressive Disorder, Single Episode, Severe without Psychotic Features, characterized by worsening mood over 6 months following corporate downsizing, impacting daily functioning and sleep.
+
+Goal: Reduce depressive symptoms from severe to mild range (PHQ-9 score from 19 to <7), re-engage in daily work routine, and restore sleep patterns within 12 weeks.
+
+Objective 1: Establish therapeutic alliance and conduct comprehensive assessment of depressive symptoms, contributing factors, and functional impairment.
+    Intervention 1-1: Build rapport and collaboratively define treatment goals [G2].
+    Intervention 1-2: Assess symptom severity using validated measures (e.g., PHQ-9) and explore history, including the impact of the corporate downsizing [G2].
+
+Objective 2: Provide psychoeducation about depression, its course, and evidence-based treatment options.
+    Intervention 2-1: Educate patient on the nature and course of depression, emphasizing that symptoms can improve [G2].
+    Intervention 2-2: Discuss the relationship between thoughts, feelings, and behaviors in the context of depression [G2].
+
+Objective 3: Implement behavioral activation strategies to increase engagement in meaningful activities and improve mood.
+    Intervention 3-1: Collaboratively identify activities that previously brought pleasure or a sense of accomplishment [G2].
+    Intervention 3-2: Develop a structured activity schedule, starting with small, achievable steps, and monitor mood changes related to activity engagement [G2].
+
+Objective 4: Introduce cognitive restructuring techniques to identify and challenge negative automatic thoughts.
+    Intervention 4-1: Teach the patient to identify automatic thoughts associated with depressive symptoms [G2].
+    Intervention 4-2: Introduce thought records to track situations, thoughts, feelings, and alternative, more balanced thoughts [G2].
+
+Objective 5: Address sleep disturbance through behavioral strategies and psychoeducation.
+    Intervention 5-1: Provide education on sleep hygiene principles (e.g., consistent sleep schedule, optimizing sleep environment) [G2].
+    Intervention 5-2: Explore sleep patterns and collaboratively develop strategies to improve sleep quality and duration [G2].
+
+Monitoring and Reassessment: Monitor PHQ-9 score and functional status (e.g., work engagement, sleep quality) weekly. Reassess progress and adjust interventions every 4 weeks. Criteria for continued treatment include lack of significant symptom reduction or functional improvement [G2].
+
+Safety and Escalation Considerations: Patient reports no history of psychiatric hospitalizations or substance abuse. However, given the severity of depression (PHQ-9=19), ongoing assessment for suicidal ideation is crucial. If suicidal ideation is present or emerges, immediate risk assessment and crisis escalation are required.
+
+### WEEKLY SESSION TIMELINE
+- Week 1 (Session 1): Assessment & Psychoeducation - Establish rapport, conduct comprehensive assessment (including PHQ-9), discuss diagnosis, nature of depression, and treatment plan. Homework: Begin daily mood monitoring and sleep log. Evidence: [G2].
+- Week 2 (Session 2): Psychoeducation & Behavioral Activation - Review mood/sleep logs, provide further psychoeducation on the cognitive model of depression. Begin identifying activities for behavioral activation. Homework: Implement structured activity schedule (2-3 activities). Evidence: [G2].
+- Week 3 (Session 3): Behavioral Activation & Sleep Hygiene - Review activity schedule adherence and associated mood changes. Introduce sleep hygiene principles. Homework: Continue activity schedule, implement 2-3 sleep hygiene strategies. Evidence: [G2].
+- Week 4 (Session 4): Behavioral Activation & Cognitive Assessment - Review progress, address challenges with activity schedule. Begin identifying negative automatic thoughts related to mood and functioning. Homework: Start thought record for specific situations. Evidence: [G2].
+- Week 5 (Session 5): Cognitive Restructuring - Review thought records, introduce cognitive restructuring techniques (e.g., identifying cognitive distortions). Homework: Continue thought records, focusing on challenging negative thoughts. Evidence: [G2].
+- Week 6 (Session 6): Cognitive Restructuring & Problem Solving - Continue cognitive work, explore problem-solving skills related to work re-engagement. Homework: Apply cognitive techniques to challenging situations, brainstorm steps for work re-engagement. Evidence: [G2].
+- Week 7 (Session 7): Cognitive Restructuring & Functional Re-engagement - Review progress, focus on applying cognitive skills to real-world situations. Discuss strategies for gradual re-engagement in work or other meaningful activities. Homework: Implement one small step towards work re-engagement. Evidence: [G2].
+- Week 8 (Session 8): Mid-Treatment Review & Consolidation - Review progress towards goals (PHQ-9, functioning, sleep). Consolidate behavioral activation and cognitive skills. Homework: Continue applying skills, focus on maintaining progress. Evidence: [G2].
+- Week 9 (Session 9): Skill Refinement & Relapse Prevention Introduction - Refine cognitive and behavioral skills. Begin discussing potential triggers for relapse and early warning signs. Homework: Identify personal triggers and early warning signs. Evidence: [G2].
+- Week 10 (Session 10): Relapse Prevention Planning - Develop a personalized relapse prevention plan, including coping strategies and support systems. Homework: Finalize relapse prevention plan. Evidence: [G2].
+- Week 11 (Session 11): Relapse Prevention & Coping Consolidation - Review relapse prevention plan, practice coping strategies. Consolidate skills learned throughout therapy. Homework: Practice coping strategies. Evidence: [G2].
+- Week 12 (Session 12): Termination & Discharge Review - Review overall progress, discuss termination process, and finalize discharge plan. Provide resources for ongoing support. Homework: Implement maintenance plan. Evidence: [G2].
+
+### EVIDENCE REFERENCES
+[G1] NICE_Guidelines.pdf, page 5 - Overview of guideline scope and target audience.
+[G2] NICE_Guidelines.pdf, page 28 - Recommendations for discussing progress, providing information, and arranging follow-up.
+[G3] NICE_Guidelines.pdf, page 7 - Definition of severity levels based on validated scales like PHQ-9.
+[G4] NICE_Guidelines.pdf, page 85 - Core symptoms of depression.
+[G5] NICE_Guidelines.pdf, page 3 - Table of contents indicating sections on further-line treatments and specific populations.
