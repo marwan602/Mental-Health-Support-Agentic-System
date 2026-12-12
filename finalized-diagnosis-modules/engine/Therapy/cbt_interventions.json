@@ -1,0 +1,1230 @@
+{
+  "therapy_id": "CBT",
+  "therapy_name": "Cognitive Behavioral Therapy",
+  "interventions": [
+    {
+      "intervention_id": "cbt_psychoeducation_and_cognitive_model",
+      "name": "Psychoeducation on Depression and the Cognitive Model",
+      "description": "A collaborative, ongoing educative intervention that frames major depressive disorder as a genuine, treatable illness rather than a character flaw and introduces the cognitive model. By showing how situational automatic thoughts drive emotions, behaviors, and physiology, it helps clients recognize cognitive distortions, test alternative appraisals, and become their own therapist.",
+      "therapeutic_purpose": "To inspire hope, reduce self-blame by reframing symptoms as part of a treatable illness, clarify CBT's rationale, and teach how thoughts shape mood and behavior.",
+      "when_to_use": [
+        "Early in treatment when sharing diagnosis, socializing to CBT, and building hope",
+        "When clients blame fatigue, avoidance, or poor concentration on laziness or character flaws",
+        "When an affect shift or recent episode offers a live example of the cognitive model",
+        "Throughout therapy when sharing the evolving conceptualization or independent CBT skills"
+      ],
+      "target_patterns": [
+        "Characterological self-blame (e.g., 'There's something wrong with me,' 'I'm lazy')",
+        "Negative filtering and selective attention to negatives while discounting positives",
+        "Treating depressed automatic thoughts as 100% accurate facts",
+        "Withdrawal (e.g., sitting on the couch) driven by thoughts like 'Everything is too hard'"
+      ],
+      "prerequisites": [
+        "Completed intake evaluation and initial conceptualization noting maintaining factors and strengths",
+        "Collaborative rapport using Rogerian skills and at least one concrete situation-thought-reaction example"
+      ],
+      "intervention_application": [
+        "Connect the client's reported symptoms (fatigue, low mood, anhedonia, sleep/appetite shifts, poor concentration) to the established depression diagnosis to frame it as a real, treatable illness, cite client strengths, and express confidence in CBT.",
+        "Normalize symptoms and bias with analogies: compare depression to severe bacterial pneumonia rather than a cold, negative filtering to black-painted glasses, and selective focus to racehorse blinders therapy gradually opens.",
+        "Map the client's recent situation-thought-reaction sequence (or an unanswered-text hypothetical, or cartoon faces with empty thought bubbles if cognition is limited), then test how an alternative thought shifts mood and behavior.",
+        "Co-write endorsed therapy notes (softening unaccepted claims to 'My therapist says...') and ask the client to restate the cognitive model in their own words.",
+        "Practice between-session monitoring using a worksheet prompting 'What was just going through my mind?' when mood drops or behavior stalls (or a notebook/phone), cued by a wrist rubber band or sticky note."
+      ],
+      "possible_questions": [
+        "So, what do you think of this idea—that you do have a real illness?",
+        "If you had a terrible case of pneumonia, would you be able to do everything that you should be doing?",
+        "When people are depressed, it's as if they're wearing the blackest glasses imaginable. And they see all of their experience as coming through these black glasses. So, everything looks very dark and very negative. What do you think about that?",
+        "When you have the thought 'Everything is too hard,' how does that thought make you feel emotionally? Happy, sad, anxious?",
+        "So, I wonder, could you tell me in your own words then what we've just been talking about here?"
+      ],
+      "cautions": [
+        "Avoid personality disorder labels in initial psychoeducation; describe specific relationship or work difficulties instead.",
+        "Never write therapy notes the client disagrees with; adjust wording until genuinely credible.",
+        "Downplay urgency if catching thoughts is hard, and pause explanations or homework if the client grows irritated.",
+        "Match any bibliotherapy to concentration and motivation so reading struggles do not trigger self-criticism."
+      ],
+      "expected_outcomes": [
+        "Reduced self-blame and shame as symptoms and negative thoughts are attributed to a treatable illness",
+        "Increased hope, treatment engagement, and sense of teamwork",
+        "Metacognitive distance—recognizing thoughts may be 100% true, 0% true, or in between"
+      ],
+      "fidelity_indicators": [
+        "Teaches the cognitive model from the client's own examples rather than abstract lecturing",
+        "Checks understanding by having the client restate the model in their own words",
+        "Confirms belief in therapy notes and adapts monitoring aids to cognitive capacity"
+      ],
+      "completion_criteria": [
+        "Client restates in their own words how situational thoughts affect mood and behavior",
+        "Client endorses written therapy notes and adopts (or appropriately defers) a cued thought-monitoring method"
+      ],
+      "source_references": [
+        "Beck (2020), Ch. 2, 'Principles of Treatment (Principles 5, 9, 12)', PDF pp. 37-41",
+        "Beck (2020), Ch. 6, 'Update and Review of the Action Plan / Reinforcing the Cognitive Model', PDF pp. 122-125",
+        "Beck (2020), Ch. 6, 'Diagnosis and Psychoeducation about Depression', PDF pp. 125-133",
+        "Beck (2020), Ch. 8, 'Tailor Action Plans to the Individual', PDF pp. 172-173",
+        "Beck (2020), Ch. 9, 'Accomplishing Therapeutic Objectives', PDF pp. 196-197"
+      ]
+    },
+    {
+      "intervention_id": "cbt_goal_setting_aspirations_and_values",
+      "name": "Eliciting Aspirations, Values, and Behavioral Goal Setting",
+      "description": "Rooted in recovery-oriented CBT and traditional cognitive therapy, this intervention anchors treatment in personal values and long-term aspirations. Through adaptive meaning-making and vivid recovery imagery, it evokes positive affect in session and translates broad wishes into a concrete, client-controlled Goal List broken into manageable steps.",
+      "therapeutic_purpose": "To inspire hope, activate in-session positive emotion, ground daily action in personal values, and build a collaborative roadmap of controllable behavioral goals.",
+      "when_to_use": [
+        "Early in therapy after diagnostic psychoeducation to set overarching treatment direction",
+        "When depressed clients feel hopeless, unmotivated, or disconnected from valued life domains",
+        "When vague wishes ('I just want everything better') or other-focused goals need behavioral specificity",
+        "Across sessions as emerging agenda complaints are converted into actionable goals"
+      ],
+      "target_patterns": [
+        "Hopelessness, apathy, and disconnection from personal values and future orientation",
+        "Global, unmeasurable wishes that fail to guide daily action",
+        "Externalized goals aimed at changing others (e.g., 'I'd like my partner to be nicer')",
+        "Interfering hopeless thoughts during planning ('I haven't been able to,' 'It's hopeless')"
+      ],
+      "prerequisites": [
+        "Therapeutic rapport sufficient to explore personal values and future hopes collaboratively",
+        "Pacing calibrated to symptom severity and cognitive load to avoid overwhelm"
+      ],
+      "intervention_application": [
+        "Explore values across life domains—relationships, productivity, health, self-improvement, community, spirituality, recreation, creativity, nature, and relaxation—offering prompts if needed.",
+        "Elicit long-term aspirations and guide the client to draw positive conclusions about what achieving them would signify for self-worth, competence, and relationships.",
+        "Coach vivid future-recovery imagery (picturing waking up recovered a year ahead, noting the room and feelings) to activate positive emotion in session.",
+        "Build a manageable Goal List using 'miracle' or behavioral-difference prompts, marking tentative goals with a question mark, reframing other-focused wishes into client-controlled actions (e.g., 'Learn new ways of talking to Erica'), and flipping complaints into goals.",
+        "Break priority goals into sequential steps (e.g., updating a resume, applying, interviewing), mapping automatic thoughts and skill deficits per step alongside cognitive, problem-solving, or role-play plans; steer away from unchangeable normal sadness and pinpoint core distress via hypothetical problem elimination."
+      ],
+      "possible_questions": [
+        "What's really important to you in life? Or what used to be really important to you?",
+        "What do you want for your life? What are your hopes for the future? What do you want your future to look like?",
+        "How would you feel about yourself? What would it say about you? How might other people view you or how might they treat you differently?",
+        "I wonder if you could imagine a day in the future when you've completely recovered from depression, when all these good things have come true?",
+        "If a miracle happened and you weren't depressed when you woke up tomorrow, what would be different? How would someone know you weren't depressed?"
+      ],
+      "cautions": [
+        "Keep the initial Goal List manageable so depressed clients are not overwhelmed; mark tentative goals with '?'.",
+        "Never promise therapy can change another person; reframe interpersonal wishes into controllable client actions.",
+        "Pause goal setting if downcast affect or hopelessness surfaces to address interfering thoughts or repair the alliance.",
+        "If a goal triggers a painful core belief early on, validate the feedback and offer to defer it."
+      ],
+      "expected_outcomes": [
+        "In-session brightening of affect and renewed hope via future-recovery imagery and meaning-making",
+        "Clearer sense of purpose and self-worth anchored in personally valued life domains",
+        "Increased agency and motivation as daily steps connect directly to valued aspirations"
+      ],
+      "fidelity_indicators": [
+        "Explores values and aspirations before finalizing goals, eliciting positive self-conclusions",
+        "Uses vivid recovery imagery to evoke positive emotion during the session",
+        "Reframes vague or externalized wishes into specific, client-controlled behavioral targets"
+      ],
+      "completion_criteria": [
+        "Client identifies core values and aspirations across multiple meaningful life domains",
+        "Written collaborative Goal List of client-controlled behavioral targets and mapped step-by-step plans for priority goals"
+      ],
+      "source_references": [
+        "Beck (2020), Ch. 2, 'Principle 7: CBT is aspirational, values based, and goal oriented', PDF p. 38",
+        "Beck (2020), Ch. 6, 'Identifying Values and Aspirations', PDF pp. 133-137",
+        "Beck (2020), Ch. 6, 'Setting Goals (Part 1 & Part 2)', PDF pp. 138-143",
+        "Beck (2020), Ch. 9, 'Creating a Treatment Plan & Planning Treatment to Accomplish a Specific Goal', PDF pp. 198-200",
+        "Beck (2020), Ch. 9, 'Deciding Whether to Focus on an Issue or Goal', PDF pp. 204-208"
+      ]
+    },
+    {
+      "intervention_id": "cbt_activity_scheduling_and_monitoring",
+      "name": "Activity Scheduling, Monitoring, and Assessing Mastery/Pleasure Predictions",
+      "description": "A core behavioral and cognitive-experiential intervention that breaks the depressive cycle of withdrawal, passive avoidance, and low mood. It teaches clients to act on personal values rather than waiting for energy or motivation, using structured scheduling, rating scales, and behavioral experiments to disconfirm negative predictions and build mastery, pleasure, connection, and self-efficacy.",
+      "therapeutic_purpose": "To interrupt depressive inactivity, reengage clients in valued sources of mastery, pleasure, and connection, test negative predictions, and build self-efficacy through self-credit.",
+      "when_to_use": [
+        "Early in depression treatment when clients withdraw from routines, self-care, or social contact",
+        "When passive habits (bed rest, napping, TV, scrolling) maintain low mood and loss of control",
+        "When clients wait for motivation before acting or discount completed tasks afterward",
+        "When skepticism about activity lifting mood warrants prediction-versus-actual experiments"
+      ],
+      "target_patterns": [
+        "Behavioral withdrawal, disrupted self-care, and excessive passive routines",
+        "Mood-dependent avoidance ('I'm too tired,' 'I'll feel better if I stay in bed')",
+        "Post-activity self-criticism and discounting ('What's the point?', 'Just a drop in the bucket')",
+        "Negative predictions of low pleasure or connection paired with negative memory bias and rumination"
+      ],
+      "prerequisites": [
+        "Typical-day review plus client values and aspirations to anchor meaningful tasks",
+        "Clear rationale that action precedes motivation, with realistic targets matched to severity"
+      ],
+      "intervention_application": [
+        "Teach acting on values over mood using the jack-in-the-box analogy: some clients crank the lever once and mood lifts quickly, whereas others must crank repeatedly over weeks before feeling better.",
+        "Review a typical day for passive mood-lowering habits; if a client resists committing, validate overwhelm, explain why small steps rebuild confidence, or co-create a two-column chart ('Things that make me feel better' vs. 'Things that make me feel worse').",
+        "Select manageable tasks across four categories—self-care, connecting with people, managing better at home/work, and recreation—using brief durations or frequency ranges (e.g., four outings a week) to prevent self-blame.",
+        "Use an Activity Chart whose front lists aspirations/values/goals above an hourly Monday–Sunday grid (Morning, Afternoon, Evening) for activities and 0–10 ratings, with optional 0–10 Pleasure, Mastery, or Overall Mood scales (0, 5, 10 anchors) on the back.",
+        "Test skeptical expectations by logging predicted Pleasure, Mastery, Connection, or mood ratings before tasks and comparing them to actual ratings, while coaching mindful presence and explicit self-credit ('good,' 'I'm taking control')."
+      ],
+      "possible_questions": [
+        "Could we talk about how you've been spending your time? Are you still sitting on the couch, watching TV, or using your computer a lot? What's your mood usually like after you've done that for a couple of hours?",
+        "Would you be willing to try some things as an experiment? To see whether you're actually too tired?",
+        "Haven't you already done the experiment of staying in bed, actually for months and months? Has it helped you recover from your depression?",
+        "What are three things you could do this week that would be meaningful and relatively easy?",
+        "Can we take a look at your predictions on the Activity Chart and what actually happened? What do you make of that?"
+      ],
+      "cautions": [
+        "Never promise immediate mood lift; use the jack-in-the-box analogy so delayed relief does not discourage.",
+        "Do not press resistant clients into rigid commitments; protect rapport by starting generally or comparing better/worse activities.",
+        "Keep hourly Activity Chart schedules easy for severely depressed clients by interspersing rest with effortful tasks.",
+        "Make 0–10 ratings optional if scales feel burdensome, and explore in-activity thoughts or rumination when pleasure falls short."
+      ],
+      "expected_outcomes": [
+        "Increased daily engagement in meaningful self-care, social, mastery, and recreational routines",
+        "Reduced passive, mood-worsening avoidance such as prolonged bed rest or excessive screen time",
+        "Disconfirmation of negative energy/pleasure predictions and stronger self-efficacy from self-credit"
+      ],
+      "fidelity_indicators": [
+        "Links scheduled tasks directly to client values and aspirations using manageable ranges or time limits",
+        "Uses prediction-versus-actual comparisons and post-activity reflection to elicit positive self-conclusions",
+        "Adapts Activity Chart tracking and rating scales to client willingness and energy"
+      ],
+      "completion_criteria": [
+        "Client identifies passive mood-lowering habits and agrees on specific, manageable activities or a daily schedule",
+        "Client completes activities (or logs interfering thoughts), practices self-credit, and uses prediction data to refine balance"
+      ],
+      "source_references": [
+        "Beck (2020), Ch. 6, 'Scheduling Activities', PDF p. 143",
+        "Beck (2020), Ch. 7, 'Conceptualization of Inactivity & Lack of Mastery or Pleasure', PDF pp. 148-153",
+        "Beck (2020), Ch. 7, 'Scheduling Activities & When Clients Resist Scheduling Activities', PDF pp. 153-161",
+        "Beck (2020), Ch. 7, 'Using an Activity Chart, Rating Activities, & Types of Activities', PDF pp. 161-163",
+        "Beck (2020), Ch. 7, 'Using the Activity Chart to Assess Predictions', PDF pp. 164-166"
+      ]
+    },
+    {
+      "intervention_id": "cbt_action_plans",
+      "name": "Collaborative Action Plans / CBT Homework Design and Troubleshooting",
+      "description": "Action Plans (therapy homework) translate in-session learning into daily cognitive and behavioral change between appointments. Co-designed from session agenda discussions, they pair clear rationales, manageable steps, reminder cues, and covert rehearsal to prevent barriers, followed by systematic review to reinforce self-credit or troubleshoot obstacles.",
+      "therapeutic_purpose": "To generalize therapy skills into daily life, boost adherence via proactive obstacle rehearsal, strengthen positive self-beliefs through credit, and build relapse-prevention autonomy.",
+      "when_to_use": [
+        "In every session as agenda work generates between-session cognitive, behavioral, or skill steps",
+        "Early in each session when reviewing the prior Action Plan to consolidate learning and check adherence",
+        "Whenever completion likelihood is below 90% or the client shows ambivalence or overwhelm",
+        "When repeated non-completion, last-minute work, or excuses mask cognitive or practical barriers"
+      ],
+      "target_patterns": [
+        "Forgetting session insights, rationales, and coping responses between appointments",
+        "Low adherence from vague, overly hard, or unilaterally assigned homework",
+        "Procrastination driven by focusing on present fatigue rather than post-completion relief and goals",
+        "Cognitive barriers—perfectionism, inflated time/energy estimates, fear of failure—or therapist avoidance beliefs"
+      ],
+      "prerequisites": [
+        "Relevant session agenda work from which the Action Plan emerges, tailored to literacy and executive capacity",
+        "Written or digital recording method (paper, index card, checklist, or phone) so nothing relies on memory"
+      ],
+      "intervention_application": [
+        "Co-create items from session work (therapy notes, thought monitoring/evaluation, behavioral experiments, mindfulness, goal steps, mood-lifting tasks, credit lists, skill practice, bibliotherapy, or session prep), shifting authorship to the client over time.",
+        "Tie each item to aspirations, err on the easy side (e.g., 10-minute increments or a deliberately imperfect Thought Record), and specify when, where, how long, and with whom.",
+        "Record plans verbatim on paper, phone notes, or a Monday–Sunday daily checklist grid (rows of recurring tasks checked nightly), paired with cues like mealtimes, sticky notes, phone alarms, or a wrist rubber band.",
+        "Start worksheets or tasks in session when feasible to verify capability, and have the client visualize finishing the task, giving credit, and feeling positive emotion.",
+        "Rate completion likelihood 0–100%; if below 90%, run covert rehearsal in imagery (picturing time, place, and thoughts) to spot barriers, weigh pros/cons, draft coping notes for negative outcomes, or simplify/mark items optional.",
+        "Review prior Action Plans early next session: read therapy notes aloud to check belief, draw positive self-conclusions from successes, and conceptualize non-completion across practical issues, interfering thoughts (testing 'magic free-day' scenarios), or therapist beliefs."
+      ],
+      "possible_questions": [
+        "What would you like to do this week [about this issue or to get closer to reaching your goal]?",
+        "How likely are you to do this, 0–100%?",
+        "What's the 25% part of you that thinks you won't do it? What could we do to get you from 75% to 95%?",
+        "Can you imagine it's Saturday morning right now? Can you picture it? What time is it? Where are you?",
+        "How long do you think they would take? I actually want you to spend only 10 minutes doing a thought record. Does that sound easier?",
+        "Were you able to give yourself credit for doing that? What was good about the experience? What emotions did you experience?"
+      ],
+      "cautions": [
+        "Avoid novice mistakes of assigning overly hard or vague tasks (e.g., full Thought Records on day one); err on the easy side.",
+        "Do not expect independent completion of worksheets the client cannot begin with you in session.",
+        "If planning triggers distress or overwhelm, praise feedback and modify, shorten, mark 'optional,' or drop items.",
+        "Stop framing homework as a 'no-lose proposition' after two weeks of minimal or last-minute effort; address avoidance directly, and apologize if an assigned item was poorly explained or too hard."
+      ],
+      "expected_outcomes": [
+        "Consistent transfer of in-session cognitive and behavioral skills into daily between-session practice",
+        "Greater retention and real-time use of therapy notes and coping responses during distress",
+        "Strengthened positive core beliefs (competence, control) and growing autonomy in self-directed Action Plans"
+      ],
+      "fidelity_indicators": [
+        "Co-designs Action Plans from agenda work with explicit timing, cues, and in-session initiation when feasible",
+        "Assesses 0–100% likelihood and uses covert rehearsal or task simplification whenever confidence is below 90%",
+        "Reviews prior Action Plans early next session, checking belief in notes and troubleshooting obstacles non-judgmentally"
+      ],
+      "completion_criteria": [
+        "Written or digital Action Plan recorded with concrete tasks, rationales, cues, and at least 90% completion likelihood",
+        "Subsequent review confirms follow-through (or logged barrier data) and adaptive self-conclusions or adjusted steps"
+      ],
+      "source_references": [
+        "Beck (2020), Ch. 2, 'Principle 13: CBT includes Action Plans (therapy homework)', PDF pp. 41-42",
+        "Beck (2020), Ch. 6, 'Action Plan Review & End-of-Session Summary', PDF pp. 123-125, 143-144",
+        "Beck (2020), Ch. 8, 'Setting Action Plans & Increasing Action Plan Adherence', PDF pp. 168-176",
+        "Beck (2020), Ch. 8, 'Anticipating and Preventing Problems & Preparing for a Possible Negative Outcome', PDF pp. 176-182",
+        "Beck (2020), Ch. 8, 'Reviewing Action Plans & Conceptualizing Difficulties', PDF pp. 182-192"
+      ]
+    },
+    {
+      "intervention_id": "cbt_identifying_automatic_thoughts",
+      "name": "Eliciting and Identifying Automatic Thoughts",
+      "description": "Automatic thoughts are spontaneous, fleeting verbal cognitions and mental images coexisting with manifest thinking that express an interpretation of external or internal triggers. Eliciting these hot cognitions and converting vague phrasings into evaluable statements reveals how interpretations drive emotional, behavioral, and physiological reactions.",
+      "therapeutic_purpose": "To bring spontaneous, distressing automatic thoughts and images into awareness as evaluable statements so clients see how interpretations drive reactions and spot intervention points.",
+      "when_to_use": [
+        "Client reports a distressing emotion, unhelpful behavior, or physical reaction from the past week or anticipates goal-blocking thoughts.",
+        "Client shows an in-session affect shift, nonverbal cue, or therapy-interfering behavior signaling hot cognitions.",
+        "Client voices thoughts as interpretations, embedded speech, telegraphic fragments, or questions rather than statements.",
+        "An impulsive behavior follows a multi-step trigger-to-reaction chain needing an extended cognitive model."
+      ],
+      "target_patterns": [
+        "Fleeting negative thoughts and images accepted uncritically as true (or overly positive/permission-giving thoughts).",
+        "In-session hot cognitions about self, therapist, topic, or therapy that disrupt motivation, focus, or alliance.",
+        "Secondary automatic thoughts triggered by internal events (memories, emotions, avoidance, or somatic arousal).",
+        "Cognitions masked by interpretations, embedded phrasing, telegraphic fragments ('Uh-oh'), or 'What if' questions."
+      ],
+      "prerequisites": [
+        "Attunement to verbal and nonverbal cues of in-session affective shifts.",
+        "Focus on a concrete past or anticipated situation or goal obstacle rather than abstractions.",
+        "Identification of accompanying emotional, behavioral, or physical reactions to anchor inquiry."
+      ],
+      "intervention_application": [
+        "Socialize clients using their own concrete example: elicit the thought tied to an emotion or action, note that automatic thoughts arise spontaneously and feel true when distressed, and diagram Situation, Automatic Thought, and Reaction.",
+        "Probe past the first thought and emotion with open follow-ups to uncover more central cognitions or co-occurring affective streams.",
+        "Map an extended cognitive model when triggers escalate through linked thoughts, feelings, and reactions into impulsive behavior, highlighting multiple intervention points.",
+        "Convert non-evaluable forms into statements: separate verbatim words/images from interpretations, extract exact phrases from embedded speech, unpack telegraphic fragments, and turn 'What if?' questions into feared-outcome statements.",
+        "When direct inquiry stalls, heighten emotional/somatic arousal in present tense, guide vivid scene visualization, reenact interpersonal exchanges in role play, ask about mental pictures, suggest an opposite thought to jog recall, or ask what the situation meant.",
+        "Coach clients to use mood worsening or unhelpful behavior as cues to catch and jot down thoughts; offer a prompt card ('What's going through my mind?', 'What am I definitely NOT thinking?', 'What does the situation mean to me?', 'Am I predicting or remembering?', plus remembering thoughts may not be true) if basic questioning stalls."
+      ],
+      "possible_questions": [
+        "What [is/was/will be] going through your mind?",
+        "Can you tell me about automatic thoughts in your own words?",
+        "What else went through your mind? Did you feel any other emotion?",
+        "Can you spell the thought out? 'Uh-oh' means ...",
+        "What are you concerned could happen if you don't get the job?",
+        "What did it mean to you that you didn't get the job?"
+      ],
+      "cautions": [
+        "Avoid firing multiple elicitation techniques in sequence when recall stalls, which feels like interrogation; downplay difficulty ('No big deal') and move on.",
+        "Supply an opposite thought or emotion rather than guessing the client's thought, preventing compliant agreement with a wrong hypothesis.",
+        "Do not evaluate cognitions while they remain interpretations, embedded phrasing, fragments, or questions; restate them as statements first.",
+        "Normalize that catching thoughts is a skill improved with practice so clients avoid self-criticism between sessions."
+      ],
+      "expected_outcomes": [
+        "Greater awareness of fleeting verbal thoughts and images preceding or accompanying mood shifts and unhelpful behaviors.",
+        "Ability to restate vague, telegraphic, or question-framed cognitions as clear, evaluable declarative statements.",
+        "Increased hope and perceived agency after seeing multiple intervention points along an extended trigger-to-reaction chain.",
+        "Independent use of mood worsening or maladaptive urges as cues to pause and examine one's thinking."
+      ],
+      "fidelity_indicators": [
+        "Clinician teaches the cognitive model from the client's concrete example and checks comprehension in the client's words.",
+        "Clinician catches in-session cues of hot cognitions and probes for deeper or co-occurring thoughts.",
+        "Clinician converts non-evaluable forms into statements before evaluation and backs off smoothly if recall stalls."
+      ],
+      "completion_criteria": [
+        "Client explains automatic thoughts in their own words and links a concrete thought to its emotional, behavioral, or physical reaction.",
+        "Target thoughts or images are recorded in declarative form ready for evaluation or home tracking.",
+        "Client agrees to use mood shifts or unhelpful behaviors as between-session cues (with a prompt card if needed)."
+      ],
+      "source_references": [
+        "Beck (2020), Ch. 12, 'Characteristics of Automatic Thoughts', PDF pp. 252-255",
+        "Beck (2020), Ch. 12, 'Explaining Automatic Thoughts to Clients', PDF pp. 255-256",
+        "Beck (2020), Ch. 12, 'Eliciting Automatic Thoughts', PDF pp. 256-257",
+        "Beck (2020), Ch. 12, 'An Extended Cognitive Model', PDF pp. 257-259",
+        "Beck (2020), Ch. 12, 'Forms of Automatic Thoughts', PDF pp. 259-263",
+        "Beck (2020), Ch. 12, 'Difficulties in Eliciting Automatic Thoughts', PDF pp. 263-266",
+        "Beck (2020), Ch. 12, 'Teaching Clients to Identify Automatic Thoughts', PDF pp. 266-267"
+      ]
+    },
+    {
+      "intervention_id": "cbt_identifying_and_differentiating_emotions",
+      "name": "Identifying, Differentiating, and Rating Emotions",
+      "description": "This intervention helps clients recognize, label, and quantify positive and negative emotions while separating feelings from automatic thoughts. By validating affect, auditing thought-emotion alignment, and using intensity scales and emotion charts, the clinician prioritizes high-distress targets, tracks relief, and tests fears of negative emotion.",
+      "therapeutic_purpose": "To build accurate emotion labeling, thought-feeling differentiation, and intensity rating so clinician and client can prioritize high-distress targets, verify cognitive-affective fit, and measure relief.",
+      "when_to_use": [
+        "Client struggles to name feelings, uses vague distress terms, or shows a narrow vocabulary for positive emotions.",
+        "Client conflates thoughts with feelings ('I feel like a failure') or reports an emotion when asked for a thought.",
+        "Stated emotion mismatches thought content (e.g., reporting sadness alongside anxious 'What if' predictions).",
+        "Before and after interventions to prioritize high-distress targets and verify affective relief.",
+        "Client avoids actions or topics due to beliefs that negative emotions are dangerous or uncontrollable."
+      ],
+      "target_patterns": [
+        "Confusion between cognitions ('I feel worthless') and one-word emotions (sadness, anxiety, anger, guilt, shame).",
+        "Impoverished vocabulary for positive and specific negative affective states.",
+        "Thought-emotion discrepancies masking unarticulated memories, core beliefs, or secondary thoughts.",
+        "Excessive emotional intensity impairing problem solving, or fear-driven emotional avoidance."
+      ],
+      "prerequisites": [
+        "Empathic acknowledgment and validation of emotional pain before categorizing or examining cognitions.",
+        "Clinical judgment of session flow and alliance to decide whether to correct thought-emotion confusion subtly, explicitly, or later.",
+        "Basic familiarity with separating situations, thoughts/images, and emotional reactions."
+      ],
+      "intervention_application": [
+        "Elicit and amplify positive emotions by exploring interests, positive events, and coping memories, helping clients draw adaptive conclusions about strengths and reexperience positive affect imaginally; broaden vocabulary with a positive emotions list or short multiple-choice prompts.",
+        "Differentiate negative emotions using short multiple-choice options ('happy, sad, anxious, angry...'), a negative emotions list, or a three-column Emotion Chart (Angry, Sad, Anxious) listing three concrete personal situations per emotion.",
+        "Quantify emotion intensity with a 0-10 or 0-100% scale, qualitative anchors ('mildly', 'moderately', 'intensely'), or a hand-drawn visual scale ('just a little', 'a medium amount', 'very', 'completely') to prioritize targets and measure relief.",
+        "Sort reports into situation, thought, and reaction; when clients say 'I feel like...' or report an emotion as a thought, choose based on session flow to ignore, subtly rephrase, or pause for brief psychoeducation that feelings are usually one word while thoughts are words or images.",
+        "Check logical alignment between automatic thoughts and emotions, using mismatches as cues for imaginal scene recall to uncover hidden memories or deeper thoughts.",
+        "Deliberately heighten negative emotion via imagery, exposure, or somatic focus when needed to access hot cognitions, shift emotional-level beliefs, or test safety beliefs about emotion through restructuring or mindful disengagement.",
+        "Pair cognitive work with emotion-regulation strategies when arousal blocks thinking: problem solving, mindful acceptance, pleasurable/social activities, exercise, breathing/relaxation, self-soothing, and focusing on strengths."
+      ],
+      "possible_questions": [
+        "How did you feel when you did ___________ [or when ___________ happened]? How did you feel afterward?",
+        "When your friend finally called, did you feel glad? Relieved? Thankful?",
+        "Can you remember a time when you felt angry? And what was going through your mind?",
+        "If 10 is the saddest you ever felt and 0 is not sad at all, how sad did you feel right when he said, 'Sorry, I don't have time now'?",
+        "So when you had the thoughts 'He doesn't really want to talk. He doesn't really care that I called,' how did you feel emotionally?",
+        "I'm a little confused because those sound more like anxious thoughts. Was there anything else going through your mind?"
+      ],
+      "cautions": [
+        "Never evaluate, challenge, or dispute emotions; feelings make sense given what the client thinks and require validation.",
+        "Do not try to eliminate negative emotions completely, as they serve adaptive signaling functions (sadness signals loss, guilt aligns with values, anxiety energizes, anger motivates principled action).",
+        "Avoid overwhelming easily overloaded clients with full emotion lists; trim the list or offer brief multiple-choice options.",
+        "Do not interrupt session flow to teach thought-feeling differences if it risks invalidating the client or losing key data.",
+        "Always track pre- and post-intervention intensity ratings so you neither move on too soon nor belabor resolved issues."
+      ],
+      "expected_outcomes": [
+        "Accurate differentiation between one-word emotions and verbal or imaginal automatic thoughts.",
+        "Expanded emotional vocabulary for recognizing positive affect and labeling specific negative emotions.",
+        "Uncovering of core automatic thoughts and memories previously obscured by thought-emotion mismatches.",
+        "Reduced emotional avoidance and disconfirmation of beliefs that negative emotions are dangerous or uncontrollable."
+      ],
+      "fidelity_indicators": [
+        "Clinician validates emotional pain consistently and never disputes the validity of an emotion.",
+        "Clinician collects pre- and post-intervention intensity ratings (numerical, verbal, or visual) to guide target choice and pacing.",
+        "Clinician probes thought-emotion discrepancies via imagery rather than accepting mismatched reports at face value."
+      ],
+      "completion_criteria": [
+        "Client reliably labels distinct positive and negative emotions and rates intensity on a shared scale.",
+        "Client separates evaluable thoughts from feelings (using an Emotion Chart if helpful).",
+        "High-distress target situations are prioritized for cognitive evaluation or emotion-regulation work."
+      ],
+      "source_references": [
+        "Beck (2020), Ch. 13, 'Eliciting and Strengthening Positive Emotions', PDF pp. 271-272",
+        "Beck (2020), Ch. 13, 'Labeling Negative Emotions', PDF pp. 272-274",
+        "Beck (2020), Ch. 13, 'Rating the Intensity of Emotion', PDF pp. 274-275",
+        "Beck (2020), Ch. 13, 'Differentiating Automatic Thoughts from Emotions', PDF pp. 275-277",
+        "Beck (2020), Ch. 13, 'Matching the Content of Automatic Thoughts to Emotions', PDF pp. 278-279",
+        "Beck (2020), Ch. 13, 'Increasing Negative Emotion', PDF p. 279",
+        "Beck (2020), Ch. 13, 'Testing Beliefs about Negative Emotions', PDF pp. 279-280",
+        "Beck (2020), Ch. 13, 'Techniques to Regulate Emotion', PDF pp. 280-281"
+      ]
+    },
+    {
+      "intervention_id": "cbt_evaluating_automatic_thoughts",
+      "name": "Evaluating Automatic Thoughts via Socratic Questioning and Cognitive Distortion Identification",
+      "description": "Evaluating automatic thoughts is a collaborative, empirical process of testing the validity and utility of key distressing cognitions rather than directly disputing them. Using Socratic inquiry, distortion labeling, and behavioral experiments, clients weigh evidence and build balanced views—or pivot to problem solving, meaning-checking, and acceptance when thoughts are true.",
+      "therapeutic_purpose": "To collaboratively test the accuracy and utility of key distressing thoughts, foster distance via distortion recognition, and address valid negative thoughts through problem solving, re-interpretation, or acceptance.",
+      "when_to_use": [
+        "A key elicited thought is distressing, drives maladaptive behavior, is likely to recur, or blocks a goal.",
+        "Systematic cognitive distortions recur across situations and benefit from pattern labeling.",
+        "A predictive thought can be tested verbally via Socratic inquiry and experientially via a behavioral experiment.",
+        "Initial restructuring fails to reduce distress, needing conceptualization of hidden evidence, core beliefs, or assumptions.",
+        "An automatic thought proves accurate, shifting work toward problem solving, invalid conclusions, or acceptance."
+      ],
+      "target_patterns": [
+        "Inaccurate automatic thoughts distorting reality and driving dysphoria, anxiety, or avoidance.",
+        "Accurate but unhelpful thoughts paired with catastrophic or overgeneralized conclusions ('Something is wrong with my brain').",
+        "Thinking errors: all-or-nothing, catastrophizing/fortune-telling, disqualifying the positive, emotional reasoning, labeling, magnification/minimization, mental filter, mind reading, overgeneralization, personalization, 'should'/'must' imperatives, and tunnel vision.",
+        "Intellectual agreement ('I see it intellectually') alongside emotional conviction sustained by an unarticulated assumption or core belief."
+      ],
+      "prerequisites": [
+        "Selection of a central, distressing, recurrent, goal-relevant thought with baseline belief (0-100%) and emotion ratings.",
+        "Collaborative alliance, manageable emotional arousal, and sufficient session time to reach a helpful response.",
+        "Before assigning Socratic prompts or distortion lists at home, confirmation that the client sees their benefit, feels able, and knows not all items apply."
+      ],
+      "intervention_application": [
+        "Triage thoughts before evaluating: confirm centrality and distress, and defer evaluation if alliance repair, emotion regulation, problem solving, or underlying belief work takes priority.",
+        "Use conversational Socratic questioning grounded in collaborative empiricism: probe evidence supporting the thought first (honoring its grain of truth) then contrary evidence; explore alternative explanations; decatastrophize by planning coping for the worst outcome before naming best and most realistic outcomes; weigh the impact of believing versus changing the thought; ask what one would tell a specific friend; and choose constructive next steps.",
+        "Re-rate belief and emotion intensity afterward; if distress persists, conceptualize why—checking for unelicited central thoughts/images, superficial responses, unexpressed supporting evidence, an overgeneralized core belief needing concrete anchoring, an unarticulated conditional belief, or rumination.",
+        "Vary methods when standard prompts stall: ask nonstandard questions targeting implicit assumptions, ask the client directly for a more helpful view, or use judicious therapist self-disclosure modeling how you adjust similar thoughts.",
+        "Teach distortion labeling selectively by spotting recurring patterns first, noting that categories overlap, and circling a few key thinking errors on a handout rather than overwhelming clients with all twelve.",
+        "Design collaborative in-session or home behavioral experiments to test predictions experientially, and debrief afterward ('What did you learn?', 'What does this mean about you or the future?') to consolidate adaptive conclusions.",
+        "When an automatic thought is true, pivot from validity testing to problem solving, evaluating invalid secondary conclusions drawn from the fact, or fostering acceptance of unsolvable problems alongside valued action."
+      ],
+      "possible_questions": [
+        "How much did you believe it at the time? How much do you believe it now?",
+        "What makes you think that Charlie won't want to hear from you? Okay, now what makes you think it might not be true or not completely true?",
+        "Is there an alternative explanation? What's another way to look at this?",
+        "What's the worst that could happen, and how could I cope? What's the best that could happen? What's the most realistic outcome?",
+        "What's the effect of my believing the automatic thought? What could be the effect of changing my thinking?",
+        "If _____________ [friend's name] was in the situation and had this thought, what would I tell him/her? Does that apply to you?",
+        "What did you make of that experience? What does this experience mean about you?"
+      ],
+      "cautions": [
+        "Never directly challenge or dispute thoughts; clinicians do not know in advance how distorted a thought is, and disputing invalidates clients and violates collaborative empiricism.",
+        "Keep evaluation evenhanded: elicit supporting evidence thoroughly first, and avoid implausible alternatives or forced positivity.",
+        "When a client's worst fear is dying, never ask 'How would you cope?'; explore best/realistic outcomes or specific fears about dying, afterlife, or loved ones instead.",
+        "Prevent home-practice burden by clarifying that not every Socratic question applies, distortions overlap, and circling a few key prompts suffices.",
+        "Do not expect belief or negative emotion to reach 0%; partial shifts reflect meaningful restructuring."
+      ],
+      "expected_outcomes": [
+        "Measurable reduction in belief percentage for the target thought alongside decreased negative emotion intensity.",
+        "Balanced, realistic perspective integrating any grain of truth with contrary evidence and plausible alternatives.",
+        "Increased cognitive distance and faster self-correction when spotting thinking errors or disconfirming predictions via experiments.",
+        "Constructive action plans, corrected secondary meanings, or grounded acceptance with valued living when thoughts are true."
+      ],
+      "fidelity_indicators": [
+        "Clinician uses guided Socratic discovery rather than lecturing/debating, honoring the grain of truth before examining contrary evidence.",
+        "Clinician targets the most central, distressing hot thought or image rather than peripheral utterances.",
+        "Clinician re-rates belief and emotion intensity post-evaluation, conceptualizing barriers if distress remains high and pivoting when thoughts are true."
+      ],
+      "completion_criteria": [
+        "Post-evaluation ratings show reduced belief in the thought and lowered distress (or a concrete plan/acceptance stance for true thoughts).",
+        "Client articulates a convincing, balanced response or adaptive conclusion from a behavioral experiment.",
+        "Client understands how to apply a manageable subset of Socratic prompts or distortion labels between sessions if assigned."
+      ],
+      "source_references": [
+        "Beck (2020), Ch. 14, 'Types of Automatic Thoughts', PDF pp. 283-284",
+        "Beck (2020), Ch. 14, 'Selecting Key Automatic Thoughts', PDF pp. 284-285",
+        "Beck (2020), Ch. 14, 'Questioning to Evaluate an Automatic Thought', PDF pp. 285-292",
+        "Beck (2020), Ch. 14, 'Assessing the Outcome of the Evaluation Process', PDF pp. 292-293",
+        "Beck (2020), Ch. 14, 'Conceptualizing When Cognitive Restructuring Is Ineffective', PDF pp. 293-295",
+        "Beck (2020), Ch. 14, 'Alternate Methods to Address Automatic Thoughts', PDF pp. 295-301",
+        "Beck (2020), Ch. 14, 'When Automatic Thoughts Are True', PDF pp. 301-303"
+      ]
+    },
+    {
+      "intervention_id": "cbt_responding_to_automatic_thoughts",
+      "name": "Responding to Automatic Thoughts Using Thought Records and Therapy Notes",
+      "description": "Responding to automatic thoughts consolidates in-session cognitive shifts into durable written or audio reminders and trains clients to evaluate novel thoughts between sessions. Clients verbally synthesize takeaways into Therapy Notes for daily rehearsal and learn structured worksheets—Testing Your Thoughts or the Thought Record—to form convincing adaptive responses and lower distress.",
+      "therapeutic_purpose": "To consolidate evaluated insights into accessible Therapy Notes for daily rehearsal and train clients to use structured worksheets or streamlined formats to respond adaptively to new thoughts between sessions.",
+      "when_to_use": [
+        "Immediately after evaluating an automatic thought in session to retain and rehearse adaptive responses during the week.",
+        "When training clients to respond independently to novel automatic thoughts triggered by mood worsening or unhelpful behavior.",
+        "When a client benefits from a structured organizer (Testing Your Thoughts Worksheet or Thought Record) to guide self-questioning.",
+        "When a proficient client can use a two-column or 'When I think X, I should remind myself Y' shortcut without superficiality.",
+        "When clients need portable coping reminders combining reframes, behavioral steps, and anxiety-acceptance strategies."
+      ],
+      "target_patterns": [
+        "Forgetting in-session insights once triggering situations recur between sessions.",
+        "Novel between-session automatic thoughts driving mood deterioration or avoidance.",
+        "Superficial, overly brief, confused, or unconvincing self-generated responses.",
+        "Self-critical thoughts at worksheet stuck points ('I should be able to do this; I'm stupid') or Action Plan nonadherence from literacy/time barriers."
+      ],
+      "prerequisites": [
+        "Successful verbal Socratic evaluation in session reducing belief and distress prior to demonstrating a worksheet.",
+        "In-session practice completing Testing Your Thoughts or the Thought Record (or its first four columns) before home assignment.",
+        "Adequate literacy and motivation for written forms, or adaptation to brief audio recordings or visual cues."
+      ],
+      "intervention_application": [
+        "Elicit a verbal summary of evaluated takeaways first; refine superficial, wordy, or incomplete wording collaboratively before recording a Therapy Note (index cards, notebook, or phone) combining balanced responses, behavioral steps, and acceptance reminders.",
+        "Adapt note format and rehearsal: for low literacy or auditory preference, record concise summaries in the last minutes of session (or use drawings/assisted reading) instead of recording the whole session; advise daily morning reading rather than crisis-only use, time an aloud read (20-60 seconds) if time is overestimated, and keep a copy.",
+        "Confirm affective relief verbally before introducing a worksheet—either Testing Your Thoughts (front side noting mood/behavior cues, 5-10 minute estimate, distortions list, and 10% mood-improvement goal; back side guiding 13 prompts from situation and thought/image through distortion, evidence, alternatives, worst/best/probable outcomes, impact, friend advice, and next action) or the six-column Thought Record (Date/time, Situation, Automatic thought(s) with belief %, Emotion(s) with 0-100% intensity, Adaptive response with distortion, Socratic synthesis, and belief %, and Outcome re-rating belief, emotion, and action).",
+        "Match worksheet complexity to client capacity: favor the simpler Testing Your Thoughts Worksheet for readability, or teach the Thought Record in two stages (first four columns before adding Adaptive response and Outcome); offer experienced clients 'When I think X, I should remind myself Y' or two-column shortcuts.",
+        "Frame worksheet practice as a 'no-lose' experiment: note that spelling/grammar do not count, not every question applies, and a 10% mood lift makes it worthwhile; elicit predicted self-criticism at stuck points and prepare a coping Therapy Note upfront.",
+        "Integrate portable anxiety-coping principles into Therapy Notes when worry persists: accepting anxiety as normal survival energy without fighting it, watching it as a detached bystander while rating 0-10, acting constructively as if calm, repeating those stances, and expecting the best."
+      ],
+      "possible_questions": [
+        "Can you summarize what we've just been talking about?",
+        "What do you think would be important for you to remember this week?",
+        "If the situation comes up again, what do you want to tell yourself?",
+        "Would you like to write it down or would you like me to? I want to make sure you remember it this week.",
+        "Well, I think that's close, but I wonder if it would be more helpful to remember it this way: ___________.",
+        "What is the cognitive distortion? What makes me think the thought is true? What makes me think the thought is not true or not completely true?",
+        "If you have trouble evaluating your thoughts this week, how are you likely to feel? What's likely to go through your mind?"
+      ],
+      "cautions": [
+        "Never pull out a worksheet before verbally confirming that Socratic questioning reduces distress, or clients may conclude the worksheet does not work.",
+        "Avoid assigning written worksheets to clients with low functioning, low literacy, or writing aversion; use verbal questioning, brief audio Therapy Notes, or pictorial cues.",
+        "Do not record an entire session for home listening—clients rarely review it more than once and may feel self-critical; record concise adaptive responses only.",
+        "Do not rely only on crisis-triggered reading; daily morning rehearsal integrates adaptive perspectives far better.",
+        "Guard against superficial answers in shortcut formats, and retain a copy of client Therapy Notes for continuity and replacement."
+      ],
+      "expected_outcomes": [
+        "Durable integration and spontaneous recall of balanced perspectives in triggering situations through daily rehearsal.",
+        "Independent between-session evaluation of novel thoughts yielding at least a 10% mood improvement.",
+        "Quantifiable drops in original thought belief and distress paired with strong conviction (0-100%) in adaptive responses.",
+        "Resilience against self-criticism at worksheet stuck points, sustaining Action Plan engagement."
+      ],
+      "fidelity_indicators": [
+        "Clinician elicits a verbal summary first and shapes vague or wordy responses before recording a Therapy Note.",
+        "Clinician verifies affective relief verbally prior to introducing a worksheet and matches tool complexity to client capacity.",
+        "Clinician troubleshoots home-practice obstacles proactively and retains a copy of the client's Therapy Notes."
+      ],
+      "completion_criteria": [
+        "Client holds concise written or audio Therapy Notes (with a saved clinician copy) and commits to daily rehearsal.",
+        "Client accurately completes a Testing Your Thoughts Worksheet or Thought Record (or first four columns) in session with reduced distress.",
+        "Client has a prepared coping reminder framing worksheet stuck points as a no-lose learning opportunity."
+      ],
+      "source_references": [
+        "Beck (2020), Ch. 15, 'Composing Therapy Notes', PDF pp. 306-309",
+        "Beck (2020), Ch. 15, 'Using Worksheets', PDF pp. 309-315",
+        "Beck (2020), Ch. 15, 'When a Worksheet Isn't Helpful Enough', PDF pp. 315-317",
+        "Beck (2020), Appendix C, 'Steps in the AWARE Technique', PDF pp. 452-453"
+      ]
+    },
+    {
+      "intervention_id": "cbt_mindfulness_integration",
+      "name": "Mindful Nonjudgmental Observation of Thoughts and Emotions",
+      "description": "Integrating mindfulness into CBT trains clients to attend to immediate internal or external experience with openness, acceptance, and curiosity rather than evaluating or suppressing thoughts. When repetitive processes like rumination, worry, or self-criticism persist despite restructuring, mindfulness fosters a decentered stance—noticing thoughts and emotions as passing events and returning focus to the breath, present tasks, and valued action.",
+      "therapeutic_purpose": "To help clients disengage from repetitive thought processes and experiential avoidance by observing thoughts and emotions nonjudgmentally while redirecting attention to the present moment and valued living.",
+      "when_to_use": [
+        "Repetitive thought processes (depressive rumination, worry, obsession, self-criticism) persist despite cognitive restructuring.",
+        "Client holds positive metacognitive beliefs about rumination/worry or believes the process is uncontrollable.",
+        "Client fears, fights, or suppresses uncomfortable internal experiences (intense emotions, intrusive images, cravings, pain).",
+        "Client needs a portable, present-focused strategy (informal mindfulness or AWARE principles) to act constructively alongside ongoing anxiety or rumination."
+      ],
+      "target_patterns": [
+        "Repetitive depressive rumination ('Why am I wasting my life? There's no hope') sapping motivation and sustaining inactivity.",
+        "Positive metacognitive beliefs that prolonged rumination or worry solves problems or prevents future harm.",
+        "Helplessness beliefs that negative thinking is unstoppable once started ('Once I start thinking this way, I can't stop').",
+        "Experiential avoidance, thought suppression, and self-criticism when attention naturally drifts."
+      ],
+      "prerequisites": [
+        "Cognitive model education plus collaborative review of rumination pros/cons, interference with values, and Socratic testing of perceived benefits.",
+        "In-session activation of the target ruminative process or distressing feeling paired with a baseline 0-10 emotion rating.",
+        "Clinician familiarity—ideally supported by personal formal and informal mindfulness practice—to model and troubleshoot the skill."
+      ],
+      "intervention_application": [
+        "Integrate mindfulness into CBT rather than teaching it standalone: review the cognitive model, weigh pros and cons of rumination versus present-moment focus, Socratically test perceived advantages of ruminating, and link disengagement to valued living.",
+        "Run the practice as an ecologically valid behavioral experiment by asking the client to activate rumination in session and rate baseline emotion intensity (0-10), replicating real-world conditions rather than practicing only when calm.",
+        "Guide and audio-record a brief (~5-minute) mindfulness of the breath practice on the client's phone: invite a comfortable posture (eyes closed or open), focus on breathing sensations at nostrils, chest, lungs, or abdomen, normalize mind-wandering without judgment, let background thoughts stay and fade on their own, and gently return focus to the breath.",
+        "Debrief immediately afterward: re-rate emotion intensity (0-10), explore noticing mind-wandering and returning to the breath, and elicit adaptive conclusions ('What does that tell you about your ability to let go of rumination?') to disconfirm uncontrollability.",
+        "Co-create an Action Plan pairing brief daily formal meditation (~5 minutes each morning via the recording) with informal mindfulness in daily life—noticing unwanted thoughts/sensations nonjudgmentally and returning attention to immediate sensory or task experiences.",
+        "Teach flexible AWARE principles for excessive worry, anxiety, or adapted rumination via imaginal rehearsal of an upcoming trigger: accept anxiety as normal survival energy without suppressing it, watch it from a detached bystander stance while rating 0-10, act constructively as if calm, repeat those stances as sensations shift, and expect the best as avoidance ends."
+      ],
+      "possible_questions": [
+        "It sounds as if rumination isn't actually helpful. Is that right?",
+        "I'd like you to start thinking about your life and your future again... How are you feeling? On a 1 to 10 scale?",
+        "How intense is the sadness now, 0-10?",
+        "How was that for you? What did you notice?",
+        "Did your mind seem to wander? Were you able to bring your attention back to the breath?",
+        "What does that tell you about your ability to let go of rumination?",
+        "What happened to your emotion as you practiced mindfulness? What do you make of that?"
+      ],
+      "cautions": [
+        "Never teach mindfulness as an isolated skill disconnected from CBT conceptualization, values clarification, and testing metacognitive beliefs.",
+        "Do not introduce breath mindfulness only when the client is calm; activate rumination or distress in session first to test real-world disengagement.",
+        "Clarify that mindfulness aims not to eliminate thoughts or unpleasant feelings—suppression prolongs distress—but to observe and accept them until they fade.",
+        "Keep initial formal practice brief (~5 minutes daily) rather than lengthy to support adherence.",
+        "Explicitly normalize mind-wandering ('that's what our minds do') so clients do not criticize themselves when attention drifts."
+      ],
+      "expected_outcomes": [
+        "Disconfirmation of beliefs that rumination or worry is uncontrollable, replaced by confidence in choosing to disengage.",
+        "Immediate reduction in sadness, anxiety, or hopelessness intensity following mindful disengagement.",
+        "Increased willingness to observe and accept unwanted thoughts, emotions, and sensations without fighting or suppressing them.",
+        "Greater engagement in present-moment tasks and valued activities rather than remaining immobilized by repetitive thinking."
+      ],
+      "fidelity_indicators": [
+        "Clinician precedes meditation with rumination pros/cons, values linkage, and Socratic testing of positive metacognitive beliefs.",
+        "Clinician activates rumination and takes a baseline 0-10 emotion rating in session before guiding the breath exercise.",
+        "Clinician normalizes mind-wandering, avoids instructing thought suppression, re-rates emotion post-exercise, and elicits adaptive conclusions."
+      ],
+      "completion_criteria": [
+        "Client notices mind-wandering and successfully redirects attention back to the breath or imagined trigger scene.",
+        "Post-exercise emotion intensity decreases or client states an adaptive conclusion challenging uncontrollability of rumination/worry.",
+        "Client has an audio-recorded ~5-minute breath practice (or AWARE rehearsal plan) and a daily Action Plan for formal and informal mindfulness."
+      ],
+      "source_references": [
+        "Beck (2020), Ch. 16, 'What Is Mindfulness?', PDF pp. 319-321",
+        "Beck (2020), Ch. 16, 'Formal and Informal Mindfulness Practices', PDF pp. 321-322",
+        "Beck (2020), Ch. 16, 'Self-Practice', PDF p. 322",
+        "Beck (2020), Ch. 16, 'Techniques before Introducing Mindfulness', PDF pp. 323-324",
+        "Beck (2020), Ch. 16, 'Introducing Mindfulness to Clients', PDF pp. 324-325",
+        "Beck (2020), Ch. 16, 'Techniques after a Mindfulness Exercise', PDF pp. 325-326",
+        "Beck (2020), Ch. 16, 'The AWARE Technique', PDF p. 326",
+        "Beck (2020), Appendix C, 'Steps in the AWARE Technique', PDF pp. 452-453"
+      ]
+    },
+    {
+      "intervention_id": "cbt_identifying_beliefs",
+      "name": "Identifying Intermediate and Core Beliefs",
+      "description": "This intervention uncovers intermediate beliefs (conditional assumptions, rules, and attitudes) and global core beliefs about the self, others, and world that drive depressive automatic thoughts. By distinguishing activated depressive modes from latent adaptive schemas, the clinician maps how biased processing sustains helplessness, unlovability, or worthlessness beliefs while reactivating realistic pre-depressive self-views.",
+      "therapeutic_purpose": "To conceptualize enduring core and intermediate beliefs, reactivate latent adaptive beliefs, socialize the client to schema bias, and build motivation for belief change.",
+      "when_to_use": [
+        "Early in therapy to recover pre-depressive adaptive beliefs from the client's best life periods",
+        "When recurring automatic thoughts point to underlying helplessness, unlovability, or worthlessness themes",
+        "When rigid coping strategies reflect unarticulated rules, attitudes, or conditional assumptions",
+        "When a belief drives an agenda priority and blocks valued action once alliance and cognitive-model basics hold"
+      ],
+      "target_patterns": [
+        "Global negative core beliefs of helplessness (incompetent, failure), unlovability (unlikable, defective), or worthlessness (bad, immoral, toxic)",
+        "Overgeneralized negative views of others, the world, and an uncontrollable future",
+        "Rigid rules, attitudes, and 'If... then...' conditional assumptions embedded in avoidance",
+        "Schema filtering where negative data enters freely while positive data is ignored or discounted via 'Yes, but...' qualifiers"
+      ],
+      "prerequisites": [
+        "Trusting therapeutic alliance in which the client feels understood and safe",
+        "Socialization to automatic thoughts as testable ideas rather than truths",
+        "Sufficient emotional stability and session time if exposing a core belief triggers distress"
+      ],
+      "intervention_application": [
+        "Elicit adaptive beliefs early by exploring best life periods and pre-depressive functioning, attributing current decline to depression rather than innate defect.",
+        "Listen across automatic thoughts for helplessness, unlovability, or worthlessness themes, hypothesizing silently early on and confirming shared themes later.",
+        "Use the Downward Arrow once the alliance is secure: assume a recurrent thought is true and ask what it means about the client until reaching the core belief.",
+        "Catch beliefs voiced directly as automatic thoughts, and review belief lists or questionnaires (Dysfunctional Attitude Scale, Personality Belief Questionnaire) when needed.",
+        "Elicit intermediate beliefs around coping strategies and convert rigid rules or attitudes into testable 'If... then...' assumptions that create stronger cognitive dissonance.",
+        "Teach that beliefs are learned, testable ideas using the 'screen' metaphor (admitting negative data while blocking or discounting positive data) and draw a cognitive conceptualization diagram.",
+        "Build change motivation via an Advantages–Disadvantages grid comparing old vs. new beliefs and multi-year future imagery contrasting life trajectories under each belief."
+      ],
+      "possible_questions": [
+        "Looking back at your history, when were you at your best? How did you see yourself? Did other people see you that way too?",
+        "Do you see a common theme in these automatic thoughts?",
+        "When you say you're a failure, is that the same idea as when you say you're incompetent? Or are they different?",
+        "Let's assume for a moment that your apartment is too messy and you shouldn't have let it get like that. What would that mean about you?",
+        "What's your belief about asking for help?",
+        "How would you fill in this blank? If I even try to make plans with other people, then ___________?",
+        "Do you remember feeling incompetent like this at other times in your life too? As a child?"
+      ],
+      "cautions": [
+        "Avoid evaluating strongly held negative core beliefs or using the Downward Arrow too early, as intense affect can feel invalidating and trigger dropout.",
+        "Clarify idiosyncratic meanings of terms like 'not good enough' or 'worthless'; interpersonal distress can still reflect helplessness or powerlessness rather than unlovability.",
+        "Convert rigid rules and attitudes into conditional assumptions before evaluating them to generate clearer cognitive dissonance.",
+        "Avoid treating core beliefs voiced as automatic thoughts as simple situational thoughts before basic restructuring skills are learned.",
+        "Tie any childhood discussion to a clear clinical rationale addressing current difficulties or adaptive strengths."
+      ],
+      "expected_outcomes": [
+        "Recognition of depressive core and intermediate beliefs as learned ideas rather than innate truths",
+        "Reactivation of realistic adaptive beliefs anchored in pre-depressive functioning and strengths",
+        "Reduced self-blame as difficulties are attributed to the depressive mode rather than permanent defectiveness",
+        "Greater intrinsic motivation to modify dysfunctional beliefs in service of personal values"
+      ],
+      "fidelity_indicators": [
+        "Clinician verifies alliance strength, emotion tolerance, and session time before exposing a core belief",
+        "Clinician confirms the client's exact phrasing and whether distinct terms reflect the same belief",
+        "Clinician illustrates schema filtering with concrete recent positive examples the client discounted"
+      ],
+      "completion_criteria": [
+        "Categorized maladaptive core beliefs and balanced replacement beliefs are confirmed on a conceptualization diagram",
+        "Client catches schema-driven discounting ('Yes, but...') across recent experiences",
+        "Client collaboratively agrees to target the prioritized belief based on distress and goal interference"
+      ],
+      "source_references": [
+        "Beck (2020), Ch. 17, 'Core Beliefs, Schemas, and Modes', PDF pp. 330-336",
+        "Beck (2020), Ch. 17, 'Identifying Adaptive Core Beliefs', PDF pp. 336-338",
+        "Beck (2020), Ch. 17, 'Identifying Maladaptive Core Beliefs', PDF pp. 338-341",
+        "Beck (2020), Ch. 17, 'Identifying Maladaptive Intermediate Beliefs', PDF pp. 341-343",
+        "Beck (2020), Ch. 17, 'Deciding Whether to Modify a Dysfunctional Belief' & 'Deciding When to Modify a Dysfunctional Belief', PDF pp. 343-344",
+        "Beck (2020), Ch. 17, 'Educating Clients about Dysfunctional Beliefs' & 'Motivating Clients to Modify Dysfunctional Beliefs', PDF pp. 344-350",
+        "Beck (2020), Ch. 22, 'Accomplishing Therapeutic Goals in and across Sessions', PDF pp. 431-432"
+      ]
+    },
+    {
+      "intervention_id": "cbt_modifying_beliefs",
+      "name": "Modifying Core and Intermediate Beliefs",
+      "description": "This dual-track intervention strengthens balanced adaptive beliefs to activate the adaptive mode while weakening entrenched negative core and intermediate beliefs to deactivate the depressive mode. Because beliefs usually shift intellectually before shifting emotionally, clinicians pair Socratic restructuring and evidence worksheets with affect-activating experiential techniques.",
+      "therapeutic_purpose": "To weaken the conviction and emotional charge of maladaptive beliefs while consolidating balanced adaptive beliefs that sustain valued functioning.",
+      "when_to_use": [
+        "Throughout therapy to reinforce latent adaptive beliefs from daily mastery and connection",
+        "Once automatic-thought evaluation is established and deeper rules, assumptions, or core beliefs maintain distress",
+        "When polarized self-labeling ('0% failure') calls for dimensional continuum evaluation",
+        "When beliefs stem from early mistreatment or resist verbal restructuring at the emotional level"
+      ],
+      "target_patterns": [
+        "Deactivated adaptive schemas and automatic dismissal of achievements via 'Yes, but...' qualifiers",
+        "All-or-nothing self-evaluations equating imperfect functioning or unemployment with total failure",
+        "Self-critical double standards harsher than judgments applied to loved ones in identical predicaments",
+        "Entrenched core beliefs rooted in childhood criticism, bullying, or caregiver stress",
+        "Passivity from waiting to feel confident instead of acting 'as if' the adaptive belief holds"
+      ],
+      "prerequisites": [
+        "Identified maladaptive belief paired with a realistic, balanced replacement belief",
+        "Understanding of how the mental 'screen' filters out or distorts positive data",
+        "Middle-to-late phase readiness and affect tolerance for experiential early-memory restructuring"
+      ],
+      "intervention_application": [
+        "Strengthen adaptive beliefs continuously by eliciting positive events at session start, asking what they say about the client, keeping an Evidence of the Adaptive Belief Chart (and credit list) with photos, inducing mastery imagery, and rehearsing acting 'as if'.",
+        "Apply situation-specific Socratic questioning to negative beliefs, using concrete comparisons and more persuasive leading questions when rigid assumptions resist neutral evidence checks.",
+        "Record apparent negative evidence with alternative views on a Reframes Chart, then merge old-belief reframes and new-belief evidence onto a Belief Change Worksheet.",
+        "Draw a 0–100% Cognitive Continuum line for dichotomous labels, placing extreme negative anchors first so the client locates themselves at a realistic middle percentage and tracks recovery gains.",
+        "Create psychological distance using stories or metaphors (such as Cinderella), compassionate reference points (a depressed cousin or grown grandchild), and judicious clinician self-disclosure.",
+        "Conduct Intellectual–Emotional Role Plays (point–counterpoint) and Historical Tests across life periods (elementary school, adolescence), writing daily therapy notes summarizing reframed conclusions.",
+        "When gut-level conviction persists, activate schemas via somatic affect bridges to early memories and facilitate caregiver–child role reversals or older-self/younger-self imagery dialogues in safety."
+      ],
+      "possible_questions": [
+        "How strongly do you believe today that you're competent? When did you believe that most strongly this week?",
+        "What does it say about you that you were so helpful at the homeless shelter?",
+        "Who is someone whom you view as competent in most ways? What have you done this week that you would say shows that [this person] is competent if he or she had done it?",
+        "You don't believe that paying all your bills is a sign of competence. But would a truly incompetent person have been able to do that?",
+        "So 100%—that would represent someone who's a complete success. And 0%—that's someone who's 0% successful, in other words, a failure. Now, where on this scale do you belong?",
+        "Is there something different about your cousin that makes her okay if she's depressed and doesn't have a job, but not you?",
+        "What memories do you have in which you believed you were unlikeable? Let's start with your elementary school years, so when you were about 6 to 11."
+      ],
+      "cautions": [
+        "Reducing negative core beliefs to 0% is often unrealistic, especially with personality disorder traits; beliefs are sufficiently weakened when adaptive behavior continues despite a remnant.",
+        "Working on beliefs when schemas are unactivated and affect is low often produces only intellectual insight without emotional change.",
+        "Practice the Belief Change Worksheet in session first and clarify that difficult reframes can be completed collaboratively later.",
+        "In older-self/younger-self dialogues, use child-appropriate vocabulary and multiple-choice ratings ('a little, a medium amount, a lot') rather than percentages, carrying the scene past trauma to safety.",
+        "Keep early-memory discussions tied to a clear rationale serving current functioning or positive beliefs."
+      ],
+      "expected_outcomes": [
+        "Higher conviction and accessibility of balanced adaptive core beliefs intellectually and emotionally",
+        "Reduced believability and affective charge of entrenched maladaptive beliefs and assumptions",
+        "Consistent retention of positive daily evidence without automatic discounting",
+        "Self-compassionate reframing of adverse early memories and greater willingness to act 'as if'"
+      ],
+      "fidelity_indicators": [
+        "Clinician checks belief strength ratings before and after interventions to evaluate change",
+        "Clinician pairs verbal questioning with experiential methods when emotional conviction lags",
+        "Clinician works consistently on both adaptive and maladaptive central beliefs across sessions"
+      ],
+      "completion_criteria": [
+        "Client maintains a Belief Change Worksheet (or Evidence/Reframes charts) and Historical Test therapy notes",
+        "Client sustains adaptive behavior (e.g., asking for help, pursuing goals) despite any residual belief remnant",
+        "Self-ratings on the Cognitive Continuum and adaptive belief shift meaningfully into realistic middle/positive ranges"
+      ],
+      "source_references": [
+        "Beck (2020), Ch. 18, 'Strengthening Adaptive Beliefs', PDF pp. 353-358",
+        "Beck (2020), Ch. 18, 'Modifying Maladaptive Beliefs' & 'Techniques to Modify Negative Beliefs', PDF pp. 358-371",
+        "Beck (2020), Ch. 22, 'Accomplishing Therapeutic Goals in and across Sessions', PDF pp. 431-432",
+        "Beck (2020), Appendix D, 'Restructuring the Meaning of Early Memories through Experiential Techniques', PDF pp. 454-458"
+      ]
+    },
+    {
+      "intervention_id": "cbt_problem_solving_and_skills_training",
+      "name": "Cognitive-Behavioral Problem Solving, Decision Making, and Skills Training",
+      "description": "This intervention tackles real-life obstacles, behavioral skill deficits, and depressive indecisiveness that impede valued action. The clinician distinguishes true skill deficits from cognitive interference blocking existing skills, coaches structured problem solving and weighted four-quadrant decision analyses, and cultivates acceptance and attentional refocusing for unsolvable problems.",
+      "therapeutic_purpose": "To build practical problem-solving, decision-making, and behavioral skills while removing cognitive blocks and fostering acceptance of unchangeable realities.",
+      "when_to_use": [
+        "When upcoming practical obstacles (financial, occupational, household, interpersonal) block Action Plans or goals",
+        "When assessment reveals a genuine deficit in communication, parenting, interviewing, budgeting, or organization",
+        "When negative predictions inhibit the client from deploying coping or social skills they already possess",
+        "When indecisiveness stalls choices or rumination persists over unsolvable or low-probability problems"
+      ],
+      "target_patterns": [
+        "Deficits in communication, assertiveness, parenting, budgeting, time management, or interviewing skills",
+        "Cognitive inhibition of intact skills ('What if I make a mistake?', 'Asking for help shows incompetence')",
+        "Unstructured mental rehashing of pros and cons without written weighting",
+        "Environmental triggers (lacking healthy food at home, toxic or unsafe living/work settings)",
+        "Self-blame over unsolvable situations or inflated responsibility for low-probability fears"
+      ],
+      "prerequisites": [
+        "Collaborative selection of a specific problem, decision, or skill aligned with client goals and values",
+        "Differential check separating true skill deficits from cognitive blocks or unchangeable constraints"
+      ],
+      "intervention_application": [
+        "Scan upcoming weeks each session for obstacles, asking what the client would do or say if guaranteed a good outcome to separate genuine skill deficits from cognitive inhibition.",
+        "When a skill deficit is confirmed, offer a rationale, describe and model the skill (via role play or CBT workbooks), coach practice, and assign real-world application.",
+        "Guide structured problem solving—defining the problem, brainstorming options (past successes, advice to a friend, environmental shifts, clinician ideas), acting, and evaluating—while restructuring blocking thoughts.",
+        "For indecisiveness, build a written four-quadrant Advantages–Disadvantages grid covering doing and not doing each option, weight items (circling top items or rating 1–10), and gather missing facts.",
+        "For unsolvable problems, restructure self-blaming cognitions and coach acceptance and attentional refocusing ('Oh, well' technique, mindful breathing or sensory grounding, valued action, self-soothing).",
+        "For low-probability fears, assess realistic odds, separate reasonable from unreasonable precautions, build coping plans, curb overinflated responsibility, and practice tolerating uncertainty."
+      ],
+      "possible_questions": [
+        "If you were sure that you'd get a good outcome, then what would you do or say?",
+        "How have you solved similar problems in the past? How might you advise a close friend or family member to solve the same kind of problem?",
+        "If it's okay, I'd like to show you how to weigh advantages and disadvantages. Have you ever done that?",
+        "Now you need to weigh the items in some way. Do you want to circle the most important items—or rate the importance of each one on a 1–10 scale?",
+        "Which items feel the most important to you? Just looking over what you've circled, what do you think?",
+        "Did you find this process of listing and weighing advantages and disadvantages useful? Can you think of any other decisions you might have to make where it would be good to do the same thing?"
+      ],
+      "cautions": [
+        "Never assume a skill deficit without first checking whether dysfunctional cognitions are inhibiting an existing skill.",
+        "Do not attempt to 'fix' unchangeable external realities (e.g., a chronically critical ex-partner); pivot to restructuring self-blame, acceptance, and attentional refocusing.",
+        "Recognize when severe circumstances (abuse, toxic work/home environments) require major life changes, safety planning, or legal/community resources beyond therapy alone.",
+        "Address clients who only air problems without collaborating or avoid solving current issues because doing so forces larger avoided life decisions."
+      ],
+      "expected_outcomes": [
+        "Acquisition and real-world use of targeted communication, organizational, or problem-solving skills",
+        "Removal of cognitive interference blocking execution of reasonable solutions",
+        "Clear, value-aligned decisions and supportive environmental modifications",
+        "Reduced rumination and self-blame when facing unsolvable or low-probability stressors"
+      ],
+      "fidelity_indicators": [
+        "Clinician tests for cognitive inhibition before initiating skills training",
+        "Clinician pairs practical problem solving or decision weighting with restructuring of interfering beliefs",
+        "Clinician prompts generalization to other upcoming decisions or obstacles"
+      ],
+      "completion_criteria": [
+        "Client completes a weighted four-quadrant Advantages–Disadvantages grid or concrete problem-solving plan and acts on it",
+        "Client demonstrates targeted skills in session and between-session Action Plans",
+        "Client independently applies acceptance ('Oh, well') and refocusing when meeting unsolvable stressors"
+      ],
+      "source_references": [
+        "Beck (2020), Ch. 19, 'Emotion Regulation Techniques', PDF pp. 375-376",
+        "Beck (2020), Ch. 19, 'Skills Training', PDF p. 377",
+        "Beck (2020), Ch. 19, 'Problem Solving', PDF pp. 377-379",
+        "Beck (2020), Ch. 19, 'Making Decisions', PDF pp. 379-381",
+        "Beck (2020), Ch. 22, 'Diagnosis, Conceptualization, and Treatment Planning' & 'Socializing the Client to Treatment', PDF pp. 426-430"
+      ]
+    },
+    {
+      "intervention_id": "cbt_behavioral_experiments",
+      "name": "Behavioral Experiments and Exposure Tests",
+      "description": "Behavioral Experiments and Exposure Tests are collaborative experiential trials in which clients enter avoided situations or drop safety behaviors to empirically test negative predictions, conditional assumptions, and core beliefs. Engaging affect through lived experience disconfirms distorted fears and builds distress tolerance more powerfully at the emotional level than verbal questioning alone.",
+      "therapeutic_purpose": "To empirically test and disconfirm negative predictions and beliefs through direct action, eliminate avoidance and safety behaviors, and strengthen coping self-efficacy.",
+      "when_to_use": [
+        "When negative predictions, conditional assumptions ('If I ask for help, they'll criticize me'), or core beliefs can be tested directly",
+        "When verbal restructuring brings intellectual insight but the belief still feels emotionally true",
+        "When overt avoidance (bedrest, skipping errands or socializing) or subtle safety behaviors perpetuate fear and helplessness",
+        "When clients avoid internal arousal, strong emotions, painful memories, or paradoxical tension during relaxation"
+      ],
+      "target_patterns": [
+        "Untested negative predictions and conditional assumptions maintaining withdrawal",
+        "Overt depressive and anxious avoidance of self-care, errands, chores, or social contact",
+        "Subtle safety behaviors (avoiding eye contact, not smiling, silence, bringing a companion) credited for preventing catastrophe",
+        "Fear of internal arousal, intense emotion, or paradoxical anxiety during relaxation",
+        "Post-exposure discounting thoughts ('I tolerated it once, but next time I won't')"
+      ],
+      "prerequisites": [
+        "Specified target prediction or assumption with baseline belief conviction or predicted anxiety rating (0–100)",
+        "Collaborative design favoring a realistic test plus a coping plan if a negative outcome occurs",
+        "Client understanding of why staying in the situation without safety behaviors enables disconfirmation"
+      ],
+      "intervention_application": [
+        "Present a rationale linking reduced avoidance to testing inaccurate predictions, proving anxiety tolerance, and advancing valued aspirations.",
+        "Assess prior evidence before interpersonal experiments (such as asking a neighbor for help) and prepare a concrete coping plan in case criticism occurs.",
+        "Construct a graded exposure hierarchy ranked by predicted anxiety (0–100 or 0–10), typically starting around 30% anxiety unless the client chooses a harder step to accelerate progress, and practice in-office, accompanied, or daily.",
+        "Have the client remain in the situation until disconfirmatory learning occurs and log date, activity, predicted vs. actual anxiety (1–100), and predictions on an Exposure Monitor—crossing off predictions that failed to occur.",
+        "Detect and drop subtle safety behaviors by asking what the client is doing to avert feared consequences; if safety aids are permitted initially, immediately schedule the next trial without them.",
+        "For avoided internal stimuli, paradoxical relaxation arousal, or impractical/overwhelming in vivo triggers, use mindfulness-based experiments, continued relaxation testing, imaginal exposure, or virtual reality exposure.",
+        "Debrief after each trial to catch post-exposure discounting thoughts and consolidate adaptive conclusions ('This isn't dangerous; even if a bad outcome happens, I can handle it')."
+      ],
+      "possible_questions": [
+        "It sounds as if this belief, 'If I ask others for help, they'll be critical of me,' got in the way this week? How much do you believe that?",
+        "It would be useful to find out if other people, in general, are more like me or not. How could you find out?",
+        "What evidence do you have that he'd be critical of you if you ask for help to wire the lamp? Has he helped you before?",
+        "Can we talk now about decreasing your avoidance of [the feared situation]?",
+        "I know it's important to you to be able to visit your grandmother, but it sounds like your coping strategy of avoidance is getting in the way. Do you want to take a step toward taking long car rides this week?",
+        "Am I doing anything to try to avert [the feared consequence] or to make [the feared outcome] less likely?",
+        "What are you most afraid could happen if you continue with this exercise?"
+      ],
+      "cautions": [
+        "Before assigning interpersonal tests, verify the target person is likely benign and prepare a coping plan if criticism or rejection happens.",
+        "Allowing unaddressed safety behaviors blocks disconfirmation because clients credit the safety aid for survival; fade temporary aids on the very next step.",
+        "Leaving post-experiment discounting thoughts unexamined erases cognitive gains.",
+        "Anticipate paradoxical arousal during relaxation and turn continuing the exercise into an in-session behavioral test."
+      ],
+      "expected_outcomes": [
+        "Experiential disconfirmation of negative predictions, assumptions, and core beliefs intellectually and emotionally",
+        "Reduced overt avoidance and elimination of subtle safety behaviors across daily life",
+        "Increased distress tolerance and confidence in handling anxiety or setbacks",
+        "Renewed engagement in valued activities previously blocked by fear or hopelessness"
+      ],
+      "fidelity_indicators": [
+        "Clinician records explicit predictions and pre/post anxiety or conviction ratings for each trial",
+        "Clinician checks for subtle safety behaviors and post-exposure discounting during debriefing",
+        "Clinician establishes a backup coping plan before interpersonal or higher-risk tests"
+      ],
+      "completion_criteria": [
+        "Client logs Exposure Monitor entries comparing predicted vs. actual anxiety with disconfirmed predictions crossed off",
+        "Client completes repeated exposures without safety behaviors and reports lower anticipatory anxiety",
+        "Client states accurate, non-discounted conclusions revising the tested belief"
+      ],
+      "source_references": [
+        "Beck (2020), Ch. 18, 'Behavioral Experiments', PDF pp. 362-364",
+        "Beck (2020), Ch. 19, 'Relaxation', PDF p. 376",
+        "Beck (2020), Ch. 19, 'Exposure', PDF pp. 383-386"
+      ]
+    },
+    {
+      "intervention_id": "cbt_graded_task_assignment",
+      "name": "Graded Task Assignment and the Staircase Analogy",
+      "description": "Graded Task Assignment resolves depressive overwhelm, anxiety, and task paralysis by decomposing daunting, multi-stage goals into sequential, manageable components. Using a drawn Staircase Analogy, the clinician redirects attention from the intimidating final outcome onto the single lowest actionable step, rebuilding momentum one step at a time.",
+      "therapeutic_purpose": "To overcome depressive overwhelm and procrastination by breaking large goals into visual, sequential steps that restore momentum and self-efficacy.",
+      "when_to_use": [
+        "When a client feels anxious, hopeless, or paralyzed by a complex multi-step goal (moving, job hunting, organizing)",
+        "When focusing on distance from the end goal triggers avoidance or shutdown",
+        "When sequencing graded Action Plan tasks or exposure steps to build mastery gradually"
+      ],
+      "target_patterns": [
+        "Procrastination and paralysis facing complex personal, household, or work responsibilities",
+        "Global fixation on the full magnitude of a distant goal rather than the immediate action",
+        "All-or-nothing expectations assuming major tasks must be completed all at once"
+      ],
+      "prerequisites": [
+        "Valued goal or necessary responsibility the client wants to accomplish",
+        "Calibration of the opening step to the client's current depressive energy and concentration"
+      ],
+      "intervention_application": [
+        "Collaboratively break the overwhelming goal into logical, sequential components from initial preparation through completion.",
+        "Draw a visual Staircase diagram labeling each component on ascending steps, placing the easiest foundational action on the bottom step.",
+        "Emphasize advancing one step at a time and staying on a step until comfortable rather than jumping from bottom to top.",
+        "Elicit and restructure anxious or hopeless automatic thoughts triggered by the whole project, coaching attention back onto the current step.",
+        "Schedule only the immediate step on the weekly Action Plan and prompt explicit self-credit upon completion."
+      ],
+      "possible_questions": [
+        "It sounds like you get nervous just thinking about moving, though it's something you really want to do. I wonder how we could break it down into steps; for example, could you start by deciding which neighborhoods you might want to move to?",
+        "What could the next step be? Are you still anxious about moving?",
+        "So every time you start thinking about the final goal, how about reminding yourself of this staircase, especially of the step you're now on, and how you're going to take just one step at a time. Do you think that'll help bring down the anxiety?"
+      ],
+      "cautions": [
+        "Setting the bottom step too large for current depressive energy risks failure and reinforces incompetence beliefs; adjust granularity and pacing promptly.",
+        "Listing tasks without the visual staircase and refocusing cue leaves anxiety high if the client keeps jumping mentally to the top.",
+        "Reinforce self-credit after every completed step so schema filtering does not dismiss small wins."
+      ],
+      "expected_outcomes": [
+        "Reduced task-related anxiety, hopelessness, and overwhelm when approaching multi-step goals",
+        "Consistent completion of incremental steps toward personal, household, or occupational changes",
+        "Improved ability to shift focus from distant outcomes to immediate controllable action",
+        "Accumulated mastery experiences strengthening personal competence beliefs"
+      ],
+      "fidelity_indicators": [
+        "Clinician draws a concrete staircase graphic with sequential steps rather than only discussing tasks",
+        "Clinician verifies anxiety drops when attention narrows to the bottom step",
+        "Clinician adjusts task size whenever energy or concentration limits interfere"
+      ],
+      "completion_criteria": [
+        "Client retains a visual staircase diagram mapping manageable sequential steps",
+        "Client completes the opening step(s) on the Action Plan and takes self-credit before advancing",
+        "Client independently breaks down new complex tasks into steps"
+      ],
+      "source_references": [
+        "Beck (2020), Ch. 19, 'Graded Task Assignments and the Staircase Analogy', PDF pp. 381-383",
+        "Beck (2020), Ch. 21, 'Teaching Skills', PDF pp. 412-413",
+        "Beck (2020), Ch. 22, 'Remediating Problems in Therapy', PDF pp. 433-434"
+      ]
+    },
+    {
+      "intervention_id": "cbt_pie_technique_and_self_comparisons",
+      "name": "Pie Technique, Functional Self-Comparisons, and Credit Lists",
+      "description": "This trio of graphic and cognitive-behavioral rebalancing methods counters exaggerated self-blame, imbalanced time priorities, mood-worsening social comparisons, and discounting of effort. By partitioning causality or valued time into pie slices, benchmarking progress against the client's worst depressive point, and logging daily accomplishments on Credit Lists, clients replace punitive distortions with fair self-appraisal.",
+      "therapeutic_purpose": "To visually redistribute distorted self-blame, align time with values, replace unfair upward comparisons with progress benchmarks, and capture daily self-credit.",
+      "when_to_use": [
+        "When a client assumes 100% blame for a negative outcome with multiple external or interpersonal causes",
+        "When daily life feels unbalanced and a visual chart helps compare actual vs. aspirational time use",
+        "When mood drops from comparing current functioning with non-depressed peers, pre-depressive ability, or ideal standards",
+        "Throughout therapy to counter dismissal of daily self-care and effortful tasks"
+      ],
+      "target_patterns": [
+        "Overinflated personal responsibility and self-blame ('It's 100% my fault my ex-spouse is angry')",
+        "Imbalanced time allocation across work, family, friends, leisure, health, spirituality, and household tasks",
+        "Unfair comparisons with non-depressed people or pre-depressive functioning ('This used to be easy')",
+        "Failure to credit oneself for persevering through depressive fatigue and poor concentration"
+      ],
+      "prerequisites": [
+        "Identified self-blaming attribution, time imbalance, unfair comparison, or discounted action",
+        "Psychoeducation on depression symptoms (fatigue, low energy, poor concentration) invalidating non-depressed benchmarks"
+      ],
+      "intervention_application": [
+        "For excessive blame, brainstorm plausible alternative causes first (such as another person's temperament or self-dissatisfaction), draw a pie chart, assign percentages to external contributors first, and assign the client's own slice last.",
+        "For life-balance goal setting, draw two side-by-side pie charts contrasting actual current time expenditure against aspirational, value-aligned time allocation across domains.",
+        "Counter upward self-comparisons by normalizing depressive fatigue via a medical analogy (e.g., pneumonia) and training the client to compare against their worst pre-therapy baseline rather than healthy peers.",
+        "When a client is currently at their lowest point, replace worst-point comparison with reminding them of their goal list and collaborative therapy team working toward change.",
+        "Maintain a daily Credit List of every accomplished effort—including basic self-care and difficult tasks—and connect entries to an Evidence of Competence Chart."
+      ],
+      "possible_questions": [
+        "How much do you believe it's your fault that your ex-wife is so mad at you? I wonder if there might be any other explanations?",
+        "Could we draw a pie chart? I'd like to see how much it's really your fault that she's still mad at you.",
+        "So now how much do you believe that it's your fault that your ex-wife is so mad?",
+        "Would you be as hard on yourself, for example, if you had to push yourself because you had pneumonia? Isn't depression a legitimate reason to be tired?",
+        "What would happen if you said to yourself, 'Now wait a minute. That's not a reasonable comparison. Let me compare myself to me at my worst point, before I started therapy...'?",
+        "If you reminded yourself that you and I are a team working to get you to where you want to be, what could happen to your mood?",
+        "What positive things happened since I saw you last? What positive things did you do?"
+      ],
+      "cautions": [
+        "In causality pie charts, always estimate alternative explanations before the client's own slice; estimating self-blame first restricts consideration of other factors.",
+        "Do not use 'worst point' comparisons when the client is currently at their lowest point; focus instead on the goal list and therapeutic teamwork.",
+        "Challenge 'Yes, but...' thoughts that dismiss Credit List items, explicitly framing routine tasks completed while depressed as valid evidence of competence."
+      ],
+      "expected_outcomes": [
+        "Reduced inappropriate guilt and self-blame as causality is shared realistically across factors",
+        "Clearer alignment between daily time expenditure and core values or aspirations",
+        "Less dysphoria and self-criticism as unfair comparisons are caught and reframed",
+        "Stronger self-efficacy and adaptive beliefs through regular recognition of daily effort"
+      ],
+      "fidelity_indicators": [
+        "Clinician sequences causality pie slices with external factors first and self-blame last",
+        "Clinician normalizes depressive fatigue with medical analogies before introducing functional comparisons",
+        "Clinician adapts comparison framing immediately if the client is at their lowest baseline"
+      ],
+      "completion_criteria": [
+        "Client completes visual causality or time-allocation pie charts and states balanced conclusions",
+        "Client maintains a daily Credit List or Evidence chart and catches unfair comparisons on Action Plans",
+        "Client reports lower self-blame percentage or reduced comparison-driven mood drops"
+      ],
+      "source_references": [
+        "Beck (2020), Ch. 17, 'Educating Clients about Dysfunctional Beliefs', PDF pp. 346-347",
+        "Beck (2020), Ch. 18, 'Eliciting Positive Data and Drawing Conclusions' & 'Using a Chart to Collect Evidence', PDF pp. 354-356",
+        "Beck (2020), Ch. 19, 'Using the \"Pie\" Technique', PDF pp. 387-390",
+        "Beck (2020), Ch. 19, 'Self-Comparisons', PDF pp. 390-392",
+        "Beck (2020), Ch. 21, 'Teaching Skills' & 'Self-Therapy Sessions', PDF pp. 412-417"
+      ]
+    },
+    {
+      "intervention_id": "cbt_role_playing_and_point_counterpoint",
+      "name": "Interpersonal Role Playing and Intellectual–Emotional Role Play (Point–Counterpoint)",
+      "description": "These structured in-session enactments build interpersonal communication skills and bridge the gap between intellectual insight and gut-level emotional conviction. By modeling phrasing, reversing roles in first-person point–counterpoint dialogue, or reenacting early caregiver exchanges, clients actively practice assertive speech and refute residual emotional arguments.",
+      "therapeutic_purpose": "To remediate interpersonal skill deficits and social predictions, and to convert intellectual insight into emotional conviction via role-reversed refutation.",
+      "when_to_use": [
+        "When a client intellectually rejects a negative core belief yet still feels in their gut that it is true",
+        "After prior cognitive restructuring has equipped the client with intellectual counterarguments",
+        "When a client needs phrasing for a tough conversation or needs to surface social automatic thoughts",
+        "In mid-to-late therapy to emotionally reframe internalized blame from a stressed or critical caregiver"
+      ],
+      "target_patterns": [
+        "Split between intellectual insight and gut-level emotional conviction ('I know it's false, but it still feels true')",
+        "Unvoiced emotional reasoning sustaining a negative core belief despite counterevidence",
+        "General or context-specific interpersonal skill deficits (e.g., setting boundaries with family)",
+        "Interfering interpersonal predictions ('She'll think I'm criticizing her') and unchallenged childhood blame"
+      ],
+      "prerequisites": [
+        "Prior cognitive work establishing rational counterarguments for point–counterpoint reversal",
+        "Collaborative consent and clear rationale before beginning a mildly confrontational enactment",
+        "Baseline and post-enactment belief ratings to measure shift"
+      ],
+      "intervention_application": [
+        "For interpersonal role plays, distinguish skill deficits from interfering thoughts, let the client choose to play self or other first, model alternatives if needed, switch roles for practice, pause for feedback, and record effective lines.",
+        "Elicit any automatic thoughts triggered during interpersonal practice so cognitive barriers are restructured before between-session execution.",
+        "In point–counterpoint (Intellectual–Emotional Role Play), have both participants speak as 'I'; begin with the client arguing forcefully as the 'emotional' mind while you model the 'intellectual' refutation.",
+        "Switch roles in point–counterpoint: voice the emotional mind using strictly the client's own arguments and words without adding new material while the client responds from their intellectual mind.",
+        "Pause or exit role promptly if the client gets stuck in the intellectual voice, and re-rate belief conviction afterward.",
+        "For early caregiver reenactments in mid-to-late therapy, have the client play the stressed caregiver first and then switch to their younger self talking back, applying conclusions to current triggers."
+      ],
+      "possible_questions": [
+        "If you were sure that your cousin would react well, what would you say to her about canceling plans at the last minute?",
+        "Is there anything that might get in the way of your having a similar conversation with your cousin?",
+        "I'd like to get a better sense of what evidence you still have that supports your belief, if that's okay. Can we do a role play?",
+        "Any more evidence that you're completely incompetent? Well, how about if we trade roles now, and this time you be the 'intellectual' part who responds back to my 'emotional' part?",
+        "Okay, how about if we do a role play? I'll play you at age 11; you play your mom. Try to see things from her point of view as much as you can.",
+        "How about if we do the role-play again, but this time we'll switch parts. You be your 11-year-old self, and let's see how well you can talk back to your mom."
+      ],
+      "cautions": [
+        "Because point–counterpoint is mildly confrontational and uncomfortable for some clients, secure collaborative agreement and monitor nonverbal cues closely.",
+        "Ensure the client never feels criticized or belittled by elevating the 'intellectual' mind over the 'emotional' mind.",
+        "When playing the emotional mind after switching roles, never introduce new negative arguments beyond the client's exact stated points.",
+        "Do not let a client flounder when stuck in the intellectual role; come out of role promptly to troubleshoot."
+      ],
+      "expected_outcomes": [
+        "Exposure and refutation of residual emotional arguments sustaining a negative core belief",
+        "Lower gut-level conviction in maladaptive beliefs and stronger integration of adaptive views",
+        "Improved verbal fluency, confidence, and assertiveness in difficult interpersonal talks",
+        "Restructuring of social predictions that previously blocked assertive communication"
+      ],
+      "fidelity_indicators": [
+        "Clinician maintains first-person 'I' speech across both halves of point–counterpoint",
+        "Clinician uses strictly the client's own arguments and phrasing during role reversal",
+        "Clinician records pre/post belief ratings and monitors nonverbal comfort throughout"
+      ],
+      "completion_criteria": [
+        "Client articulates persuasive intellectual counterarguments in their own voice during role reversal",
+        "Post-role-play belief rating decreases meaningfully from baseline",
+        "Client writes down practiced phrasing or key conclusions for Action Plan use"
+      ],
+      "source_references": [
+        "Beck (2020), Ch. 18, 'Intellectual–Emotional Role Plays', PDF pp. 368-370",
+        "Beck (2020), Ch. 19, 'Skills Training', PDF p. 377",
+        "Beck (2020), Ch. 19, 'Role Playing', PDF pp. 386-387",
+        "Beck (2020), Appendix D, 'Restructuring the Meaning of Early Memories through Experiential Techniques', PDF pp. 454-458"
+      ]
+    },
+    {
+      "intervention_id": "cbt_imagery_interventions",
+      "name": "Identifying and Responding to Spontaneous and Induced Images",
+      "description": "This intervention addresses automatic thoughts experienced as fleeting visual, sensory, or somatic mental images and induces positive imagery to boost mood and confidence. Because imagery carries stronger affective impact than verbal thoughts alone, clinicians gently uncover unrecognized or concealed mental pictures and apply imaginal restructuring, temporal projection, and coping rehearsal.",
+      "therapeutic_purpose": "To surface and modify distressing spontaneous images while inducing vivid positive and coping imagery that builds confidence, perspective, and adaptive follow-through.",
+      "when_to_use": [
+        "When disproportionate distress occurs and verbal automatic thoughts do not fully explain the emotional shift",
+        "When a spontaneous image freezes at the worst moment (e.g., blanking in an interview) or generates endless obstacles",
+        "When a client pictures a realistic catastrophe (e.g., a friend's death) and needs perspective across future time",
+        "When low confidence, hopelessness, or an upcoming stressor calls for mastery recall, coping rehearsal, or intermittent pleasant substitution"
+      ],
+      "target_patterns": [
+        "Millisecond-long visual, auditory, or somatic images triggering sadness, anxiety, or avoidance outside awareness",
+        "Truncated scenes frozen at peak paralysis or loneliness without depicting subsequent coping",
+        "Obstacle-multiplying imagery where picturing a task yields endless complications",
+        "Desperation from catastrophic loss imagery, or shame hiding graphic, scary, or violent images"
+      ],
+      "prerequisites": [
+        "Psychoeducation normalizing imagery as pictorial automatic thoughts using synonyms ('mental picture', 'movie in your mind', 'daydream')",
+        "Differentiating repetitive intrusive images (addressed via mindfulness) from situational images suited to imaginal modification",
+        "Commitment to regular in-session and home practice for spontaneous deployment"
+      ],
+      "intervention_application": [
+        "Probe gently and persistently for spontaneous images using accessible synonyms, normalizing scary or graphic pictures, noting when the client's story evokes a picture in your mind, and asking for concrete scene details.",
+        "Teach Changing the 'Movie' for non-intrusive negative scenes: act as 'movie director' to create a realistic, desirable ending paired with behavioral problem solving to make it likelier.",
+        "Use Following Images to Conclusion in three forms: carry a frozen worst-point image forward through realistic coping to completion; Jump to the Near Future when endless obstacles pile up (e.g., finishing taxes); or Jump to the Far Future (1, 5, and 10 years ahead) after exploring the meaning of a realistic catastrophe.",
+        "Teach Reality Testing the Image via Socratic checks against present facts (e.g., whether a parking lot is truly deserted), ideally paired with imaginal strategies rather than verbal questioning alone.",
+        "Induce positive imagery by vividly reliving past mastery memories, rehearsing adaptive coping step-by-step before stressors, applying temporal Distancing (picturing a concrete better day one year ahead), substituting pleasant multi-sensory scenes ('changing the TV channel') intermittently, or focusing on positive aspects of upcoming feared events."
+      ],
+      "possible_questions": [
+        "Did you imagine what the scene would look like? Could you picture it now? Where would this come up?",
+        "As you were just describing walking into the homeless shelter and feeling overwhelmed, I got a picture of it in my head... Have you been imagining what happens as you walk in?",
+        "You don't have to be at the mercy of your images. You can change them, if you want. It's as if you're a movie director... What do you wish would happen next?",
+        "This is typical. Your mind automatically stops the image at the very worst point. Now I'd like you to imagine what happens next. Well, do you stay that way for the whole interview?",
+        "Could you imagine jumping ahead in time and finishing them? Can you picture that? What does it look like?",
+        "I think it'll help if we try to go a little further. What's the worst part about your friend dying? What does it mean to you?",
+        "You can ask yourself, 'Is the parking lot actually deserted? Am I actually feeling really sick right now?'"
+      ],
+      "cautions": [
+        "Do not abandon probing after a few tries; clients rarely notice fleeting images initially and may hide graphic images unless normalized.",
+        "Do not use positive-image substitution as the primary tool for repetitive intrusive images; treat intrusive thought processes with mindfulness and reserve scene substitution for intermittent use.",
+        "Switch from step-by-step completion to Jumping to the Near Future if endless obstacles keep appearing, or to meaning exploration and Jumping to the Far Future if the scene turns catastrophic.",
+        "Prefer imagery-based techniques (alone or paired with verbal checks) over verbal reality testing alone."
+      ],
+      "expected_outcomes": [
+        "Prompt client awareness and disclosure of spontaneous visual, sensory, and somatic automatic thoughts",
+        "Rapid reduction in anxiety and sadness when truncated or obstacle-heavy images are resolved or projected forward",
+        "Restored perspective and peace regarding worst-case losses or temporary depressive periods",
+        "Higher confidence, positive mood, and preparedness before stressful events via mastery recall and coping rehearsal"
+      ],
+      "fidelity_indicators": [
+        "Clinician uses varied synonyms and concrete sensory cues rather than asking once for 'images'",
+        "Clinician matches strategy to image type (mindfulness for intrusive processes; movie-changing, time-jumping, or coping completion for situational images)",
+        "Clinician compares distress before and after imaginal modification and assigns home practice"
+      ],
+      "completion_criteria": [
+        "Client catches spontaneous negative images independently and modifies them into realistic coping scenes",
+        "Written therapy notes document practiced imaginal tools (e.g., jumping ahead in time, coping rehearsal) for home use",
+        "Client reports measurably lower distress following in-session imaginal rehearsal or projection"
+      ],
+      "source_references": [
+        "Beck (2020), Ch. 20, 'Inducing Positive Images', PDF pp. 395-399",
+        "Beck (2020), Ch. 20, 'Identifying Negative Images' & 'Teaching Clients about Distressing Images', PDF pp. 400-401",
+        "Beck (2020), Ch. 20, 'Modifying Spontaneous Negative Images', PDF pp. 401-406"
+      ]
+    },
+    {
+      "intervention_id": "cbt_relapse_prevention_and_self_therapy",
+      "name": "Relapse Prevention, Self-Therapy Sessions, and Termination Preparation",
+      "description": "Initiated at the first session and intensified near completion, these interventions consolidate remission, build resilience, and train the client to act as their own therapist. By normalizing non-linear recovery, attributing gains to personal effort, tapering sessions experimentally, and instituting self-therapy and setback plans, clients sustain durable progress.",
+      "therapeutic_purpose": "To prepare clients to function as independent self-therapists who credit their own skills, handle setbacks calmly, and sustain long-term remission.",
+      "when_to_use": [
+        "From session 1 and upon initial mood improvement to socialize self-therapy goals and draw a non-linear progress graph",
+        "At every session showing mood improvement, to attribute gains to the client's cognitive and behavioral efforts",
+        "Several weeks before a fixed session limit—or once symptoms improve and skills are consistent—to start experimental tapering",
+        "During tapering and at 3-, 6-, and 12-month booster sessions to consolidate self-therapy and setback readiness"
+      ],
+      "target_patterns": [
+        "Catastrophic reactions to normal plateaus or dips ('I'm back to square one', 'CBT didn't work')",
+        "Crediting improvement solely to medication, luck, or others while discounting personal agency",
+        "Dependency fears and anxiety over spacing or ending therapy ('I can't handle a setback alone')",
+        "Cognitions blocking self-therapy ('This is too much work', 'I don't need it')",
+        "Missing personal early warning signs of relapse (rumination, couch time, withdrawal, unpaid bills)"
+      ],
+      "prerequisites": [
+        "Demonstrated symptom improvement and consistent between-session use of core CBT skills",
+        "Organized therapy notes ready to synthesize into a personal skills and relapse reference",
+        "Collaborative framing of tapering as a reversible experiment with access to earlier or booster visits"
+      ],
+      "intervention_application": [
+        "Socialize clients from session 1 to becoming their own therapist, and upon early mood improvement draw a Graph of Expected Progress ('southern border of the United States' with dips into 'Texas' and 'Florida' before 'Maine') to normalize plateaus and setbacks.",
+        "Reinforce self-efficacy throughout treatment by linking mood gains to the client's own cognitive and behavioral changes, encouraging organized notes, a written skill synopsis, and resilience habits.",
+        "Collaboratively taper sessions (biweekly, every 3–4 weeks, monthly) as an experiment; if anxious, elicit disadvantages first, guide discovery of advantages, and reframe disadvantages while restructuring termination thoughts.",
+        "Practice a structured Guide to Self-Therapy Sessions during tapering—reviewing positives, self-credit, unresolved problems, and Action Plans while setting next week's goals and CBT tools—continuing monthly, seasonally, and annually.",
+        "Elicit predicted setback thoughts or images and write Coping With Setbacks notes listing personal Early Warning Signs, What to Remember, and What to Do (including supports and calling the clinician).",
+        "Acknowledge termination feelings warmly while preserving professional boundaries for future care, and schedule preventive 3-, 6-, and 12-month Booster Sessions using a structured preparation checklist."
+      ],
+      "possible_questions": [
+        "Can you see that this graph looks a little like the southern border of the United States? ... But if you didn't know that it's normal to visit Texas, what might you think?",
+        "It sounds as if your depression is lower this week. Why do you think that is? Did you do anything differently this week?",
+        "Is it possible you're feeling better this week because you did these things? So what can you say about how you made progress?",
+        "What does it mean to you that I'm trying to give you credit?",
+        "In our last session, we talked about experimenting with spacing our therapy sessions. Did you think about going to an every-other-week schedule? What went through your mind?",
+        "Now let's say you do get more depressed and it's still a week and a half before our next session. What can you do?",
+        "What automatic thoughts might you have if you experience a setback after therapy ends?"
+      ],
+      "cautions": [
+        "Avoid assuming responsibility for solving every problem before ending therapy; doing so fosters dependence and blocks independent skill testing.",
+        "When clients credit medication or external events for gains, acknowledge those factors before exploring how the client's own actions contributed.",
+        "Do not wait until the final session to introduce self-therapy; trial it during tapering so time limits and interfering thoughts are solved together.",
+        "If clients see no advantages to tapering, elicit disadvantages first, guide discovery of advantages, and then reframe disadvantages.",
+        "Handle sadness or wishes for friendship warmly while maintaining boundaries so future clinical support stays available."
+      ],
+      "expected_outcomes": [
+        "Internalized self-efficacy and accurate attribution of mood gains to personal skill use",
+        "Resilient, non-catastrophic cognitive and behavioral responses to normal plateaus and dips",
+        "Smooth emotional transition through tapered sessions with reduced dependency anxiety",
+        "Sustained remission, ongoing valued action, and proactive CBT skill use under stress"
+      ],
+      "fidelity_indicators": [
+        "Clinician normalizes non-linear progress early with an expected-progress graph",
+        "Clinician consistently invites the client to connect mood improvements to specific cognitive or behavioral changes",
+        "Clinician trials structured self-therapy sessions during the tapering phase prior to termination"
+      ],
+      "completion_criteria": [
+        "Client creates written Coping With Setbacks notes specifying early warning signs, reminders, and action steps",
+        "Client completes at least one trial self-therapy session during tapering and resolves barriers",
+        "Client organizes a therapy-notes synopsis and schedules 3-, 6-, and 12-month booster sessions"
+      ],
+      "source_references": [
+        "Beck (2020), Ch. 21, 'Early Treatment Activities', PDF pp. 409-411",
+        "Beck (2020), Ch. 21, 'Activities throughout Therapy', PDF pp. 411-414",
+        "Beck (2020), Ch. 21, 'Near-Termination Activities', PDF pp. 414-416",
+        "Beck (2020), Ch. 21, 'Self-Therapy Sessions', PDF pp. 416-417",
+        "Beck (2020), Ch. 21, 'Preparing for Setbacks after Termination' & 'Booster Sessions', PDF pp. 418-420"
+      ]
+    }
+  ]
+}

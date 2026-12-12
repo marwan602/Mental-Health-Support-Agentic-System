@@ -1,0 +1,276 @@
+"""Module 3 flow: sessions planned and run in the background, summary and homework, state kept between sessions."""
+import threading
+import time
+
+from . import config, core, db, plan_service, plan_text
+from .adapters.therapy import PHASES
+from .ports import EngineError
+
+
+_locks: dict[str, threading.Lock] = {}
+_guard = threading.Lock()
+
+
+def _lock(key: str) -> threading.Lock:
+    with _guard:
+        return _locks.setdefault(key, threading.Lock())
+
+
+def _completed(patient_id: str) -> int:
+    """Sessions that really happened: a session ended before the patient said anything does not use up a planned session."""
+    return db.one("""SELECT COUNT(*) AS n FROM therapy_sessions WHERE patient_id=? AND state='complete'
+                     AND COALESCE(json_extract(summary_json, '$.empty'), 0) = 0""", patient_id)["n"]
+
+
+def _weeks(patient_id: str) -> list[dict]:
+    p = plan_service.latest(patient_id)
+    return plan_text.patient_view(plan_text.parse(p["raw_text"]))["weeks"] if p and p["raw_text"] else []
+
+
+def next_session(patient_id: str) -> dict:
+    number = _completed(patient_id) + 1
+    weeks = _weeks(patient_id)
+    week = weeks[number - 1] if number <= len(weeks) else None
+    p = plan_service.latest(patient_id)
+    status = plan_service.api_status(p)
+    active = db.one("SELECT id FROM therapy_sessions WHERE patient_id=? AND state!='complete' AND state!='failed'", patient_id)
+    blocked = None
+    if status in ("none", "generating", "failed"):
+        blocked = "Your plan is not ready yet."
+    elif status == "returned":
+        blocked = "Your clinician is revising your plan."
+    elif week is None:
+        blocked = "You have completed every planned session."
+    return {"number": number, "focus": week["focus"] if week else None, "can_start": blocked is None and not active,
+            "reason_blocked": blocked, "active_session_id": active["id"] if active else None}
+
+
+def start(patient: dict) -> dict:
+    with _lock(patient["id"]):
+        return _start(patient)
+
+
+def _start(patient: dict) -> dict:
+    info = next_session(patient["id"])
+    if info["active_session_id"]:
+        raise EngineError("SESSION_ACTIVE", "You already have a session open.")
+    if not info["can_start"]:
+        raise EngineError("PLAN_NOT_READY", info["reason_blocked"] or "No session available.")
+    sid = db.new_id()
+    plan = plan_service.latest(patient["id"])
+    db.run("INSERT INTO therapy_sessions(id, patient_id, plan_id, number, mode, state, created_at) VALUES(?,?,?,?,?,?,?)",
+           sid, patient["id"], plan["id"], info["number"], config.THERAPY_MODE, "preparing", db.now())
+    core.enqueue("therapy_start", sid)
+    db.audit(patient["id"], "therapy.start", sid)
+    return view(patient, sid)
+
+
+def _history(sid: str) -> list[dict]:
+    return [{"speaker": m["speaker"], "text": m["text"], "meta": db.jload(m["meta_json"], {}), "id": m["id"]}
+            for m in db.q("SELECT * FROM therapy_messages WHERE session_id=? ORDER BY seq", sid)]
+
+
+def _add(sid: str, speaker: str, text: str, turn_id: str | None = None, meta: dict | None = None) -> int:
+    seq = db.one("SELECT COALESCE(MAX(seq),0)+1 AS n FROM therapy_messages WHERE session_id=?", sid)["n"]
+    return db.run("INSERT INTO therapy_messages(session_id, seq, speaker, text, turn_id, meta_json, created_at) VALUES(?,?,?,?,?,?,?)",
+                  sid, seq, speaker, text, turn_id, db.jdump(meta or {}), db.now()).lastrowid
+
+
+def _fail_by_session(sid: str, why: str) -> None:
+    db.run("UPDATE therapy_sessions SET state='failed', error=?, reconnecting=0 WHERE id=?", why, sid)
+
+
+def _fail_by_message(message_id: str, why: str) -> None:
+    m = db.one("SELECT session_id FROM therapy_messages WHERE id=?", int(message_id))
+    if m:
+        _fail_by_session(m["session_id"], why)
+
+
+@core.handler("therapy_start", on_failure=_fail_by_session)
+def run_start(sid: str) -> None:
+    s = db.one("SELECT * FROM therapy_sessions WHERE id=?", sid)
+    if not s or s["state"] != "preparing":
+        return
+    record = core.patient_record(s["patient_id"])
+    weeks = _weeks(s["patient_id"])
+    week = weeks[s["number"] - 1] if s["number"] <= len(weeks) else None
+    config.engine_paths()
+    from integration.patient_record import build_previous_session_summary
+    previous = build_previous_session_summary(record) if record.get("sessions") else ""
+    try:
+        ad = core.adapter("therapy")
+        started = core.with_reconnect(lambda: ad.start(record, previous, s["number"], week),
+                                      lambda on: db.run("UPDATE therapy_sessions SET reconnecting=? WHERE id=?", int(on), sid))
+    except EngineError as err:
+        db.run("UPDATE therapy_sessions SET state='failed', error=?, reconnecting=0 WHERE id=?", f"{err.code}: {err.message}", sid)
+        return
+    meta = {"focus": week["focus"] if week else "", "homework": week["homework"] if week else ""}
+    with db.tx():
+        _add(sid, "therapist", started.greeting, meta=meta)
+        db.run("UPDATE therapy_sessions SET state='awaiting_reply', engine_ref=?, agenda_json=?, phase='check_in', reconnecting=0 WHERE id=?",
+               started.ref, db.jdump(started.agenda), sid)
+
+
+def reply(patient: dict, sid: str, text: str, turn_id: str) -> dict:
+    s = owned(patient, sid)
+    text = (text or "").strip()
+    if not text:
+        raise EngineError("INVALID_INPUT", "Write a reply first.")
+    from . import care_service
+    unsafe = care_service.crisis_wording(text)
+    with db.tx():                                      # check and insert as one step: the same turn from two tabs is stored once
+        if db.one("SELECT 1 FROM therapy_messages WHERE session_id=? AND turn_id=?", sid, turn_id):
+            return view(patient, sid)
+        cur = db.one("SELECT state FROM therapy_sessions WHERE id=?", sid)
+        if cur["state"] != "awaiting_reply":
+            raise EngineError("QUESTION_MISMATCH", "Wait for the guide to finish.")
+        mid = _add(sid, "patient", text, turn_id, {"safety": True} if unsafe else None)
+        db.run("UPDATE therapy_sessions SET state='processing', reconnecting=0 WHERE id=?", sid)
+    if unsafe:                                         # decision D11: the therapist responds, the clinician is told, the UI shows Crisis Help
+        care_service.flag(patient["id"], "therapy", f"session {s['number']}")
+    core.enqueue("therapy_turn", str(mid))
+    return view(patient, sid)
+
+
+@core.handler("therapy_turn", on_failure=_fail_by_message)
+def run_turn(message_id: str) -> None:
+    m = db.one("SELECT * FROM therapy_messages WHERE id=?", int(message_id))
+    if not m:
+        return
+    sid = m["session_id"]
+    s = db.one("SELECT * FROM therapy_sessions WHERE id=?", sid)
+    if db.one("SELECT 1 FROM therapy_messages WHERE session_id=? AND seq>? AND speaker='therapist'", sid, m["seq"]):
+        return                                          # already answered (job re-run after a restart)
+    ad = core.adapter("therapy")
+    if not ad.alive(s["engine_ref"]):
+        return interrupt(sid)
+    history = _history(sid)
+    try:
+        turn = core.with_reconnect(lambda: ad.reply(s["engine_ref"], m["text"], history),
+                                   lambda on: db.run("UPDATE therapy_sessions SET reconnecting=? WHERE id=?", int(on), sid))
+    except EngineError as err:
+        if err.code == "SESSION_LOST":
+            return interrupt(sid)
+        db.run("UPDATE therapy_sessions SET state='failed', error=?, reconnecting=0 WHERE id=?", f"{err.code}: {err.message}", sid)
+        return
+    agenda = db.jload(s["agenda_json"], {})
+    work = next((o["title"] for o in agenda.get("objectives", []) if o.get("phase") == "WORK"), "Practice")
+    order = ["check_in", "agenda", "practice", "wrap_up"]            # the live module is non-sequential: labels only move forward
+    phase = max(turn.phase, s["phase"] or "check_in", key=lambda p: order.index(p) if p in order else 0)
+    with db.tx():                                      # reply saved and the session reopened in one step: nothing can slip in between
+        _add(sid, "therapist", turn.text, meta={"phase": turn.phase, "control": turn.session_control})
+        db.run("UPDATE therapy_sessions SET state=?, phase=?, practice_card=?, reconnecting=0 WHERE id=?",
+               "processing" if turn.state == "complete" else "awaiting_reply", phase,
+               work if order.index(phase) >= 2 and phase != "wrap_up" else (s["practice_card"] if phase == "wrap_up" else None), sid)
+    if turn.state == "complete":
+        finish(sid)
+
+
+def end(patient: dict, sid: str) -> dict:
+    s = owned(patient, sid)
+    if s["state"] == "complete":
+        return view(patient, sid)
+    if s["state"] in ("preparing", "processing"):
+        raise EngineError("QUESTION_MISMATCH", "Wait a moment, then end the session.")
+    db.run("UPDATE therapy_sessions SET state='processing' WHERE id=?", sid)
+    core.enqueue("therapy_end", sid)
+    return view(patient, sid)
+
+
+@core.handler("therapy_end", on_failure=_fail_by_session)
+def run_end(sid: str) -> None:
+    s = db.one("SELECT * FROM therapy_sessions WHERE id=?", sid)
+    if s and s["state"] != "complete":
+        finish(sid)
+
+
+def _close_empty(sid: str, s) -> None:
+    ad = core.adapter("therapy")
+    try:
+        ad.finish(s["engine_ref"], core.patient_record(s["patient_id"]), [], s["number"])      # releases a live session; nothing is saved
+    except Exception:  # noqa: BLE001
+        pass
+    agenda = db.jload(s["agenda_json"], {})
+    summary = {"focus": agenda.get("goal", ""), "homework": [], "next_topics": [], "delivered": [], "empty": True,
+               "note": "This session ended before it began, so it does not count."}
+    db.run("UPDATE therapy_sessions SET state='complete', summary_json=?, completed_at=?, reconnecting=0 WHERE id=?", db.jdump(summary), db.now(), sid)
+
+
+def finish(sid: str) -> None:
+    s = db.one("SELECT * FROM therapy_sessions WHERE id=?", sid)
+    if not db.one("SELECT 1 FROM therapy_messages WHERE session_id=? AND speaker='patient'", sid):
+        return _close_empty(sid, s)
+    ad = core.adapter("therapy")
+    if not ad.alive(s["engine_ref"]):
+        return interrupt(sid)
+    record = core.patient_record(s["patient_id"])
+    history = _history(sid)
+    try:
+        done = core.with_reconnect(lambda: ad.finish(s["engine_ref"], record, history, s["number"]), lambda on: None)
+    except EngineError as err:
+        if err.code == "SESSION_LOST":
+            return interrupt(sid)
+        db.run("UPDATE therapy_sessions SET state='failed', error=? WHERE id=?", f"{err.code}: {err.message}", sid)
+        return
+    sessions = record.get("sessions", [])
+    sessions.append({"timestamp": time.time(), "goal": done.goal, "delivered_interventions": done.delivered, "assigned_homework": done.homework,
+                     "next_session_topics": done.next_topics, "turn_count": sum(1 for h in history if h["speaker"] == "patient"),
+                     "state_patch_status": done.archive.get("state_patch_status", "ok")})
+    summary = {"focus": done.goal, "homework": done.homework, "next_topics": done.next_topics, "delivered": done.delivered}
+    with db.tx():
+        core.save_therapy_state(s["patient_id"], done.therapy_state, sessions)
+        for task in done.homework:
+            db.run("INSERT INTO practices(id, patient_id, session_id, text, done, from_session, created_at) VALUES(?,?,?,?,?,?,?)",
+                   db.new_id(), s["patient_id"], sid, task, 0, s["number"], db.now())
+        db.run("UPDATE therapy_sessions SET state='complete', summary_json=?, archive_json=?, completed_at=?, reconnecting=0 WHERE id=?",
+               db.jdump(summary), db.jdump(done.archive), db.now(), sid)
+    db.audit(s["patient_id"], "therapy.complete", sid)
+
+
+def interrupt(sid: str) -> None:
+    """A live session object lived in a process that has since restarted: close the session with the saved turns."""
+    s = db.one("SELECT * FROM therapy_sessions WHERE id=?", sid)
+    agenda = db.jload(s["agenda_json"], {})
+    summary = {"focus": agenda.get("goal", ""), "homework": [], "next_topics": ["Pick up where we left off"], "delivered": [],
+               "note": "This session was saved when the app restarted.",
+               "empty": not db.one("SELECT 1 FROM therapy_messages WHERE session_id=? AND speaker='patient'", sid)}
+    db.run("UPDATE therapy_sessions SET state='complete', summary_json=?, completed_at=?, reconnecting=0 WHERE id=?", db.jdump(summary), db.now(), sid)
+    sessions = db.jload((db.one("SELECT sessions_json FROM therapy_state WHERE patient_id=?", s["patient_id"]) or {"sessions_json": "[]"})["sessions_json"], [])
+    sessions.append({"timestamp": time.time(), "goal": summary["focus"], "delivered_interventions": [], "assigned_homework": [],
+                     "next_session_topics": summary["next_topics"], "turn_count": 0, "state_patch_status": "interrupted"})
+    state = core.patient_record(s["patient_id"])["therapy_state"]
+    core.save_therapy_state(s["patient_id"], state, sessions)
+
+
+def owned(patient: dict, sid: str):
+    s = db.one("SELECT * FROM therapy_sessions WHERE id=?", sid)
+    if not s or s["patient_id"] != patient["id"]:
+        raise EngineError("SESSION_NOT_FOUND", "Session not found.")
+    return s
+
+
+def view(patient: dict, sid: str) -> dict:
+    s = owned(patient, sid)
+    return _view(s)
+
+
+def _view(s) -> dict:
+    msgs = db.q("SELECT * FROM therapy_messages WHERE session_id=? ORDER BY seq", s["id"])
+    agenda = db.jload(s["agenda_json"])
+    return {"session_id": s["id"], "number": s["number"], "state": s["state"], "reconnecting": bool(s["reconnecting"]),
+            "agenda": {"goal": agenda["goal"], "objectives": [{"phase": o["phase"], "title": o["title"]} for o in agenda["objectives"]]} if agenda else None,
+            "phase": s["phase"] or "check_in", "messages": [{"speaker": m["speaker"], "text": m["text"]} for m in msgs],
+            "practice_card": {"title": s["practice_card"]} if s["practice_card"] else None,
+            "summary": db.jload(s["summary_json"]), "error": s["error"] if s["state"] == "failed" else None,
+            "safety_triggered": any(db.jload(m["meta_json"], {}).get("safety") for m in msgs),
+            "feedback": (lambda r: {"rating": r["rating"], "note": r["note"]} if r else None)(db.one("SELECT rating, note FROM session_feedback WHERE session_id=?", s["id"]))}
+
+
+def overview(patient: dict) -> dict:
+    sessions = [x for x in db.q("SELECT * FROM therapy_sessions WHERE patient_id=? ORDER BY number, created_at", patient["id"])
+                if not (db.jload(x["summary_json"], {}) or {}).get("empty")]
+    weeks = _weeks(patient["id"])
+    info = next_session(patient["id"])
+    return {"sessions": [{"session_id": s["id"], "number": s["number"], "state": s["state"],
+                          "focus": weeks[s["number"] - 1]["focus"] if s["number"] <= len(weeks) else "", "completed_at": s["completed_at"]} for s in sessions],
+            "next_session": {k: info[k] for k in ("number", "focus", "can_start", "reason_blocked")}, "active_session_id": info["active_session_id"]}

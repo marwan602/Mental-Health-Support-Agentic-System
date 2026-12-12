@@ -1,0 +1,960 @@
+{
+  "therapy_id": "IPT",
+  "therapy_name": "Interpersonal Psychotherapy",
+  "interventions": [
+    {
+      "intervention_id": "ipt_diagnosis_and_sick_role",
+      "name": "Medical-Model Psychoeducation and Assigning the Sick Role",
+      "description": "Frames the established depression diagnosis as a genuine, treatable medical illness rather than a character flaw or personal failure. Psychoeducation clarifies that hopelessness and guilt are symptoms rather than realistic prognosis, while conferring the temporary sick role relieves self-blame and pairs recovery empathy with active therapeutic collaboration.",
+      "therapeutic_purpose": "To externalize depression as a treatable medical illness, relieve self-blame via the temporary sick role, and foster active recovery collaboration.",
+      "when_to_use": [
+        "At IPT initiation for depressive mood, anhedonia, or somatic complaints (insomnia, weight loss, fatigue).",
+        "When a patient views depressive hopelessness, guilt, or somatic fatigue as permanent personal defects.",
+        "Mid-treatment when low energy or self-blame stalls work and requires renewed sick-role support."
+      ],
+      "target_patterns": [
+        "Viewing depressive symptoms, passivity, or impairment as moral failure or character defect.",
+        "Mistaking depressive hopelessness for an accurate prognosis of untreatability.",
+        "Confusing persistent depressive disorder (dysthymia) or state irritability with fixed personality traits.",
+        "Attributing sleep, appetite, and energy disturbances solely to undetected medical illness."
+      ],
+      "prerequisites": [
+        "Established depression diagnosis and intake summary from prior clinical assessment.",
+        "Empathic, collaborative therapeutic stance."
+      ],
+      "intervention_application": [
+        "Name the established depression diagnosis (major depression, persistent depressive disorder, bipolar depression, or subsyndromal distress) and educate on its prevalence, medical nature, and favorable prognosis, clarifying that hopelessness and guilt are symptoms rather than prognosis.",
+        "Confer the temporary sick role using medical analogies (influenza, appendicitis, diabetes, hypertension) to relieve self-blame while pairing relief with the expectation of active recovery effort.",
+        "Adapt framing to context: note for persistent depressive disorder that recovery can exceed lifelong baseline, and use 'symptoms' or 'distress' in primary care or non-Western contexts for subsyndromal distress.",
+        "Flag severe neurovegetative impairment, psychotic/bipolar features, or suicide risk for medical or psychiatric referral rather than relying on standalone psychotherapy."
+      ],
+      "possible_questions": [
+        "When did you start feeling depressed, sad, blue?",
+        "What situations make you feel guilty, ashamed, or angry?",
+        "What do you see as the things that you can do well (or were able to do well before you got depressed)?"
+      ],
+      "cautions": [
+        "Delusional (psychotic) depression requires medication or ECT and cannot be treated with IPT alone.",
+        "Bipolar I disorder requires mood stabilizers, with IPT used strictly as an adjunct.",
+        "Severe depression (Ham-D high 20s/30s), marked agitation/retardation, or high suicide risk warrants combined pharmacotherapy.",
+        "Avoid emphasizing higher female prevalence to men; in subsyndromal primary care, prefer 'symptoms' or 'distress.'",
+        "Pair sick-role relief with active collaboration expectations to prevent regression or passivity."
+      ],
+      "expected_outcomes": [
+        "Early relief from demoralization as the patient separates the ego-alien illness from self-identity.",
+        "Reduced self-blame and guilt over fatigue, withdrawal, or impaired daily functioning.",
+        "Realistic optimism grounded in understanding depression's strong prognosis."
+      ],
+      "fidelity_indicators": [
+        "Clinician names depression as a treatable medical illness rather than a character defect.",
+        "Clinician distinguishes depressive hopelessness and guilt as symptoms rather than realistic prognosis.",
+        "Clinician confers the temporary sick role while expecting active effort."
+      ],
+      "completion_criteria": [
+        "Medical-model framing and rationale for depression's treatability are shared and understood.",
+        "Patient accepts the temporary sick role without passive resignation, ready for the interpersonal inventory."
+      ],
+      "source_references": [
+        "Weissman et al., Ch. 2, 'Initial Sessions', PDF pp. 30-31 (Book pp. 13-14)",
+        "Weissman et al., Ch. 3, 'Overview' & 'Concept of Depression in IPT', PDF pp. 38-40 (Book pp. 21-23)",
+        "Weissman et al., Ch. 3, 'Facts About Depression' & Subtypes, PDF pp. 43-46 (Book pp. 26-29)",
+        "Weissman et al., Ch. 4, 'Review the Symptoms and Make the Diagnosis' to 'The Sick Role', PDF pp. 47-51, 56 (Book pp. 30-34, 39)"
+      ]
+    },
+    {
+      "intervention_id": "ipt_interpersonal_inventory",
+      "name": "Conducting the Interpersonal Inventory",
+      "description": "The clinician reviews current and significant past relationships across family, partners, friends, and coworkers to map the depression's social context. Rather than probing childhood origins or etiology, inquiry links mood shifts to recent relational events, attachment closeness, supports, and communication patterns. This survey uncovers hidden losses, covert disputes, or life changes to guide focal selection.",
+      "therapeutic_purpose": "To map the patient's support network, attachment expectations, and recent interpersonal stressors so depression can be linked to a pivotal focal problem area.",
+      "when_to_use": [
+        "During initial sessions after diagnosis to establish the interpersonal context for formulation.",
+        "When vague or somatic complaints obscure links between mood and recent life events.",
+        "When initial complaints seem superficial, requiring deeper probing for hidden grief or covert disputes."
+      ],
+      "target_patterns": [
+        "Failing to connect recent interpersonal disruptions or losses to depressive onset or persistence.",
+        "Withdrawing from available family, friendship, or community supports during an episode.",
+        "Chronic passivity and difficulty expressing wishes or anger directly to significant others.",
+        "Concealing painful events—such as an unmourned death or infidelity—out of shame or numbing."
+      ],
+      "prerequisites": [
+        "Preliminary depressive diagnosis and an empathic, non-neutral listening stance.",
+        "Protected initial-session time to survey key relationships before locking in a focus."
+      ],
+      "intervention_application": [
+        "Survey the social network—family, partners, roommates, friends, coworkers, and community ties—to identify close attachments, potential supports, and estranged figures.",
+        "Explore events around symptom onset with open-ended questions first, adding targeted prompts (marital strain, family conflict, moves, job shifts, death anniversaries) for withdrawn patients.",
+        "Assess relationship quality and reciprocal expectations: closeness, ability to confide, fulfilled versus unmet expectations, satisfying or unsatisfying aspects, and desired changes.",
+        "Evaluate communication effectiveness, noting how comfortably the patient voices wishes ('I want...') or displeasure ('I don't like it when...') when bothered.",
+        "Probe past initial or somatic complaints to uncover hidden crises, treating disruptions caused by depressive withdrawal as valid targets since IPT links mood and context rather than proving etiology."
+      ],
+      "possible_questions": [
+        "What was going on in your life and what was happening around the time you started feeling bad—at work, at home, with your family and friends? Had anything changed?",
+        "Who are the people who are important to you these days? Who are potential social supports, and from whom may you have become estranged?",
+        "What problems are you facing at the moment?",
+        "Are you involved in disputes or disagreements with other people in your life right now? How are you dealing with these disputes?",
+        "What are your current disappointments? How are you dealing with them?"
+      ],
+      "cautions": [
+        "Keep inquiry in the 'here and now' and recent context; avoid childhood, character pathology, fantasy, or psychodynamic defenses.",
+        "Do not settle on the first complaint or default to interpersonal deficits before probing for hidden deaths, disputes, or transitions.",
+        "Treat relational strains arising from depressive withdrawal as valid focal areas alongside precipitating events."
+      ],
+      "expected_outcomes": [
+        "Patient recognizes links between current mood symptoms and specific relational events or strains.",
+        "Patient identifies underutilized social supports and estranged ties worth re-engaging.",
+        "Patient begins articulating unmet expectations, wishes, and unspoken emotional reactions."
+      ],
+      "fidelity_indicators": [
+        "Clinician keeps a here-and-now relational focus across domains rather than exploring childhood origins.",
+        "Clinician probes thoroughly to rule out concealed bereavement or covert disputes before choosing a focus.",
+        "Clinician evaluates reciprocal expectations and expression of both wishes and anger."
+      ],
+      "completion_criteria": [
+        "Key attachments, supports, and communication patterns across family, social, and work spheres are mapped.",
+        "Life events or relational patterns temporally and emotionally linked to the episode are identified.",
+        "Candidate focal problem area(s) are selected for the formulation."
+      ],
+      "source_references": [
+        "Weissman et al., Ch. 2, 'Initial Sessions', PDF p. 31 (Book p. 14)",
+        "Weissman et al., Ch. 3, 'Goals of IPT' & 'Understanding How the Depression Began', PDF pp. 41-43 (Book pp. 24-26)",
+        "Weissman et al., Ch. 4, 'Review the Patient's Current Problems in Relationship to Depression (Interpersonal Inventory)', PDF pp. 51-54 (Book pp. 34-37)"
+      ]
+    },
+    {
+      "intervention_id": "ipt_interpersonal_formulation_and_contract",
+      "name": "Interpersonal Formulation and Treatment Contract Agreement",
+      "description": "Synthesizing diagnosis and inventory findings, the clinician presents a concise formulation linking depression to one (or at most two) focal areas: grief, role dispute, role transition, or interpersonal deficits. Securing explicit agreement bridges assessment and active therapy, while a fixed weekly limit creates motivating pressure against depressive passivity. Procedural rules anchor sessions in current relationships and affect.",
+      "therapeutic_purpose": "To link symptoms to a focal interpersonal crisis in a shared narrative, secure explicit focus agreement, and set a fixed time-limited contract mobilizing agency.",
+      "when_to_use": [
+        "By the end of the initial phase (no later than session three) once diagnosis and inventory are complete.",
+        "During middle sessions to redirect digressions back to the contracted interpersonal focus.",
+        "When renegotiating focus or duration after a mid-treatment crisis or contracting for maintenance IPT."
+      ],
+      "target_patterns": [
+        "Depressive disorganization causing sessions to scatter into a 'laundry list' of complaints.",
+        "Depressive passivity and procrastination reinforced by open-ended therapy timelines.",
+        "Disconnect between experiencing symptoms and seeing how resolving a relational crisis relieves them."
+      ],
+      "prerequisites": [
+        "Established depressive diagnosis from prior assessment.",
+        "Completed interpersonal inventory identifying one (or at most two) focal problem areas."
+      ],
+      "intervention_application": [
+        "Deliver a concise formulation by session three linking the established depression diagnosis to one primary IPT problem area, preferring grief, role dispute, or role transition over interpersonal deficits whenever a life event fits.",
+        "Offer the formulation as collaborative feedback, explaining that while depression has multiple causes, resolving the focal crisis empirically improves both life situation and symptoms.",
+        "Seek explicit agreement on the focus; if the patient disagrees, collaboratively explore and adopt an alternative interpersonal focus that resonates.",
+        "Set a fixed number of consecutive weekly 50-minute sessions (typically 8 to 16 weeks over three to four months, avoiding vague ranges) so time pressure counters depressive passivity.",
+        "Clarify procedural rules: focus on current relationships and intersession feelings, invite urgent topics or feedback on therapy dissatisfaction, and confirm schedule, fees, missed-session policy, and confidentiality (with legal exceptions)."
+      ],
+      "possible_questions": [
+        "You've given me a lot of helpful information in the last two sessions. May I give you some feedback to see whether you think I understand your situation?",
+        "I propose that, for the next X weeks, we focus on helping you solve your [complicated bereavement/role dispute/role transition/social isolation]. If you can solve that problem, not only will you improve your life situation, but your depressive symptoms are likely to improve as well. Does this plan make sense to you?",
+        "If this focus doesn't fit, what interpersonal issue connected to your depression makes the most sense for us to focus on?"
+      ],
+      "cautions": [
+        "Choose one primary focus (or at most two); a 'laundry list' of problems dilutes therapy.",
+        "Prefer grief, role disputes, or role transitions over interpersonal deficits whenever any plausible life event exists.",
+        "Never tell a patient her focus is 'interpersonal deficits'; frame it as 'social isolation,' 'loneliness,' 'lack of friends,' or 'boredom.'",
+        "Do not delay formulation past session three, use vague session ranges, or proceed without explicit agreement."
+      ],
+      "expected_outcomes": [
+        "Patient feels understood through a clear, non-blaming narrative connecting mood and current life events.",
+        "Reduced depressive overwhelm as scattered complaints consolidate into one manageable focus.",
+        "Increased hope and active engagement mobilized by a defined recovery horizon."
+      ],
+      "fidelity_indicators": [
+        "Formulation is presented by session three and links symptoms to one primary IPT problem area.",
+        "Clinician sets a fixed consecutive weekly session count rather than an open-ended range.",
+        "Clinician avoids 'interpersonal deficits' phrasing with the patient and secures explicit agreement."
+      ],
+      "completion_criteria": [
+        "Patient explicitly agrees to the formulation and focal problem area.",
+        "Fixed session count, schedule, fees, missed-appointment policy, and confidentiality terms are contracted.",
+        "Both parties are oriented to begin middle-phase work on current encounters and affect."
+      ],
+      "source_references": [
+        "Weissman et al., Ch. 2, 'Initial Sessions', PDF pp. 31-32 (Book pp. 14-15)",
+        "Weissman et al., Ch. 3, 'Concept of Depression in IPT' & 'Goals of IPT', PDF pp. 40-42 (Book pp. 23-25)",
+        "Weissman et al., Ch. 4, 'Interpersonal Inventory' to 'The Sick Role', PDF pp. 52-57 (Book pp. 35-40)"
+      ]
+    },
+    {
+      "intervention_id": "ipt_grief_resolution",
+      "name": "Facilitating Mourning in Complicated Bereavement / Grief",
+      "description": "Used when depression follows a significant other's death, this intervention processes derailed mourning and rebuilds life direction. Through nondirective exploration and affect encouragement, the clinician elicits memories of the death and bond—including warmth plus normal anger, hurt, or guilt—to turn an idealized image into a balanced three-dimensional portrait. Once catharsis eases grief, the patient rebuilds outside interests and ties.",
+      "therapeutic_purpose": "To facilitate emotional catharsis and a three-dimensional integration of the lost bond, then help the patient rebuild social supports and activities to fill the void.",
+      "when_to_use": [
+        "When depression or severe unsupported distress follows the death of a loved one or dear pet.",
+        "When mourning was postponed by keeping busy, caring for others, avoiding rituals, or blocking memories.",
+        "When a 'professional mourner' views personal pleasure or recovery as betraying the deceased.",
+        "When somatic complaints or health fears emerge around a death anniversary or mirror the fatal illness."
+      ],
+      "target_patterns": [
+        "Emotional numbing and grief avoidance driven by fear that crying will be overwhelming or endless.",
+        "Idealized, two-dimensional memories paired with shame over anger, hurt, or caregiving resentment.",
+        "Excessive guilt over minor omissions near death or survivor guilt equating recovery with lack of love.",
+        "Enshrining the deceased's environment and halting personal life in perpetual mourning.",
+        "Social isolation and fear of abandonment in prospective new relationships."
+      ],
+      "prerequisites": [
+        "Confirmation that the loss is an actual death (non-death losses are role transitions).",
+        "Agreement on complicated bereavement as the primary IPT treatment focus.",
+        "Prior emotional catharsis before shifting to new relationships and activities."
+      ],
+      "intervention_application": [
+        "Educate the patient that complicated grief is treatable depression, healing honors rather than betrays the deceased, and strong feelings are safe and fade once expressed.",
+        "Reconstruct events before, during, and after the death via nondirective exploration and affect elicitation, suggesting photo albums, memorabilia, meaningful places, or reminiscing with friends if affect is blocked.",
+        "When waves of crying emerge in session, stay calmly quiet and let emotion linger without interrupting or changing subjects, proving intense affect is tolerable.",
+        "Explore positive memories first, then normalize ambivalent or negative feelings (anger, hurt, abandonment, resentment) for a balanced three-dimensional view; air excessive guilt before labeling it a symptom, exploring justified guilt fully.",
+        "Once acute grief subsides, use decision analysis, communication analysis, and role play to fill the void by resuming pleasures, reconnecting with friends, volunteering, and addressing abandonment fears."
+      ],
+      "possible_questions": [
+        "Has anyone close to you died?",
+        "How did you handle that loss? What feelings did you have? Did you attend the funeral, and what was it like?",
+        "Where were you when you found out about X's death? Did you feel you did something wrong?",
+        "What do you miss about your mother? What were some of her good qualities? What do you miss about your relationship with her?",
+        "You seem to feel guilty if you catch yourself enjoying an activity, but does that mean you'll ever forget them? It is possible to honor their memory and live your life."
+      ],
+      "cautions": [
+        "Reserve grief strictly for actual deaths; conceptualize divorce, job loss, or illness as role transitions.",
+        "Never interrupt or redirect a crying patient out of therapist anxiety; remain calmly quiet during catharsis.",
+        "Do not rush new activities before catharsis occurs, and keep steering minimal during mourning.",
+        "Explore positives first and tread gently into ambivalent feelings with insecurely attached or culturally sensitive patients.",
+        "Unlike CBT, do not weigh evidence against guilt; let guilt air first, and consider PTSD exposure adaptations for traumatic grief."
+      ],
+      "expected_outcomes": [
+        "Emotional catharsis and confidence that intense sadness and anger are tolerable and subside.",
+        "Balanced three-dimensional view integrating positive and painful aspects of the deceased.",
+        "Reduced depressive symptoms, somatic preoccupations, and survivor guilt without feeling disloyal.",
+        "Re-engagement with friends, pleasurable activities, and new social purpose."
+      ],
+      "fidelity_indicators": [
+        "Clinician stays calmly quiet during tearful affect waves instead of interrupting or shifting topics.",
+        "Clinician elicits positive memories before gently normalizing ambivalent or negative feelings.",
+        "Clinician defers behavioral activation toward new ties until acute mourning has been processed."
+      ],
+      "completion_criteria": [
+        "Patient has recounted the death and relationship with full affect and reduced emotional charge.",
+        "Patient holds a balanced three-dimensional perspective and accepts living fully while honoring memory.",
+        "Patient has resumed outside activities or reconnected with supports alongside declining depression scores."
+      ],
+      "source_references": [
+        "Weissman et al., Ch. 2, 'Intermediate Sessions: The Problem Areas', PDF pp. 33-34 (Book pp. 16-17)",
+        "Weissman et al., Ch. 5, 'Normal Grief' through 'Reestablishing Interests and Relationships', PDF pp. 60-68 (Book pp. 43-51)"
+      ]
+    },
+    {
+      "intervention_id": "ipt_role_dispute_resolution",
+      "name": "Resolving Interpersonal Role Disputes",
+      "description": "When depression stems from an overt or covert struggle with a significant other over nonreciprocal expectations, the clinician identifies the dispute's stage—Renegotiation, Impasse, or Dissolution—and adapts strategy accordingly. Through blow-by-blow interaction analysis, validating anger as a normal signal, patient-generated options, and role play, the patient learns to assert needs and limits directly to restore equity or dissolve irreconcilable ties.",
+      "therapeutic_purpose": "To clarify nonreciprocal expectations, validate normal anger and needs, and help the patient renegotiate—or constructively dissolve—a stalemated conflict, restoring agency and mood.",
+      "when_to_use": [
+        "When depression accompanies an active struggle or silent stalemate with a partner, family member, friend, or coworker.",
+        "When conflicting expectations over finances, chores, intimacy, fidelity, or work leave the patient losing out.",
+        "When a patient suppresses anger and hurt, prioritizes others automatically, and feels helpless in repetitive conflict."
+      ],
+      "target_patterns": [
+        "Nonreciprocal expectations and chronic, inequitable compromise in a key relationship.",
+        "Feeling-action disjunctions—feeling angry or hurt during encounters while staying silent or submissive.",
+        "Treating anger or healthy selfishness as shameful or guaranteed to cause abandonment.",
+        "Hopeless resignation ('nothing works') paired with silent resentment or expecting partners to mind-read."
+      ],
+      "prerequisites": [
+        "An ongoing relationship with a significant other marked by conflicting expectations.",
+        "Identification of the dispute stage (Renegotiation, Impasse, or Dissolution) via history and encounter review."
+      ],
+      "intervention_application": [
+        "Determine dispute stage and match strategy: calm parties during Renegotiation; surface suppressed issues to raise tension and reopen talks during Impasse; or support least-harm ending and mourning during Dissolution.",
+        "Link weekly mood shifts to recent encounters, reconstructing blow-by-blow transcripts (words, tone, feelings, other's reaction) to expose disjunctions between internal emotion and outward silence.",
+        "Validate anger, hurt, and frustration as normal signals rather than 'bad' traits—identifying excessive guilt as depressive—and encourage healthy selfishness.",
+        "Use gentle questioning rather than direct advice so the patient considers the other's viewpoint, spots unspoken assumptions or secondary gains, and generates options for asserting wishes ('I would like...') or limits ('I don't like it when...').",
+        "Rehearse statements via repeated in-session role play (wording and tone) without formal homework, then debrief attempts by praising courage, reinforcing gains, or exploring new options after setbacks.",
+        "Coach unilaterally so the patient owns outside gains, inviting a partner or referring for conjoint therapy only when impasse warrants it."
+      ],
+      "possible_questions": [
+        "Are you having disagreements or a dispute with someone? Is there someone important with whom you haven't been getting along?",
+        "How do you feel when you want something and he doesn't agree? What do you do with that feeling?",
+        "What did you say? What did she say? How did you feel then? Then what did you say?",
+        "Have discussions between you and [the other person] about important issues stopped?",
+        "Looking back, what could you have done in that situation? What might you do when it arises again? Have you expressed those feelings to your spouse?"
+      ],
+      "cautions": [
+        "Reopening an Impasse often escalates arguments initially; tolerate temporary disharmony to restore negotiation.",
+        "Keep Dissolution a last resort, respecting cultural contexts where divorce is untenable by minimizing marital distress.",
+        "Never offer direct advice or prescribe solutions, which undermines competence; let the patient generate options.",
+        "Never assign role-played communication as formal homework; rely on rehearsal and brief-therapy urgency.",
+        "When disputes coexist with role transitions, select one primary focus to preserve clarity."
+      ],
+      "expected_outcomes": [
+        "Acceptance of anger and hurt as valid interpersonal signals rather than shameful flaws.",
+        "Direct, clear assertion of personal wishes and boundaries in charged interactions.",
+        "Equitable renegotiation—or constructive dissolution without self-blame when the partner refuses change.",
+        "Restored relational mastery, agency, and depressive symptom remission."
+      ],
+      "fidelity_indicators": [
+        "Clinician identifies the dispute stage (Renegotiation, Impasse, Dissolution) and adjusts activation.",
+        "Clinician reconstructs encounters blow-by-blow, highlights feeling-action disjunctions, and validates normal anger.",
+        "Clinician avoids direct advice and uses role play without formal homework."
+      ],
+      "completion_criteria": [
+        "Patient has directly voiced wishes or limits with the other person outside sessions and reviewed outcomes.",
+        "Expectations are renegotiated, or a least-harm dissolution plan (entering role-transition mourning) is underway.",
+        "Depressive symptoms decline alongside strengthened relational agency."
+      ],
+      "source_references": [
+        "Weissman et al., Ch. 2, 'Intermediate Sessions: The Problem Areas', PDF pp. 32-34 (Book pp. 15-17)",
+        "Weissman et al., Ch. 4, 'Entering the Intermediate Sessions' & 'Involvement of Others', PDF pp. 57-59 (Book pp. 40-42)",
+        "Weissman et al., Ch. 6, 'Definition', 'Goals of Treatment', 'Stage of the Dispute', & 'Managing Role Disputes', PDF pp. 72-78 (Book pp. 55-61)"
+      ]
+    },
+    {
+      "intervention_id": "ipt_role_transition_adaptation",
+      "name": "Facilitating Adaptation to Role Transitions",
+      "description": "Used when depression accompanies a major non-death life change—such as job shift, move, retirement, parenthood, divorce, or serious illness—this intervention structures a chaotic 'free fall' into a definable adjustment. The clinician guides mourning of the lost role while countering depressed nostalgia by examining its drawbacks, then uncovers opportunities in the new role. Building supports and role-playing new skills restore mastery and self-esteem.",
+      "therapeutic_purpose": "To replace idealized nostalgia for the past and catastrophic views of the present with a balanced appraisal, mourn the old role, and build supports and skills for the new role.",
+      "when_to_use": [
+        "When depression follows an abrupt or gradual change in status, routine, or ties (moving, job shift, retirement, illness).",
+        "When a positive milestone (baby, dream home, promotion) triggers depression via lost freedom or severed supports.",
+        "Following Dissolution of a partnership when the patient enters a new single or solo-parent role."
+      ],
+      "target_patterns": [
+        "Experiencing a major life shift as uncontrollable, chaotic 'free fall.'",
+        "Depressed nostalgia idealizing the past role while minimizing its real pressures or flaws.",
+        "Viewing the new role as wholly dreadful and devoid of rewards or personal growth.",
+        "Guilt or shame over feeling sad or resentful after a socially enviable change.",
+        "Disrupted social networks paired with fear or skill gaps in meeting new role demands."
+      ],
+      "prerequisites": [
+        "Identification of a distinct non-death life change temporally or emotionally tied to depressive onset.",
+        "Collaborative agreement to focus treatment on adapting to the role transition."
+      ],
+      "intervention_application": [
+        "Name the turmoil a 'role transition' to replace chaotic free fall with an understandable adjustment process that becomes more controllable over time.",
+        "Evaluate and mourn the lost old role—eliciting sadness, anger, guilt, fear, and powerlessness—before probing what was frustrating, limiting, or unpleasant about that idealized past.",
+        "Examine the new role reciprocally, validating painful or unfamiliar demands while helping discover hidden benefits, freedoms, or strengths (even in severe medical diagnoses).",
+        "Assess realistic assets and options, focusing on feelings and interpersonal barriers—rather than acting as a career or real-estate counselor—that hinder adjustment.",
+        "Encourage rebuilding social supports (adapting old friendships or forming new ones) and role-play skills such as asserting limits, navigating workplace shifts, or meeting people."
+      ],
+      "possible_questions": [
+        "What was going on in your life when you started to feel depressed? Had there been a big change in your life that might be related to the start of your depression?",
+        "What was your old [house, job, living situation, marriage] like? What was good about it? What do you miss?",
+        "What wasn't ideal about the old role? What didn't you like?",
+        "What's upsetting about your current situation?",
+        "What would make you feel better about it? What options do you have to make it that way? How could you do that?"
+      ],
+      "cautions": [
+        "Do not rush into flaws of the old role or upsides of the new role before allowing the patient to grieve what she misses.",
+        "Avoid slipping into vocational or case management; keep focus on emotional and interpersonal obstacles to adjustment.",
+        "When secondary marital friction stems from a life change, keep the overarching role-transition focus if more central or acceptable."
+      ],
+      "expected_outcomes": [
+        "Relief from panic and helplessness as chaotic distress becomes a definable transition.",
+        "Emotional catharsis and acceptance over relinquishing the prior role and identity.",
+        "Balanced appraisal recognizing both negatives and positives of the old and new roles.",
+        "Restored self-esteem, newly mobilized supports, adaptive skills, and symptom relief."
+      ],
+      "fidelity_indicators": [
+        "Clinician names the role transition and permits adequate mourning before exploring the old role's negatives.",
+        "Clinician balances validating new-role hardships with realistic exploration of opportunities and strengths.",
+        "Clinician anchors practical problem-solving in affect exploration, support building, and role play."
+      ],
+      "completion_criteria": [
+        "Patient expresses a balanced view of both old and new roles without depressed nostalgia or catastrophizing.",
+        "Patient has taken concrete steps to rebuild supports and apply required role skills outside sessions.",
+        "Sense of mastery over the transition grows alongside declining depressive scores."
+      ],
+      "source_references": [
+        "Weissman et al., Ch. 2, 'Intermediate Sessions: The Problem Areas', PDF pp. 33-34 (Book pp. 16-17)",
+        "Weissman et al., Ch. 7, 'Definition', 'Goals and Strategies', & 'New Social or Work Skills', PDF pp. 81-85 (Book pp. 64-68)"
+      ]
+    },
+    {
+      "intervention_id": "ipt_interpersonal_deficits_work",
+      "name": "Reducing Social Isolation in Interpersonal Deficits",
+      "description": "Reserved strictly as a last resort when no acute death, role dispute, or role transition exists, this intervention targets chronic isolation, loneliness, or unfulfilling attachments. Framed to the patient as loneliness or isolation rather than a flaw, it reviews past ties and uses the here-and-now therapeutic relationship as an interpersonal laboratory to spot repetitive habits. Extensive role play and graded outreach modestly expand supports.",
+      "therapeutic_purpose": "To reduce chronic social isolation by uncovering repetitive relational habits via past ties and the therapy relationship, rehearsing skills through role play, and encouraging modest outreach.",
+      "when_to_use": [
+        "Strictly when history rules out bereavement, role disputes, and role transitions ('none of the above').",
+        "When pervasive isolation and longstanding difficulty forming close ties accompany depression.",
+        "When superficial or brief relationships repeatedly fail to deepen or endure.",
+        "When chronic depression/dysthymia or social anxiety leaves the patient lonely and fearful of closeness."
+      ],
+      "target_patterns": [
+        "Severe paucity of protective attachments, chronic loneliness, and boredom.",
+        "Viewing social shyness, dependency, or awkwardness as an immutable personality defect.",
+        "Repetitive habits—lecturing, interrupting, withholding feelings, or weak boundaries—that block intimacy.",
+        "Discomfort, guardedness, or difficulty sustaining the therapeutic alliance itself."
+      ],
+      "prerequisites": [
+        "Exclusion of hidden grief, covert role disputes, and recent transitions in the inventory.",
+        "Collaborative agreement to address loneliness, isolation, or difficulty sustaining close ties."
+      ],
+      "intervention_application": [
+        "Frame the focus as 'loneliness,' 'social isolation,' 'lack of friends,' or 'boredom'—never 'interpersonal deficits'—attributing shyness or apparent Cluster C traits to depression or social anxiety while deferring personality diagnoses.",
+        "Review past significant relationships (positive and negative aspects) and superficial current ties to spot repetitive strengths, fears, and communication habits.",
+        "Use the therapy relationship uniquely as a here-and-now laboratory: invite the patient to voice shyness, discomfort, or annoyance directly so she learns sharing feelings is safe and transferable.",
+        "Encourage graded social outreach between sessions—re-contacting old friends, joining clubs, or hosting a trusted acquaintance—to modestly extend comfort rather than force extroversion.",
+        "Reconstruct social attempts blow-by-blow and conduct extensive in-session role play (initiating conversation, listening without interrupting, self-disclosing, setting limits) without formal homework."
+      ],
+      "possible_questions": [
+        "How often do you see them? What do you enjoy about seeing them? What problems come up?",
+        "How can you find friends and activities like those you used to enjoy in the past or new ones that you might enjoy?",
+        "You have said it's hard for you to feel comfortable around other people. If you feel shy here, or if I do anything that annoys you, please bring it up so we can talk about how you can handle it.",
+        "Tell me how it went. How did you feel? What did you say?... Then what happened? Then how did you feel?",
+        "You felt angry when he said that. Was that a reasonable feeling? How might you express that, or say to him what you just said to me now?"
+      ],
+      "cautions": [
+        "Never choose this focus if any grief, dispute, or transition fits (multiple disputes belong under Role Disputes; post-graduation stress fits Role Transitions).",
+        "Never say 'interpersonal deficits' (or 'interpersonal sensitivities') to the patient, and defer personality diagnoses during acute depression.",
+        "Never interpret the therapeutic relationship as psychodynamic transference; keep it a here-and-now bridge to outside ties.",
+        "Do not push a cautious patient to become a 'social butterfly,' and never assign outings as formal homework lest noncompliance trigger dropout.",
+        "Expect potentially slower acute response; consider maintenance IPT, medication, or another therapy if unimproved."
+      ],
+      "expected_outcomes": [
+        "Clearer awareness of emotional reactions and repetitive habits (interrupting or withdrawing) in contact.",
+        "Greater comfort expressing positive and negative feelings in therapy and outside contacts.",
+        "Modest expansion of social life via reconnecting with friends, structured activities, or firmer boundaries.",
+        "Improved social confidence alongside reduced depressive symptoms."
+      ],
+      "fidelity_indicators": [
+        "Clinician confirms no life event was overlooked and avoids stigmatizing labels or premature personality diagnoses.",
+        "Clinician works with therapy-room discomfort in the here and now without transference interpretations.",
+        "Clinician relies on extensive role play and non-homework encouragement for modest social steps."
+      ],
+      "completion_criteria": [
+        "Repetitive relational patterns across past ties and in-session exchanges are identified and practiced differently.",
+        "Patient has attempted and debriefed real-world social outreach or boundary-setting.",
+        "Acute response is evaluated to decide on termination, maintenance IPT, or medication/alternative care."
+      ],
+      "source_references": [
+        "Weissman et al., Ch. 2, 'Intermediate Sessions: The Problem Areas', PDF pp. 33-34 (Book pp. 16-17)",
+        "Weissman et al., Ch. 4, 'Present the Formulation', PDF p. 55 (Book p. 38)",
+        "Weissman et al., Ch. 8, 'Definition' & 'Goals and Strategies', PDF pp. 89-94 (Book pp. 72-77)"
+      ]
+    },
+    {
+      "intervention_id": "ipt_termination_and_maintenance",
+      "name": "Termination Processing, Competence Consolidation, and Maintenance IPT",
+      "description": "Initiated several sessions before the contracted endpoint, termination treats ending acute therapy as a bittersweet role transition while distinguishing healthy separation sadness from depressive relapse. Reviewing clinical progress and asking why the patient improved consolidates competence; for nonresponders, the clinician blames the treatment to pivot care. High-risk or recurrent patients may separately contract for Maintenance IPT to preserve euthymia.",
+      "therapeutic_purpose": "To process ending therapy as a role transition, consolidate independent mastery, pivot nonresponders without self-blame, or contract for Maintenance IPT to prevent relapse.",
+      "when_to_use": [
+        "Several sessions before the scheduled end of a time-limited acute IPT contract.",
+        "When a recovering patient fears stopping, confuses parting sadness with relapse, or credits only the therapist.",
+        "When acute IPT ends in nonresponse requiring pharmacotherapy or an alternative psychotherapy.",
+        "When responders have recurrent episodes, residual symptoms (Ham-D ~13), or medication aversion/contraindications (pregnancy, lactation, frailty)."
+      ],
+      "target_patterns": [
+        "Confusing normal separation sadness at termination with returning depression.",
+        "Attributing remission and relational gains solely to the therapist rather than personal effort.",
+        "Fragile euthymia marked by fearful avoidance of healthy social risks lest depression return.",
+        "Demoralized self-blame ('I'm a failure') following nonresponse to acute psychotherapy.",
+        "High recurrence vulnerability due to prior episodes or lingering residual symptoms."
+      ],
+      "prerequisites": [
+        "Completion of initial and intermediate phases under an explicit acute IPT contract.",
+        "Review of symptom trajectory and focal problem-area progress across treatment.",
+        "For Maintenance IPT: acute response/remission plus a newly negotiated time-limited contract."
+      ],
+      "intervention_application": [
+        "Address termination openly several weeks before the final session, framing it as a bittersweet role transition and clarifying that parting sadness is healthy rather than relapse, while noting therapy is a temporary bridge.",
+        "Review symptom improvement (alongside any externally available progress tracking) and revisit initial problem-area questions to document gains, then ask why the patient improved so she claims credit for outside courage and skills.",
+        "Review personal relapse triggers and warning signs, framing recurrence as a treatable medical vulnerability (like hypertension) with a rapid re-contact plan; if a remitted single-episode patient resists stopping, suggest a several-month wait.",
+        "For nonresponders after 12 to 16 weeks, invoke the medical model to blame the treatment rather than the patient, preserve morale, and pivot promptly to medication, psychiatric consult, another therapist, or another psychotherapy.",
+        "For high-risk responders, negotiate a separate time-limited Maintenance IPT contract (typically monthly up to three years, or weekly/fortnightly for six months or crises) to consolidate confidence, encourage social risk-taking, and shift foci as new events arise."
+      ],
+      "possible_questions": [
+        "Why have you gotten better?",
+        "Why are you better?",
+        "How are you feeling—both positively and negatively—about ending treatment in the next few weeks?",
+        "What have we accomplished in your focal problem area, and what remains to be done before we conclude?",
+        "How can you apply the new interpersonal skills you've built here when upcoming situations arise?"
+      ],
+      "cautions": [
+        "Begin termination discussions several sessions ahead rather than waiting until the final visit.",
+        "Clarify that the therapeutic alliance is temporary and must not replace outside relationships or foster dependence.",
+        "Do not let an ineffective 12-to-16-week trial drag on; attribute nonresponse to the treatment and transition promptly.",
+        "In Maintenance IPT, avoid locking into one rigid focus over years; adapt foci and visit frequency flexibly as new events occur."
+      ],
+      "expected_outcomes": [
+        "Patient tolerates separation sadness normally without mistaking it for depressive relapse.",
+        "Internalized independent competence, agency, and readiness to apply relational skills autonomously.",
+        "Preserved morale and openness to alternative evidence-based treatment after acute nonresponse.",
+        "In Maintenance IPT, sustained euthymia, lower relapse risk, fading of apparent personality traits, and confident social risk-taking."
+      ],
+      "fidelity_indicators": [
+        "Clinician initiates termination early and distinguishes normal separation sadness from clinical depression.",
+        "Clinician reviews symptom and interpersonal progress and guides the patient to claim credit for her gains.",
+        "Clinician blames the treatment (not the patient) for nonresponse and uses explicit time-limited Maintenance IPT contracts."
+      ],
+      "completion_criteria": [
+        "End-of-treatment symptom rating and problem-area outcome review are completed and discussed.",
+        "Early warning signs and re-contact pathways are established as acute care ends or pivots for nonresponse.",
+        "Where indicated, a separate Maintenance IPT contract specifying frequency and duration is agreed upon."
+      ],
+      "source_references": [
+        "Weissman et al., Ch. 2, 'Termination', PDF pp. 32, 35 (Book pp. 15, 18)",
+        "Weissman et al., Ch. 9, 'Termination' & 'Maintenance Treatment', PDF pp. 97-104 (Book pp. 80-87)"
+      ]
+    },
+    {
+      "intervention_id": "ipt_exploratory_techniques",
+      "name": "Nondirective and Directive Exploration",
+      "description": "Clinicians alternate between nondirective exploration and direct elicitation to gather clinical data, strengthen the alliance, and anchor sessions in affectively salient events. Open-ended prompts deepen emotion in verbal patients, whereas targeted questions capture concrete dialogue, symptoms, and unexpressed feelings. Throughout therapy, the clinician balances reflective listening with active focus on the agreed problem area.",
+      "therapeutic_purpose": "To elicit concrete, emotionally charged interpersonal narratives and diagnostic details while balancing open-ended deepening with mood-linked inquiry.",
+      "when_to_use": [
+        "At session openings to link weekly mood shifts with recent interpersonal events",
+        "At intake to build the interpersonal inventory and screen symptoms, suicide risk, and substance use",
+        "Using open prompts with verbal patients, or direct inquiry with less verbal, anxious, or intellectualizing patients",
+        "In peripartum or medical care to assess reproductive history, miscarriage timing, and somatic-stress links",
+        "With older adults to redirect reminiscence and off-target verbosity to current ties and the focal problem"
+      ],
+      "target_patterns": [
+        "Abstract generalities or psychiatric jargon distancing the patient from painful affect",
+        "Digressions from the focal problem area or past-focused reminiscence",
+        "Reticence or discomfort in less verbal patients during unstructured inquiry",
+        "Omission of dispute details, unexpressed feelings, suicide risk, or medical/reproductive stressors"
+      ],
+      "prerequisites": [
+        "Warm, collaborative, nonjudgmental therapeutic stance",
+        "Awareness of verbal comfort and depressive concentration limits",
+        "An agreed focal problem area guiding intermediate sessions"
+      ],
+      "intervention_application": [
+        "Open sessions by linking mood to recent events, then decide whether to structure actively or wait to let emotion deepen.",
+        "Use supportive acknowledgments ('Please go on,' 'I understand') with verbal patients; shift to direct questions for concrete dialogue or unexpressed affect.",
+        "Pierce jargon or labels ('My wife is narcissistic') by asking 'For example?' and tracking exact words, reactions, and feelings.",
+        "Keep interventions pithy using minimal words so patients with poor concentration do not get lost or intellectualize.",
+        "Tolerate brief digressions respectfully before redirecting to the time limit and focus; if an outside conflict mirrors the core dispute, solve it and name the parallel.",
+        "Adapt by population: use a closeness circle and permission-based collateral input for youth; focus older adults' inventory on current ties; ask pregnancy wantedness and miscarriage timing; and review negative medical workups before linking physical symptoms to stress."
+      ],
+      "possible_questions": [
+        "Who are the important people in your life?",
+        "How have things been since we last met? ... Did something happen in the past week that contributed to your feeling so bad?",
+        "Can you tell me more about the friend you mentioned earlier?",
+        "Can you tell me what you said before your wife accused you?",
+        "How did you feel when clearing out your husband's clothes after the funeral?",
+        "What does that ['narcissistic'] mean? Can you tell me what she did or said that gave you that sense? ... How did you feel about that behavior?",
+        "Have you been feeling so bad that life hasn't felt worth living? ... How far have those thoughts gone? ... Do you have a plan for how you might kill yourself?"
+      ],
+      "cautions": [
+        "Avoid purely nondirective inquiry with less verbal patients, as unstructured silence heightens anxiety.",
+        "Do not allow long, painful silences; depressed patients read silence after self-criticism as agreement or withholding.",
+        "Avoid rapid probing when strong emotion surfaces, as overactivity fragments affect.",
+        "With primary care patients denying life stress, never argue, lecture, or deny physical discomfort.",
+        "Never skip direct suicide or substance questions out of fear of planting ideas."
+      ],
+      "expected_outcomes": [
+        "Reduced intellectualization and greater emotional vitality during sessions",
+        "Clearer recognition of how weekly mood shifts connect to interpersonal triggers",
+        "Open disclosure of unspoken feelings, suicidal ideation, and medical or reproductive stressors"
+      ],
+      "fidelity_indicators": [
+        "Clinician balances reflective listening with active structuring and keeps remarks pithy.",
+        "Abstract complaints are grounded in concrete interpersonal examples and feelings.",
+        "Digressions are acknowledged briefly and smoothly redirected to the focal problem."
+      ],
+      "completion_criteria": [
+        "Concrete, emotionally salient interpersonal events are elicited for targeted work.",
+        "Symptoms, suicide risk, substance use, and key medical/developmental context are clarified.",
+        "Session discussion stays anchored to the agreed problem area."
+      ],
+      "source_references": [
+        "Weissman et al., Ch. 10, 'Nondirective Exploration', 'Direct Elicitation', & 'The Therapist's Role', PDF pp. 105-106, 111-112 (Book pp. 88-89, 94-95)",
+        "Weissman et al., Ch. 11, 'The Intellectualizing Patient', 'Keeping the Focus', 'Silence', 'Alcohol & Drugs', 'Suicide', & 'Physical Symptoms', PDF pp. 117-121, 128-131 (Book pp. 100-104, 111-114)",
+        "Weissman et al., Ch. 13, 'Adaptations' & 'Miscarriage', PDF pp. 140, 142-143 (Book pp. 123, 125-126)",
+        "Weissman et al., Ch. 14, 'Defining the Interpersonal Context' & 'Suicide Risk', PDF pp. 148-150 (Book pp. 131-133)",
+        "Weissman et al., Ch. 15, 'Interpersonal Inventory' & 'Maintaining the IPT Focus', PDF p. 159 (Book p. 142)",
+        "Weissman et al., Ch. 16, 'Adaptation', PDF p. 166 (Book p. 149)"
+      ]
+    },
+    {
+      "intervention_id": "ipt_encouragement_of_affect",
+      "name": "Encouragement and Acceptance of Affect",
+      "description": "Encouragement of affect helps patients experience, name, accept, and regulate painful or constricted emotions. Because depressed patients often view anger or sadness as shameful proof of defectiveness, the therapist elicits charged interactions, lingers when emotion surfaces, and validates feelings as safe, informative signals. Accepted affect is then channeled into adaptive communication or tempered when impulsive.",
+      "therapeutic_purpose": "To help patients tolerate and accept strong negative and positive emotions as valid interpersonal guideposts rather than personal defects, motivating adaptive change.",
+      "when_to_use": [
+        "When patients bottle up painful interpersonal feelings, blocking decisions and change",
+        "When depressed or dysthymic patients view anger, competitiveness, or needs as 'bad' or selfish",
+        "In complicated grief (late-life or perinatal loss) when idealization masks disappointment or burden",
+        "When mobilizing passive patients after a transgression or helping medical patients mourn lost health",
+        "When patients have repetitive hostile/sad outbursts or struggle to express warmth and gratitude"
+      ],
+      "target_patterns": [
+        "Emotional constriction, suppression, or guilt over anger, sadness, or resentment",
+        "Viewing normal anger or self-advocacy as shameful selfishness or defectiveness",
+        "Idealization of a deceased loved one blocking ambivalent or burdened grief",
+        "Repetitive hostile or sad outbursts, or difficulty expressing warmth and gratitude"
+      ],
+      "prerequisites": [
+        "Nonjudgmental alliance where the clinician sits comfortably with painful affect",
+        "Concrete interpersonal events or emotionally charged topics to explore",
+        "Distinction between normal feelings (validated) and suicidality/self-blame (illness symptoms)"
+      ],
+      "intervention_application": [
+        "Elicit interaction details around emotionally charged topics and linger when affect wells up rather than cutting it off.",
+        "Validate feelings directly ('Most people would feel like that,' 'Of course you're angry') and frame them as powerful, safe interpersonal signals.",
+        "For passive or dysthymic patients, label code violations as transgressions warranting anger and redress, normalizing healthy self-interest.",
+        "Weigh cultural norms and relationship fragility before deciding whether, how, and to whom to express anger outside sessions.",
+        "With repetitive hostile or sad outbursts, pause venting, examine thoughts behind the feeling, practice impulse delay, and find calmer options.",
+        "Invite ambivalent grief or mourning over lost health in bereavement and medical care, and encourage positive affects like gratitude and caring."
+      ],
+      "possible_questions": [
+        "You seem to get into this pattern that doesn't really help you to feel better. Do you agree? ... What other options might you have to express these feelings? How else might you communicate how you feel to your friend?",
+        "So how do you feel when Jack blames you? ... And do you think that's a reasonable feeling?",
+        "Do you agree? Is that fair?",
+        "If you're selfish all of the time, that's a problem. But if you're selfless all of the time, you're a martyr, and you're going to have trouble getting what you want and need. Everyone does better if they are a little selfish; if you don't speak up on your own behalf, who will?"
+      ],
+      "cautions": [
+        "Never cut off rising emotion or act chipper and saccharine, even when patient distress feels uncomfortable.",
+        "Do not normalize suicidal ideation or self-deprecation; define them explicitly as treatable depressive symptoms.",
+        "Do not urge unqualified external venting when cultural rules or fragile ties make direct anger harmful.",
+        "With self-injuring youth or repetitive outbursts, pivot from venting to impulse delay and problem solving."
+      ],
+      "expected_outcomes": [
+        "Greater tolerance and acceptance of strong negative and positive emotions as normal signals",
+        "Reduced guilt and shame over anger, disappointment, or asserting personal needs",
+        "Improved emotional regulation, replacing suppression or outbursts with reflective expression",
+        "Clearer use of feelings to set interpersonal priorities and engage social supports"
+      ],
+      "fidelity_indicators": [
+        "Therapist sits patiently with surfacing affect without premature soothing or lecturing.",
+        "Normal emotions are validated as signals while suicidality and self-blame are attributed to depression.",
+        "In-session affect work transitions into weighing cultural fit and communication options."
+      ],
+      "completion_criteria": [
+        "Patient names and accepts previously suppressed feelings without self-blame.",
+        "Patient recognizes the interpersonal signal in the emotion (e.g., an unfair transgression).",
+        "Emotion is regulated enough to enter communication analysis, decision analysis, or role play."
+      ],
+      "source_references": [
+        "Weissman et al., Ch. 10, 'Encouragement of Affect' & 'The Therapist's Role', PDF pp. 106-107, 111-112 (Book pp. 89-90, 94-95)",
+        "Weissman et al., Ch. 11, 'Mobilizing the Passive Patient', 'The Intellectualizing Patient', & 'Silence', PDF pp. 117-121 (Book pp. 100-104)",
+        "Weissman et al., Ch. 14, 'Depression Prevention for Adolescents', PDF pp. 151-152 (Book pp. 134-135)",
+        "Weissman et al., Ch. 15, 'Case Example: I Lost My Wife and My Life', PDF pp. 161-162 (Book pp. 144-145)",
+        "Weissman et al., Ch. 16, 'Case Example: Diabetes Was Not the Only Problem', PDF pp. 166-168 (Book pp. 149-151)",
+        "Weissman et al., Ch. 17, 'Diagnosis', 'Adaptation', & 'Case Example: Taking All of the Blame', PDF pp. 177-178, 180-183 (Book pp. 160-161, 163-166)"
+      ]
+    },
+    {
+      "intervention_id": "ipt_clarification",
+      "name": "Interpersonal Clarification",
+      "description": "Interpersonal clarification restructures, repeats, or reflects back the patient's words and demeanor to heighten awareness of how she feels, communicates, and affects others. By naming implicit emotions, drawing logical extensions, and surfacing contradictions between speech and affect or across sessions, the therapist prepares the patient for purposeful interpersonal action.",
+      "therapeutic_purpose": "To sharpen conscious awareness of unacknowledged feelings, implicit wishes, contradictions, and illness-driven habits as a prelude to behavioral change.",
+      "when_to_use": [
+        "When verbal content clashes with nonverbal affect (smiling during anger, flat affect during betrayal)",
+        "When a statement implies an unacknowledged emotion or logical interpersonal extension",
+        "When current accounts contradict earlier remarks or show abrupt emotional shifts",
+        "When silence or sulking acts indirectly, or an outside dispute mirrors the focal problem",
+        "When acute or chronic depression (dysthymia) mimics personality pathology and fuels self-blame"
+      ],
+      "target_patterns": [
+        "Incongruence between distressing speech content and facial expression or tone",
+        "Unvoiced wishes, contradictory accounts, or disowned emotional reactions",
+        "Indirect habits like sulking or silence whose impact on others goes unexamined",
+        "Confusing treatable depressive symptoms (passivity, avoidance, self-blame) with character flaws"
+      ],
+      "prerequisites": [
+        "Close observation of phrasing, nonverbal demeanor, and cross-session shifts",
+        "Established alliance before addressing sensitive styles like sulking or touchiness"
+      ],
+      "intervention_application": [
+        "Ask the patient to repeat or rephrase a loaded remark, or concisely reframe it to name the implicit emotion ('You were angry with her?').",
+        "Point out the logical interpersonal extension of ambiguous statements so unstated wishes become explicit.",
+        "Surface contradictions and contrasts—flat affect during painful stories, smiling during anger, or shifts between earlier and current accounts.",
+        "Address sulking, persistent silence, or mild touchiness nonjudgmentally once alliance is solid, examining their impact on others.",
+        "Use the sick role to separate depressive passivity, avoidance, and self-blame from character in acute and persistent depression."
+      ],
+      "possible_questions": [
+        "You were angry with her?",
+        "Do you mean to say that you would like your daughter to move out of the house?",
+        "You just described your husband's affair without showing any emotion. How do you feel about it?",
+        "When you're feeling depressed, is it hard to let someone know when you're feeling upset with him? ... Might it be helpful to look at the effects your silence has on others and whether it is an effective form of communication for you?"
+      ],
+      "cautions": [
+        "Wait for a solid alliance before pointing out sulking, silence, or touchiness, and never frame observations as criticism.",
+        "Do not diagnose fixed personality pathology during active depression; attribute passivity and avoidance to the illness first.",
+        "Keep clarification brief and action-oriented rather than letting reflection drift into intellectualization."
+      ],
+      "expected_outcomes": [
+        "Clearer awareness of how the patient's words, silence, and demeanor affect significant others",
+        "Ownership of previously unacknowledged emotions, contradictions, and wishes",
+        "Reduced self-blame as depressive symptoms are separated from personal character"
+      ],
+      "fidelity_indicators": [
+        "Reflections target observable words, affect mismatches, and current impact rather than psychodynamic interpretations.",
+        "Self-deprecation is explicitly attributed to depressive illness via the sick role.",
+        "Clarification stays concise and bridges directly into interpersonal problem solving."
+      ],
+      "completion_criteria": [
+        "Patient acknowledges the surfaced discrepancy, implicit emotion, or interpersonal wish.",
+        "Patient recognizes the communicative impact of indirect habits or parallels with the focal problem.",
+        "Clarified insight is ready for communication analysis or decision analysis."
+      ],
+      "source_references": [
+        "Weissman et al., Ch. 10, 'Clarification', PDF pp. 107-108 (Book pp. 90-91)",
+        "Weissman et al., Ch. 11, 'Personality', 'Keeping the Focus', & 'Silence', PDF pp. 114-116, 118-121 (Book pp. 97-99, 101-104)",
+        "Weissman et al., Ch. 17, 'Adaptation' & 'Case Example: Taking All of the Blame', PDF pp. 180-182 (Book pp. 163-165)"
+      ]
+    },
+    {
+      "intervention_id": "ipt_communication_analysis",
+      "name": "Communication Analysis",
+      "description": "Communication analysis reconstructs a specific recent conversation or argument turn by turn to diagnose how a dyad interacts and where communication breaks down. Tracking exact dialogue alongside feelings and intents uncovers affect-speech discrepancies, indirect signals like sulking, and untested mind-reading assumptions, guiding the patient toward clearer verbal alternatives.",
+      "therapeutic_purpose": "To pinpoint communication breakdowns, unspoken assumptions, and affect-word mismatches in a real encounter so the patient can communicate needs more directly.",
+      "when_to_use": [
+        "When dissecting a specific recent conversation, argument, or distressing exchange",
+        "When internal feelings clash with spoken words (e.g., feeling angry yet staying silent)",
+        "When indirect or nonverbal signals like sulking replace direct speech",
+        "When mind-reading expectations or unverified assumptions about intent fuel conflict",
+        "In youth treatment/prevention (IPT-A/IPT-AST), parent-child sessions, and chronic depression"
+      ],
+      "target_patterns": [
+        "Dissonance between internal emotion and outward speech during conflict",
+        "Ambiguous or nonverbal substitutes for direct talk (sulking, pouting, silent withdrawal)",
+        "Expecting others to anticipate needs or read one's mind without explicit requests",
+        "Depressive misreading of ambiguous comments or assuming one's message was understood"
+      ],
+      "prerequisites": [
+        "Selection of a concrete recent interaction rather than a broad complaint",
+        "Patient readiness to trace dialogue step by step and recall feelings at each turn"
+      ],
+      "intervention_application": [
+        "Reconstruct a specific exchange turn by turn, pausing at critical points to ask what the other said, how the patient felt, and what she replied.",
+        "Examine three dimensions across the exchange: feeling state and behavior, transaction meaning, and the pair's communication methods.",
+        "Listen for gaps between internal anger and outward silence, indirect cues like sulking, and untested assumptions about motives or understanding.",
+        "Withhold immediate critique while tracing the sequence; let the patient follow the interaction through and spot breakdowns herself first.",
+        "Once pitfalls are clear, generate clearer verbal options ('What other options do you have?') and bridge into role play.",
+        "Verify culturally accepted directness norms before prescribing confrontation, and use dyadic parent-child or peer group coaching for youth."
+      ],
+      "possible_questions": [
+        "Then what did (s)he say? ... Then how did you feel? ... Then what did you say?",
+        "What other options do you have?",
+        "Was your friend's comment about your hair meant as a criticism or a compliment?",
+        "Can you tell me what she did or said that gave you that sense? ... How did you feel about that behavior?"
+      ],
+      "cautions": [
+        "Do not impose the therapist's cultural communication norms; verify which expressions are culturally accepted.",
+        "Avoid immediate corrective feedback before the patient traces the conversation and draws her own conclusions.",
+        "Do not accept vague summaries ('We always fight'); insist on concrete dialogue details."
+      ],
+      "expected_outcomes": [
+        "Recognition of how depression distorts others' messages and blocks direct speech",
+        "Reduced reliance on sulking, silence, or expecting mind-reading",
+        "Clearer checking of others' intent and direct verbal expression of needs",
+        "Greater personal and environmental mastery with symptom improvement"
+      ],
+      "fidelity_indicators": [
+        "Clinician reconstructs exact turn-by-turn dialogue and affect rather than discussing generalities.",
+        "Patient is guided to spot communication pitfalls herself before alternatives are offered.",
+        "Cultural norms are weighed before recommending direct confrontation."
+      ],
+      "completion_criteria": [
+        "The breakdown point, affect-word gap, or untested assumption is mutually identified.",
+        "Patient formulates at least one clearer, more direct verbal alternative.",
+        "Target phrasing is ready for decision analysis or role-play rehearsal."
+      ],
+      "source_references": [
+        "Weissman et al., Ch. 10, 'Communication Analysis', PDF pp. 108-109 (Book pp. 91-92)",
+        "Weissman et al., Ch. 11, 'The Intellectualizing Patient' & 'Silence', PDF pp. 118, 120-121 (Book pp. 101, 103-104)",
+        "Weissman et al., Ch. 14, 'Depression Prevention for Adolescents' & 'Prepubertal Depression', PDF pp. 150-152 (Book pp. 133-135)"
+      ]
+    },
+    {
+      "intervention_id": "ipt_decision_analysis",
+      "name": "Decision Analysis",
+      "description": "Decision analysis is a collaborative problem-solving method that helps patients clarify interpersonal wishes, generate realistic courses of action, and weigh tradeoffs before acting. Because depression breeds helplessness and the belief that no options exist, the therapist probes for desired outcomes and offers new alternatives only if the patient remains stuck, building autonomy and a durable life skill.",
+      "therapeutic_purpose": "To counter depressive helplessness by clarifying desired outcomes, expanding perceived choices, and evaluating realistic tradeoffs before acting.",
+      "when_to_use": [
+        "When facing an active role dispute, role transition, or dilemma needing a concrete choice",
+        "After clarification or communication analysis, to select a strategy for role play",
+        "When mobilizing passive or chronically depressed patients who feel trapped without options",
+        "When deciding whether, how, and to whom to express anger or mobilize social supports",
+        "When solving medical adherence barriers or building problem-solving skills in youth (IPT-A/IPT-AST)"
+      ],
+      "target_patterns": [
+        "Depressive helplessness and feeling that 'there are no options'",
+        "Difficulty naming or prioritizing wishes due to guilt or self-effacement",
+        "Paralysis and avoidance—or impulsive action—in interpersonal dilemmas",
+        "Narrow problem solving that overlooks viable alternatives or supports"
+      ],
+      "prerequisites": [
+        "Clarified focal interpersonal problem and underlying patient feelings",
+        "Sufficient emotional regulation to pause impulse and weigh consequences"
+      ],
+      "intervention_application": [
+        "Surface the patient's desired goal first by asking what she wants to happen and what outcome would make her happiest.",
+        "Generate multiple alternative courses of action together and weigh the pros, cons, and interpersonal tradeoffs of each.",
+        "Probe for patient-generated solutions first; suggest alternatives only if she remains stuck, framed as unexplored options rather than commands.",
+        "Use the fixed treatment time limit to nudge passive patients from rumination toward selecting and testing a concrete plan.",
+        "Adapt for medical adherence and youth by simplifying regimen barriers (dosing, diet, cost, transport) and coaching adolescent option-weighing."
+      ],
+      "possible_questions": [
+        "What would you want to happen?",
+        "What solution to this would make you happiest?",
+        "What are the alternatives?",
+        "What are the tradeoffs?",
+        "Have you considered all the choices?",
+        "What would you want him to do? What would be helpful to you? ... So what options do you have in dealing with Jack?"
+      ],
+      "cautions": [
+        "Never jump to giving advice before probing for the patient's own solutions; rescuing undermines agency.",
+        "Frame therapist suggestions as options not yet considered rather than authoritarian directives.",
+        "Weigh cultural norms and relationship fragility when evaluating options involving strong anger."
+      ],
+      "expected_outcomes": [
+        "Clear articulation of personal wishes, boundaries, and desired relationship changes",
+        "Shift from helplessness to realistic awareness of multiple actionable choices",
+        "Internalization of option-and-tradeoff evaluation as an autonomous skill beyond termination"
+      ],
+      "fidelity_indicators": [
+        "Therapist elicits patient-generated solutions before offering additional alternatives.",
+        "Suggestions are framed as expanding choices rather than issuing directives.",
+        "Patient retains ownership and credit for selecting the course of action."
+      ],
+      "completion_criteria": [
+        "Preferred interpersonal goal is defined and tradeoffs across options are weighed.",
+        "A concrete, feasible action plan is chosen for role play or real-world trial.",
+        "Patient shows readiness to execute the plan within the treatment time frame."
+      ],
+      "source_references": [
+        "Weissman et al., Ch. 10, 'Encouragement of Affect', 'Decision Analysis', & 'The Therapist's Role', PDF pp. 107, 109, 111-113 (Book pp. 90, 92, 94-96)",
+        "Weissman et al., Ch. 11, 'Mobilizing the Passive Patient', 'Getting Along on My Own', & 'Poor Adherence', PDF pp. 117, 126, 132 (Book pp. 100, 109, 115)",
+        "Weissman et al., Ch. 14, 'Depression Prevention for Adolescents', PDF pp. 150-151 (Book pp. 133-134)",
+        "Weissman et al., Ch. 17, 'Case Example: Taking All of the Blame', PDF pp. 182-183 (Book pp. 165-166)"
+      ]
+    },
+    {
+      "intervention_id": "ipt_role_playing",
+      "name": "Interpersonal Role Playing",
+      "description": "Interpersonal role playing is an active behavioral rehearsal method used across all four IPT problem areas to practice new interactions before real-world encounters. Taking the significant other's role without stiff preamble, the therapist lets the patient rehearse assertiveness, limit-setting, or grief dialogues, then reviews both message content and vocal tone across repeated passes while preparing for pushback.",
+      "therapeutic_purpose": "To clarify how the patient reacts in encounters and build confidence through iterative rehearsal of assertive content, vocal tone, and pushback contingencies.",
+      "when_to_use": [
+        "Across all four problem areas to practice assertiveness, confrontation, limit-setting, or anger expression",
+        "In role disputes or transitions to rehearse new roles, entrenched conflicts, or seeking an apology",
+        "In complicated grief to conduct an imaginary conversation with the deceased",
+        "In interpersonal deficits (often reversing roles) and chronic depression (IPT-D) for saying 'no'",
+        "With medical patients practicing new social routines (nondrinking socializing) and in youth/parent-child sessions"
+      ],
+      "target_patterns": [
+        "Difficulty with self-assertion, limit-setting, saying 'no,' or expressing anger",
+        "Timid, apologetic, or overly hostile vocal tone undercutting the message",
+        "Anticipatory anxiety about interruptions, denial, or rejection",
+        "Unresolved words toward a deceased person or social awkwardness in new settings"
+      ],
+      "prerequisites": [
+        "A specific interpersonal target, partner, and desired message identified",
+        "Prior clarification of feelings and options via communication or decision analysis"
+      ],
+      "intervention_application": [
+        "Jump straight into character ('But Deborah, I wanted to go to this movie!') without stiff preamble so rehearsal feels natural rather than artificial playacting.",
+        "Tailor roles by problem area: play the significant other in disputes/transitions, enact an imaginary dialogue with the deceased in grief, or have deficits patients try the prospective partner's role.",
+        "Debrief two specific dimensions after each pass: whether she said what she wanted to say (content) and how she felt about her tone of voice (delivery).",
+        "Repeat the rehearsal until the patient feels reasonably confident with both message and tone.",
+        "Anticipate and rehearse realistic contingencies—such as the partner interrupting, denying blame, or getting irritated.",
+        "Use extensive rehearsal in IPT-D for saying 'no' and setting limits, and coach live parent-child or peer exchanges in youth and medical adaptations."
+      ],
+      "possible_questions": [
+        "Did you say what you wanted to say?",
+        "How did you feel about your tone of voice?",
+        "How did that sound? ... Is there something you would say differently? Did you say what you wanted to say? ... Were you happy with your tone of voice?",
+        "What might go wrong in the interchange, and how can you anticipate or respond to that?"
+      ],
+      "cautions": [
+        "Avoid elaborate setup that makes role play feel like artificial playacting; enter character smoothly.",
+        "Do not stop after one tentative pass when the patient remains unsure of her words or tone.",
+        "Never skip contingency planning when the patient expects interruptions, denial, or anger."
+      ],
+      "expected_outcomes": [
+        "Clearer awareness of how the patient sounds and reacts under interpersonal pressure",
+        "Stronger alignment between clear verbal content and calm, assertive vocal tone",
+        "Confidence and readiness to enact assertive behaviors and handle pushback outside therapy"
+      ],
+      "fidelity_indicators": [
+        "Therapist enters character naturally rather than lecturing about assertiveness.",
+        "Debriefing evaluates both verbal content and vocal tone across repeated passes.",
+        "Realistic obstacles such as interruptions or pushback are actively rehearsed."
+      ],
+      "completion_criteria": [
+        "Patient reports reasonable confidence in both message content and vocal delivery.",
+        "Key contingencies and partner reactions have been rehearsed.",
+        "Patient commits to trying the rehearsed interaction before the next session."
+      ],
+      "source_references": [
+        "Weissman et al., Ch. 10, 'Encouragement of Affect', 'Communication Analysis', & 'Role Play', PDF pp. 107, 108-110 (Book pp. 90, 91-93)",
+        "Weissman et al., Ch. 11, 'Mobilizing the Passive Patient', PDF p. 117 (Book p. 100)",
+        "Weissman et al., Ch. 14, 'Depression Prevention for Adolescents' & 'Prepubertal Depression', PDF pp. 150, 152 (Book pp. 133, 135)",
+        "Weissman et al., Ch. 16, 'Case Example: Diabetes Was Not the Only Problem', PDF p. 168 (Book p. 151)",
+        "Weissman et al., Ch. 17, 'Adaptation' & 'Case Example: Taking All of the Blame', PDF pp. 181-183 (Book pp. 164-166)"
+      ]
+    },
+    {
+      "intervention_id": "ipt_use_of_therapeutic_relationship",
+      "name": "Use of the Here-and-Now Therapeutic Relationship",
+      "description": "While keeping primary focus on outside relationships and avoiding transference interpretations, the IPT therapist uses the here-and-now therapeutic relationship as an active alliance and interpersonal arena. Acting as a warm, non-neutral patient advocate, the clinician invites complaints about therapy, apologizes for real mistakes, models non-defensive communication, and gives constructive feedback on how the patient relates.",
+      "therapeutic_purpose": "To sustain a collaborative, hopeful alliance while modeling direct, non-defensive communication and giving here-and-now feedback without transference interpretation.",
+      "when_to_use": [
+        "When tension, criticism, or dissatisfaction arises toward the therapist or therapy process",
+        "When the clinician makes a genuine mistake (lateness or mix-up) needing direct apology",
+        "When patients feel awkward starting therapy, question credentials, arrive late, or consider dropping out",
+        "In role disputes to give feedback on interpersonal style, and in deficits as a safe relational model",
+        "When calibrating distance for paranoid or dependent traits, or flexing schedules for peripartum, youth, older, or medical patients"
+      ],
+      "target_patterns": [
+        "Reluctance to voice complaints, frustration, or discomfort toward a clinician or authority",
+        "Interpersonal distortions or expectations of disapproval within the therapy dyad",
+        "Excessive deference, guarded suspiciousness, or social isolation affecting rapport",
+        "Lateness, missed sessions, or dropout wishes driven by hopelessness or unvoiced friction"
+      ],
+      "prerequisites": [
+        "Therapist warmth, authenticity, empathy, and hopeful patient advocacy",
+        "Clear medical-clinician boundaries (friendly without social friendship or self-disclosure)",
+        "Non-defensive readiness to invite criticism and admit mistakes"
+      ],
+      "intervention_application": [
+        "Act as an active, hopeful, non-neutral advocate—attributing self-criticism and lateness to depression rather than staying silent or blaming 'resistance,' while fostering agency.",
+        "Invite negative feelings or dislikes about therapy and apologize promptly for real errors ('Let's talk about what's going on between us... with your feedback I can stop doing what's bothering you').",
+        "Keep dyadic discussion strictly in the here and now to give feedback in role disputes or model relating in deficits, without linking to childhood.",
+        "Offer early directive help (psychoeducation, practical referrals, modeling) to build helpfulness while avoiding tasks the patient can do herself.",
+        "Calibrate stance to personality traits: disarm paranoid guardedness with openness and balanced distance, and counter dependent deference by encouraging autonomous choices.",
+        "Maintain alliance across populations: clarify youth confidentiality, flex phone/inpatient visits for peripartum or medical care, and fight therapeutic ageism with older adults."
+      ],
+      "possible_questions": [
+        "Are you feeling guilty about something? Ashamed? Fearful of what I might think about what's on your mind? Do you feel that something is inappropriate? That I'll disapprove?",
+        "Why do you want to stop at this point? If you want to end the treatment early, it's your choice, but we should consider why you do.",
+        "Are you no longer depressed?",
+        "Do these issues feel too painful or frightening to confront?",
+        "Is there some problem between the two of us that we haven't discussed?"
+      ],
+      "cautions": [
+        "Never interpret transference or childhood antecedents, and do not let the dyad replace outside relationships as the main focus.",
+        "Keep clinical boundaries firm: avoid social friendship and discourage therapist self-disclosure.",
+        "Never meet depressive self-deprecation with silence, which patients read as agreement or withholding.",
+        "When stating the patient is free to seek another therapist, avoid seeming uncaring or rejecting."
+      ],
+      "expected_outcomes": [
+        "Corrective experience of voicing complaints directly and receiving non-defensive responsiveness",
+        "Insight into interpersonal impact alongside a healthier model for outside relationships",
+        "Sustained trust, collaboration, and active partnership in recovery"
+      ],
+      "fidelity_indicators": [
+        "Alliance strains are addressed transparently in the here and now without transference or genetic interpretations.",
+        "Clinician invites criticism, apologizes for real mistakes, and attributes lateness or self-blame to depression.",
+        "Warmth and practical advocacy coexist with firm clinical boundaries and promotion of autonomy."
+      ],
+      "completion_criteria": [
+        "Alliance tensions, discomfort, or dropout concerns are openly aired and addressed.",
+        "Boundaries, confidentiality terms, and scheduling accommodations are mutually clear.",
+        "Patient stays engaged as an active partner focused on outside interpersonal goals."
+      ],
+      "source_references": [
+        "Weissman et al., Ch. 10, 'The Therapeutic Relationship' & 'The Therapist's Role', PDF pp. 110-113 (Book pp. 93-96)",
+        "Weissman et al., Ch. 11, 'Personality', 'Silence', 'Credentials', 'Lateness', & 'Ending Early', PDF pp. 114-116, 120-125, 127 (Book pp. 97-99, 103-108, 110)",
+        "Weissman et al., Ch. 13, 'Adaptations', PDF pp. 140-141 (Book pp. 123-124)",
+        "Weissman et al., Ch. 14, 'Involvement of Parents or Guardians' & 'Confidentiality', PDF pp. 147-148 (Book pp. 130-131)",
+        "Weissman et al., Ch. 15, 'Therapist's View' & 'Physical Accommodations', PDF pp. 159-160 (Book pp. 142-143)",
+        "Weissman et al., Ch. 16, 'Adaptation', PDF p. 166 (Book p. 149)"
+      ]
+    }
+  ]
+}

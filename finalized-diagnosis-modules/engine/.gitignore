@@ -1,0 +1,19 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+.env
+.env.*
+pipeline_runs/
+integration/.chroma_nice/
+runs/
+memory/
+demo_sessions/
+private/
+old transcripts_not using/
+.ipynb_checkpoints/
+data/
+Therapy/Datasets/
+Datasets/

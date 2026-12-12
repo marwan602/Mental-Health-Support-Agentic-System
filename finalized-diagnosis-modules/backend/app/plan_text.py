@@ -1,0 +1,96 @@
+"""Parse the treatment module's text plan into structured fields, and produce the patient-safe view.
+The plan text always follows the generator's fixed template (Problem / Goal / Objective N / Intervention N-M /
+Monitoring / Safety / ### WEEKLY SESSION TIMELINE / ### EVIDENCE REFERENCES). If anything does not parse the
+raw text is still kept and shown to the clinician."""
+import re
+
+_CODE = re.compile(r"\s*\((?:F\d{2}(?:\.\d+)?)\)\s*")
+_QUESTIONNAIRE = re.compile(r"\b(?:PHQ-?9|GAD-?7|BDI(?:-II)?|CORE-?10|HAM-?D|MADRS)\b", re.I)
+_SCORE_PAREN = re.compile(r"\s*\((?:[^()]*\b(?:PHQ|GAD|BDI|CORE)[^()]*)\)", re.I)
+_CITE = re.compile(r"\s*\[G\d+(?:\s*[,;]\s*G?\d+)*\]")
+
+
+def _section(text: str, start: str, ends: list[str]) -> str:
+    m = re.search(start, text, re.S | re.I)
+    if not m:
+        return ""
+    rest = text[m.end():]
+    cut = len(rest)
+    for e in ends:
+        n = re.search(e, rest, re.S | re.I)
+        if n:
+            cut = min(cut, n.start())
+    return rest[:cut].strip()
+
+
+def parse(raw: str) -> dict:
+    text = raw or ""
+    body = re.sub(r"</?treatment_plan>", "", text)
+    header = {}
+    for key in ("Client Name", "DOB", "Age", "Date", "Diagnosis"):
+        m = re.search(rf"^{key}:\s*(.+)$", body, re.M)
+        if m:
+            header[key.lower().replace(" ", "_")] = m.group(1).strip()
+
+    ends_common = [r"\n\s*Objective \d+:", r"\n\s*Monitoring and Reassessment:", r"\n\s*Safety and Escalation", r"\n###"]
+    problem = _section(body, r"Problem 1:", [r"\n\s*Goal:"] + ends_common)
+    goal = _section(body, r"\n\s*Goal:", ends_common)
+    gaps = _section(body, r"Clinical Information Gaps:", [r"\n\s*Problem 1:"] + ends_common)
+    monitoring = _section(body, r"Monitoring and Reassessment:", [r"\n\s*Safety and Escalation", r"\n###"])
+    safety = _section(body, r"Safety and Escalation Considerations:", [r"\n###"])
+    references = _section(body, r"### EVIDENCE REFERENCES", [r"\Z"])
+
+    objectives = []
+    for om in re.finditer(r"Objective (\d+):\s*(.+?)(?=\n\s*Objective \d+:|\n\s*Monitoring and Reassessment:|\n###|\Z)", body, re.S):
+        block = om.group(2)
+        title = block.split("\n", 1)[0].strip()
+        interventions = [i.strip() for i in re.findall(r"Intervention \d+-\d+:\s*(.+)", block)]
+        objectives.append({"n": int(om.group(1)), "title": title, "interventions": interventions})
+
+    weeks = []
+    for wm in re.finditer(r"^\s*(?:[-*\u2022]\s*)?\**\s*Week\s+(\d+)\s*\(\s*Session\s+(\d+)\s*\)\s*\**\s*:?\s*\**\s*(.+?)\s*$", body, re.M | re.I):
+        line = wm.group(3).replace("**", "")
+        hm = re.search(r"Homework\s*:\s*(.*?)(?:\s*Evidence\s*:.*)?$", line, re.I)
+        homework = hm.group(1).strip().rstrip(".") if hm else ""
+        main = re.split(r"\s*Homework\s*:", line, flags=re.I)[0].strip()
+        main = re.split(r"\s*Evidence\s*:", main, flags=re.I)[0].strip()
+        parts = re.split(r"\s+[-\u2013\u2014]\s+", main, maxsplit=1)
+        focus, summary = parts[0], (parts[1] if len(parts) > 1 else "")
+        weeks.append({"week": int(wm.group(1)), "session": int(wm.group(2)), "focus": focus.strip().strip("*").strip(),
+                      "summary": summary.strip().rstrip("."), "homework": homework})
+    return {"header": header, "gaps": gaps, "problem": problem, "goal": goal, "objectives": objectives,
+            "weeks": weeks, "monitoring": monitoring, "safety": safety, "references": references}
+
+
+_RATIONALE = re.compile(r"\s*\(\s*Rationale:[^)]*\)", re.I)
+_NOTE = re.compile(r"\s*\*+\s*Note:.*$", re.I | re.S)
+_LABEL_CODE = re.compile(r"\s*\((?:[A-Z]{2,}(?:_[A-Z]+)+)\)")
+
+
+def patient_text(value: str) -> str:
+    """Remove diagnosis codes, questionnaire names/scores, citation tags and clinician-only notes from text shown to patients."""
+    if not value:
+        return value
+    value = _NOTE.sub("", _RATIONALE.sub("", value)).replace("**", "").strip().strip("*").strip()
+    v = _LABEL_CODE.sub("", _CODE.sub(" ", value))
+    v = _SCORE_PAREN.sub("", v)
+    v = re.sub(r"\b(?:PHQ-?9|GAD-?7|BDI(?:-II)?|CORE-?10)\s*(?:score\s*)?(?:from\s*\d+\s*to\s*[<>]?\s*\d+)?", "your check-in", v, flags=re.I)
+    v = re.sub(r"\byour check-in\s+(?:\(\s*\)\s*)?", "your check-ins ", v)
+    v = _CITE.sub("", v)
+    v = re.sub(r"\(\s*e\.g\.,?\s*your check-ins?\s*\)", "", v)
+    return re.sub(r"\s{2,}", " ", v).strip()
+
+
+def patient_view(plan: dict) -> dict:
+    return {
+        "goal": patient_text(plan["goal"]),
+        "problem": patient_text(plan["problem"]),
+        "objectives": [{"n": o["n"], "title": patient_text(o["title"]),
+                        "interventions": [patient_text(i) for i in o["interventions"]]} for o in plan["objectives"]],
+        "weeks": [{**w, "focus": patient_text(w["focus"]), "summary": patient_text(w["summary"]),
+                   "homework": patient_text(w["homework"])} for w in plan["weeks"]],
+        "monitoring": patient_text(plan["monitoring"]),
+        "safety": patient_text(plan["safety"]),
+        "gaps": patient_text(plan["gaps"]),
+        "references": "",
+    }

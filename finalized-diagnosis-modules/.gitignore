@@ -1,0 +1,10 @@
+.venv/
+.env
+data/
+__pycache__/
+*.pyc
+frontend/node_modules/
+install.log
+seams.log
+engine/integration/.chroma_nice/
+engine/**/*.egg-info/
