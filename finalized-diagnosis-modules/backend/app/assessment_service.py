@@ -42,6 +42,25 @@ def _replay_failed(a) -> bool:
     )
 
 
+def _is_unrecoverable(a) -> bool:
+    return (a["last_error"] or "").startswith("ASSESSMENT_REPLAY_UNRECOVERABLE:")
+
+
+def _pending_retryable_reply(a):
+    if not a or a["state"] not in ("failed", "paused") or _is_unrecoverable(a):
+        return None
+    if a["state"] == "paused" and a["paused_at"] is None:
+        return None
+    reply = db.one(
+        "SELECT * FROM assessment_replies WHERE assessment_id=? AND question_id=?",
+        a["id"],
+        a["current_question_id"],
+    )
+    if reply and reply["status"] in ("failed", "queued"):
+        return reply
+    return None
+
+
 CAPABILITIES_QUESTION = re.compile(
     r"(?:^|[.!?]\s+)(?:but )?(?:what can you (?:actually )?help me with|"
     r"what (?:can|do) you do(?: here)?|(?:do|can) you (?:also )?give (?:me )?advice)\?",
@@ -204,14 +223,20 @@ def retry_saved_reply(patient: dict, aid: str) -> dict:
         a = db.one("SELECT * FROM assessments WHERE id=?", aid)
         reply = db.one("SELECT * FROM assessment_replies WHERE assessment_id=? AND question_id=?",
                        aid, a["current_question_id"])
-        if (a["state"] == "processing" and reply and reply["status"] == "replay_retry"):
+        if a["state"] == "processing" and reply and reply["status"] in ("replay_retry", "queued"):
             return view(aid)
-        if not _replay_failed(a) or not reply or reply["status"] != "failed":
+        if _replay_failed(a) and reply and reply["status"] == "failed":
+            db.run("UPDATE assessment_replies SET status='replay_retry' WHERE id=?", reply["id"])
+            db.run("UPDATE assessments SET state='processing', last_error=NULL, paused_at=NULL, reconnecting=0 WHERE id=?", aid)
+            job_id = core.create_job("assessment_turn", reply["id"])
+            processing = view(aid)
+        elif _pending_retryable_reply(a):
+            db.run("UPDATE assessment_replies SET status='queued' WHERE id=?", reply["id"])
+            db.run("UPDATE assessments SET state='processing', last_error=NULL, paused_at=NULL, reconnecting=0 WHERE id=?", aid)
+            job_id = core.create_job("assessment_turn", reply["id"])
+            processing = view(aid)
+        else:
             raise EngineError("ASSESSMENT_REPLAY_UNRECOVERABLE", "There is no saved reply to retry. Return to Home.")
-        db.run("UPDATE assessment_replies SET status='replay_retry' WHERE id=?", reply["id"])
-        db.run("UPDATE assessments SET state='processing', last_error=NULL, reconnecting=0 WHERE id=?", aid)
-        job_id = core.create_job("assessment_turn", reply["id"])
-        processing = view(aid)
     core.dispatch_job(job_id)
     return processing
 
@@ -259,7 +284,9 @@ def _fail_turn(reply_id: str, why: str) -> None:
                 db.run("UPDATE assessments SET state='failed', last_error=?, reconnecting=0 WHERE id=?",
                        REPLAY_RETRY_FAILED, r["assessment_id"])
         else:
-            db.run("UPDATE assessments SET state='failed', last_error=?, reconnecting=0 WHERE id=?", why, r["assessment_id"])
+            with db.tx():
+                db.run("UPDATE assessment_replies SET status='failed' WHERE id=?", reply_id)
+                db.run("UPDATE assessments SET state='failed', last_error=?, reconnecting=0 WHERE id=?", why, r["assessment_id"])
 
 
 @core.handler("assessment_turn", on_failure=_fail_turn)
@@ -403,10 +430,12 @@ def view(aid: str) -> dict:
                   "plan_status": plan["status"] if plan else ("generating" if not gate else "none")}
     paused = a["state"] == "paused"
     provider_paused = paused and a["paused_at"] is not None
+    can_retry = bool(_replay_failed(a) or _pending_retryable_reply(a))
     return {"assessment_id": aid, "state": "failed" if provider_paused else a["state"], "reconnecting": bool(a["reconnecting"]), "question": question,
             "messages": [{"speaker": m["speaker"], "text": m["text"], "question_id": m["question_id"]} for m in msgs if m["kind"] != "closing"],
             "accepted_replies": a["accepted_replies"], "end_reason": a["end_reason"],
             "closing_text": patient_closing(a["closing_text"]), "result": result,
             "error": a["last_error"] if a["state"] in ("failed", "paused") else None, "paused": paused,
-            "replay_action": ("retry" if _replay_failed(a) else "home"
-                              if (a["last_error"] or "").startswith("ASSESSMENT_REPLAY_UNRECOVERABLE:") else None)}
+            "can_retry": can_retry,
+            "replay_action": ("retry" if can_retry else "home"
+                              if _is_unrecoverable(a) else None)}

@@ -327,9 +327,21 @@ def run_therapy_stage(
     save_record(record_path, updated_record)
 
     output_fn(
-        f"\n[Stage 3] Session {session_num} saved ({len(archive['history'])} turns). "
+        f"\n[Stage 3] Session {session_num} saved ({len(archive['history'])} turns, "
+        f"end_reason={archive.get('end_reason')}). "
         f"StatePatch keys updated: {list(finish_res['state_patch'].keys())}"
     )
+    patch = finish_res.get("state_patch") or {}
+    hw = patch.get("homework_updates") or []
+    if hw:
+        output_fn("  Homework:")
+        for item in hw:
+            output_fn(f"    - {item.get('task')} ({item.get('status')})")
+    topics = patch.get("next_session_topics") or []
+    if topics:
+        output_fn("  Next session topics:")
+        for t in topics:
+            output_fn(f"    - {t}")
     return updated_record
 
 
@@ -378,7 +390,7 @@ def run_pipeline(
     judge_model: Optional[str] = None,
     run_judge: bool = True,
     runs_dir: Path = DEFAULT_RUNS_DIR,
-    max_therapy_turns: int = 50,
+    max_therapy_turns: int = 35,
     force: bool = False,
     input_fn: Callable[[str], str] = input,
     output_fn: Callable[[str], None] = print,
