@@ -65,6 +65,8 @@ When `state = "complete"`: `question` is null, `closing_text` is the interviewer
 | `GET /assessments/current` | – | 200 `AssessmentView` of the latest one, 404 `NONE` |
 | `GET /assessments/{id}` | – | 200 `AssessmentView` (poll every 1.5 s while `processing`) |
 | `POST /assessments/{id}/replies` | `{question_id, text, idempotency_key}` | 202 `AssessmentView` with `state: "processing"`. Same key and text returns the stored view. 409 `REPLY_CONFLICT`, 409 `QUESTION_MISMATCH`, 422 `OUT_OF_SCOPE_CONTENT` (crisis or questionnaire wording: UI opens the safety screen), 422 `INVALID_INPUT` |
+| `POST /assessments/{id}/retry` | – | 202 `AssessmentView` (`processing`). Retries a failed or provider-paused saved reply without retyping (`can_retry: true`). 409 `ASSESSMENT_REPLAY_UNRECOVERABLE` if no recoverable reply exists |
+| `POST /assessments/{id}/resume` | – | 200 `AssessmentView` (resumes a participant-paused assessment) |
 | `POST /assessments/{id}/end` | – | 202 `AssessmentView` (processing, then complete with `stopped_early: true`) |
 
 ## Treatment plan (module 2)
@@ -111,7 +113,12 @@ When `state = "complete"`: `question` is null, `closing_text` is the interviewer
 | `POST /therapy/sessions` | – | 201 `TherapyView` with `state: "preparing"` (a job plans the agenda, 30–60 s live). 403 `PLAN_NOT_READY`, 409 `SESSION_ACTIVE` |
 | `GET /therapy/sessions/{id}` | – | 200 `TherapyView` (poll every 1.5 s while `preparing` or `processing`) |
 | `POST /therapy/sessions/{id}/replies` | `{text, turn_id}` | 202 `TherapyView` (`processing`). Same `turn_id` is idempotent |
+| `POST /therapy/sessions/{id}/retry` | – | 202 `TherapyView` (`preparing` or `processing`). Retries a `failed` session start, patient turn, or finish without losing saved messages (`can_retry: true`). 409 `SESSION_RETRY_UNAVAILABLE` if not failed |
 | `POST /therapy/sessions/{id}/end` | – | 202 `TherapyView`; the session is finished and summarised |
+
+## Health & preflight (public)
+
+`GET /health` → `{ok: true, ready: bool, modes: {assessment, treatment, therapy}, missing_keys: {...}, nice_index: {ready, chroma_indexed, pdf_present}, engine_root: "..."}`
 
 ## Clinician
 

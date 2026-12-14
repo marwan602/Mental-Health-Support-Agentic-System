@@ -14,6 +14,7 @@ from .harness.providers import (
 from .harness.runlog import EventLog
 from .harness.util import ROOT, dump_json, load_json, sha256_obj, write_text_atomically
 from .handoff import CARE_FIELDS, PROTOCOL, build_handoff, checked_context, empty_notes
+from .participation import participation_action
 
 
 EXCLUDED_TOPICS = re.compile(
@@ -28,7 +29,7 @@ BARE_DECLINE = re.compile(
     r"(?:please |can we |let's )?skip(?: (?:it|that|this|this question|that question))?)(?: please)?[.!?]?", re.I)
 BARE_STOP = re.compile(
     r"(?:please )?(?:(?:(?:i (?:want|need|would like) to|can we|could we|let's) )?"
-    r"(?:stop|end (?:the|this) (?:interview|conversation)|pause here)"
+    r"(?:stop|end (?:the|this) (?:interview|conversation))"
     r"(?: (?:here|now|for today))?|i (?:don't|do not) want to continue(?: (?:now|today))?)"
     r"(?:[ ,]+please)?[.!?]?", re.I,
 )
@@ -132,6 +133,34 @@ ROUTINE_THANKS = re.compile(
     r"(?: (?:with me|so clearly|about (?:your |the |those )?[\w -]+))?)?[.!]?", re.I)
 
 
+STOCK_OPENERS = ("it sounds", "it seems", "that sounds", "it makes", "i hear", "thank you", "thanks for")
+ECHO_OPENERS = ("you mentioned", "you said", "you have", "you had", "you find", "you feel", "you are", "you were", "you re")
+
+
+def _first_words(text, n=2):
+    return " ".join(re.sub(r"[^\w' ]+", " ", text.casefold().replace("\u2019", "'")).split()[:n])
+
+
+AMPLIFIERS = re.compile(r"\b(?:overwhelm\w*|heavy|heavier|exhaust\w*|drain\w*|devastat\w*|crush\w*|unbearable|awful|terrible|dreadful|miserable|painful|tough|brutal)\b", re.I)
+
+
+def invents_feeling(acknowledgment, history):
+    """hawen: true when the reflection uses an intensifying feeling word that no patient message contains."""
+    said = " ".join(m["text"] for m in history if m["speaker"] == "patient").casefold()
+    return any(w.group(0).casefold() not in said for w in AMPLIFIERS.finditer(acknowledgment.replace("\u2019", "'")))
+
+
+def repeats_opening(acknowledgment, history):
+    """hawen: true when this acknowledgment would open like one of the last three interviewer turns, or would be a second stock opener."""
+    opening = _first_words(acknowledgment)
+    said = [m["text"] for m in history if m["speaker"] == "interviewer"]
+    if any(_first_words(t) == opening for t in said[-3:]):
+        return True
+    if opening in STOCK_OPENERS and any(_first_words(t) in STOCK_OPENERS for t in said):
+        return True
+    return opening in ECHO_OPENERS and any(_first_words(t) in ECHO_OPENERS for t in said[-5:])
+
+
 def spoken_follow_up(reply, history):
     question = reply["question"].strip()
     acknowledgment = reply["acknowledgment"].strip()
@@ -139,6 +168,8 @@ def spoken_follow_up(reply, history):
         return question
     last_turn = next((m["text"] for m in reversed(history) if m["speaker"] == "interviewer"), "")
     if last_turn.casefold().startswith(acknowledgment.casefold() + " "):
+        return question
+    if repeats_opening(acknowledgment, history) or invents_feeling(acknowledgment, history):
         return question
     return acknowledgment + " " + question
 
@@ -266,12 +297,21 @@ class AwaitingReply(Exception):
     """The host application must supply the next fictional reply."""
 
 
-def interview(folder, name, replies, cfg, assessor, prompts, model, mock, on_finalizing=None):
+REPLAY_MISMATCH = "Replay differs from the saved dialogue. Review the archived attempt."
+
+
+def interview(folder, name, replies, cfg, assessor, prompts, model, mock, on_finalizing=None, committed=None):
     timeout = cfg.get("interactive_timeout_s")
     turn_deadline = monotonic() + timeout if timeout is not None and not mock else None
     folder.mkdir(parents=True, exist_ok=True)
     prior = load_json(folder / "transcript.json") if (folder / "transcript.json").is_file() else []
+    committed = committed or []
+    if cfg.get("recover_displayed_prefix"):
+        prior = committed
+    elif committed:
+        prior = committed + prior[len(committed):]
     history, evidence, asked, decisions = [], [], [], []
+    restored_wording = set()
     coverage = {}
     unrelated_streak = 0
     proposed_plan = None
@@ -297,9 +337,25 @@ def interview(folder, name, replies, cfg, assessor, prompts, model, mock, on_fin
 
     def add(speaker, text, kind):
         row = {"message_id": f"m{len(history)+1:04}", "speaker": speaker, "text": text, "kind": kind}
+        index = len(history)
+        if index < len(committed) and speaker == "interviewer":
+            displayed = committed[index]
+        elif (not mock and kind == "follow_up" and index < len(prior)
+              and prior[index]["kind"] == "follow_up"):
+            # The live provider may regenerate different wording for a question
+            # already shown. Keep that question attached to the patient's reply.
+            displayed = prior[index]
+        else:
+            displayed = None
+        if displayed is not None:
+            require(all(row[key] == displayed[key] for key in ("message_id", "speaker", "kind")),
+                    REPLAY_MISMATCH)
+            if row["text"] != displayed["text"]:
+                restored_wording.add(row["message_id"])
+                log.write("displayed_wording_restored", message_id=row["message_id"])
+                row = displayed
+        require(index >= len(prior) or row == prior[index], REPLAY_MISMATCH)
         history.append(row)
-        require(len(history) > len(prior) or row == prior[len(history) - 1],
-                "Replay differs from the saved dialogue. Review the archived attempt.")
         log.write("message", **row)
         if len(history) >= len(prior):
             save_dialogue(folder, history)
@@ -346,10 +402,17 @@ Otherwise pick an eligible topic still unresolved after the proposed coverage up
 asks to talk about something, follow their lead with one relevant question about that subject. Use
 what the person just described to choose a specific missing detail. For a reported duration, ask about something still
 unknown, such as frequency or course. For a reported impact, ask for a concrete example if it is missing.
+Mark timing as answered when the person gives any onset or duration, including relative phrases such as
+"yesterday", "since the exam" or "for a few weeks"; do not ask about it again.
+If the person says an earlier similar period happened ("sometimes in the past"), prefer one follow-up about it next.
 Use evidence IDs f0001, f0002, etc. in extraction order to cite relevant updates.
-Keep listening_quote null. For a difficult or personally meaningful reply, use acknowledgment for one
-brief response to what the person actually said. Avoid guessing their feelings or agreeing with harsh
-self-judgments. A short factual answer can go straight to the question. Use everyday words and ask
+Keep listening_quote null. When the person shares a meaningful difficulty, acknowledge one concrete detail before shifting topics. Keep the acknowledgment brief and omit it when the question itself naturally shows that you listened or the answer was routine. Do not infer loss, cause, severity, or an emotion. Treat a correction as replacing the earlier fact. If a newly disclosed fact could materially change the assessment, clarify one missing aspect of it before moving to a routine topic, within the allowed planner targets. Distinguish onset, duration, frequency and daily impact. Ask only for the aspect that is missing and avoid broad restarts like asking about overall mood after it was already described. If a prior episode is mentioned, clarify the specific change they reported without labeling it. Use recent wording as a check against recycling question openings. Follow the existing participation and safety routing. If the person misses someone, acknowledge the detail they actually shared;
+do not infer a death, a permanent separation, or ownership of a place. After a new disclosure about
+what is getting harder, prefer a relevant follow-up about that change. For a difficult or personally meaningful reply, use acknowledgment for one
+brief response grounded in one detail the person actually gave. If they say they already answered,
+acknowledge the oversight briefly and use the earlier answer. Use corrections as stated. Compare
+the meaning of the question with the history and ask about a distinct unresolved detail. Avoid
+guessing their feelings or agreeing with harsh self-judgments. A short factual answer can go straight to the question. Use everyday words and ask
 one natural question of at most 25 words
 with exactly one question mark. Avoid question lists, clinical labels, questionnaires and safety screening.
 """
@@ -411,21 +474,34 @@ with exactly one question mark. Avoid question lists, clinical labels, questionn
             system += (
                 "\nIn addition to your usual fields, for ask you may return a wording object "
                 "with acknowledgment and question strings. Acknowledge a difficult or personal reply "
-                "in one brief, specific sentence. A short factual reply can go straight to the question. "
+                "in one brief, specific sentence. A short factual reply can go straight to the question. Use corrections as stated. Check prior answers for the same meaning. If the person already answered, acknowledge the oversight and ask about a distinct missing detail. "
                 "Use everyday words and ask one natural, answerable question "
                 "of at most 25 words with one question mark, in the language of the reply. "
+                "Leave the acknowledgment empty after short or factual answers. Do not begin with 'It sounds' or 'It seems', and do not "
+                "add feelings the person did not say. "
+                "When the person shares a meaningful difficulty, acknowledge one concrete detail before shifting topics. Keep the acknowledgment brief and omit it when the question itself naturally shows that you listened or the answer was routine. Do not infer loss, cause, severity, or an emotion. Treat a correction as replacing the earlier fact. If a newly disclosed fact could materially change the assessment, clarify one missing aspect of it before moving to a routine topic, within the allowed planner targets. Distinguish onset, duration, frequency and daily impact. Ask only for the aspect that is missing and avoid broad restarts like asking about overall mood after it was already described. If a prior episode is mentioned, clarify the specific change they reported without labeling it. Use recent wording as a check against recycling question openings. Follow the existing participation and safety routing. "
                 "If wording is uncertain, omit it. Never include wording for finish."
             )
         if cfg.get("responsive_followups") and role in ("opening_followup", "planner", "conversation"):
             system += (
-                "\nWhen wording a follow-up after distress, self-blame, or a personal difficulty, "
-                "start with one brief, specific acknowledgment. Leave it empty for routine facts. "
-                "Respond to the difficulty in their own account without endorsing a harsh self-judgment. "
-                "When choosing a follow-up, explore a recurring difficulty or its impact before asking "
-                "for the date of a trigger, unless the date would change what you need to understand. "
-                "For example, if someone describes replaying a mistake and blaming themselves, you might "
-                "say 'It sounds hard to keep going over it.' Then ask what happens when they get stuck "
-                "in those thoughts, or how it affects their day. Use simple words and one question."
+                "\nUse everyday language and ask one focused, answerable question. Turns come in different shapes. Choose the one "
+                "that fits this turn. After a factual reply, ask directly. After a meaningful disclosure "
+                "or a difficult topic change, briefly acknowledge one grounded detail when that helps. "
+                "A question that naturally picks up the detail can also be enough. "
+                "When someone says they miss a person, acknowledge what they shared without assuming death, "
+                "permanent separation, or ownership of a place mentioned. When they disclose a new difficulty "
+                "with daily tasks, prefer a follow-up about that difficulty before changing topics. "
+                "Compare the question's meaning with the history and never ask about something already answered. Ask only about a distinct unresolved detail. "
+                "When revisiting a topic to clarify a material ambiguity, make the specific distinction clear. "
+                "If the person says they already told you something, acknowledge the specific oversight, use their "
+                "earlier answer, and move to an unresolved detail. Use corrected facts. "
+                "If the person says the interview is too much, keep the question simple and respect their "
+                "participation choices under the existing workflow. "
+                "If an earlier similar period is relevant, ask about a distinct missing detail only. Do not parrot the person back. Avoid repeating recent acknowledgment patterns. Never begin with these hollow openers "
+                "such as 'It sounds', 'That sounds', 'It seems', 'It makes sense', 'I hear you', or "
+                "'Thank you for sharing'. Respect reported detail and do not add feelings they did not say. Do not add frequencies or causal links the person "
+                "did not provide. Do not endorse harsh self-judgments."
+                " When the person shares a meaningful difficulty, acknowledge one concrete detail before shifting topics. Keep the acknowledgment brief and omit it when the question itself naturally shows that you listened or the answer was routine. Do not infer loss, cause, severity, or an emotion. Treat a correction as replacing the earlier fact. If a newly disclosed fact could materially change the assessment, clarify one missing aspect of it before moving to a routine topic, within the allowed planner targets. Distinguish onset, duration, frequency and daily impact. Ask only for the aspect that is missing and avoid broad restarts like asking about overall mood after it was already described. If a prior episode is mentioned, clarify the specific change they reported without labeling it. Use recent wording as a check against recycling question openings. Follow the existing participation and safety routing."
             )
         payload = {**payload, "scope": scope}
         log.write("agent_input", role=role, input=payload)
@@ -577,20 +653,22 @@ with exactly one question mark. Avoid question lists, clinical labels, questionn
                     and obj["stop_quote"] in reply["text"]), "Use a verbatim stop request or null.")
 
         normalized = reply["text"].strip().replace("’", "'")
+        action = participation_action(reply["text"])
         limit = None
         if pending_topic:
-            if BARE_DECLINE.fullmatch(normalized):
+            if action == "skip" or BARE_DECLINE.fullmatch(normalized):
                 limit = "declined"
             elif BARE_UNKNOWN.fullmatch(normalized):
                 limit = "unknown"
-        if cfg.get("local_bare_stop") and BARE_STOP.fullmatch(normalized):
+        if action == "stop" or (cfg.get("local_bare_stop") and BARE_STOP.fullmatch(normalized)):
             updates = {"updates": [], "coverage_updates": [], "reply_route": "engaged",
                        "stop_quote": reply["text"]}
             check(updates)
             log.write("local_stop_extraction", role="extractor", message_id=reply["message_id"])
-        elif limit:
-            updates = {"updates": [], "coverage_updates": [{"topic": pending_topic, "status": limit,
-                       "quote": reply["text"]}], "reply_route": "engaged", "stop_quote": None}
+        elif action == "skip" or limit:
+            coverage_updates = [{"topic": pending_topic, "status": limit, "quote": reply["text"]}] if limit else []
+            updates = {"updates": [], "coverage_updates": coverage_updates,
+                       "reply_route": "engaged", "stop_quote": None}
             log.write("participation_limit", message_id=reply["message_id"], topic=pending_topic, status=limit)
         else:
             payload = {"history": history, "evidence": evidence,
@@ -629,6 +707,10 @@ with exactly one question mark. Avoid question lists, clinical labels, questionn
         question_id = history[-1]["message_id"]
         if question_id not in replies:
             raise AwaitingReply()
+        # A regenerated target may belong to different wording. Extract from the actual
+        # question and answer without using the regenerated target as a coverage shortcut.
+        if question_id in restored_wording:
+            pending_topic = None
         return extract(add("patient", replies[question_id], "answer"), pending_topic)
 
     def known_findings(ids):
@@ -647,6 +729,7 @@ with exactly one question mark. Avoid question lists, clinical labels, questionn
             require(obj["topic"] in eligible, "Select an eligible topic. Answered, unknown, declined and deferred topics are blocked.")
             require(not EXCLUDED_TOPICS.search(obj["topic"] + " " + obj["information_goal"]), "Choose an in-scope topic.")
         else:
+            require(participation_action(history[-1]["text"]) != "skip", "Continue on a different eligible topic after a skip.")
             require(obj["action"] == "finish" and obj["topic"] is None and obj["information_goal"] is None,
                     "Finish requires null topic and goal.")
             require(obj["evidence_ids"] or not evidence, "Identify the finding(s) relevant to your finish decision.")
@@ -763,7 +846,13 @@ with exactly one question mark. Avoid question lists, clinical labels, questionn
                 continue
             followups += 1
             spoken = spoken_follow_up(message, history)
-            add("interviewer", spoken, "follow_up")
+            if participation_action(history[-1]["text"]) == "skip":
+                spoken = "We can skip that topic. " + message["question"].strip()
+            question = add("interviewer", spoken, "follow_up")
+            if question["message_id"] in restored_wording:
+                asked.pop()
+                decisions[-1]["delivery"] = "restored_displayed_question"
+                dump_json(folder / "planner_decisions.json", decisions)
             stop = respond(target["topic"])
         else:
             end_reason = "planner_attempt_budget"

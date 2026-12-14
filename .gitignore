@@ -3,6 +3,8 @@ __pycache__/
 *.egg-info/
 build/
 dist/
+!finalized-diagnosis-modules/frontend/dist/
+!finalized-diagnosis-modules/frontend/dist/**
 .venv/
 .env
 .env.*

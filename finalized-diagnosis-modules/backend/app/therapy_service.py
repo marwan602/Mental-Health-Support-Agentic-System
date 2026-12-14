@@ -132,6 +132,48 @@ def reply(patient: dict, sid: str, text: str, turn_id: str) -> dict:
     return view(patient, sid)
 
 
+def _ensure_alive(sid: str, s, ad, exclude_message_id: int | None = None) -> bool:
+    """Rehydrate a live TherapySession from saved DB history after a server restart instead of closing it."""
+    if ad.alive(s["engine_ref"]):
+        return True
+    restore_fn = getattr(ad, "restore", None)
+    if not restore_fn or not s["engine_ref"]:
+        return False
+    agenda = db.jload(s["agenda_json"])
+    if not agenda:
+        return False
+    record = core.patient_record(s["patient_id"])
+    config.engine_paths()
+    from integration.patient_record import build_previous_session_summary
+    previous = build_previous_session_summary(record) if record.get("sessions") else ""
+    history = [h for h in _history(sid) if exclude_message_id is None or h["id"] != exclude_message_id]
+    return bool(restore_fn(s["engine_ref"], record, previous, agenda, history))
+
+
+def retry(patient: dict, sid: str) -> dict:
+    """Recover a failed therapy session without losing the saved patient turn."""
+    owned(patient, sid)
+    with db.tx():
+        s = db.one("SELECT * FROM therapy_sessions WHERE id=?", sid)
+        if s["state"] in ("preparing", "processing"):
+            return _view(s)
+        if s["state"] != "failed":
+            raise EngineError("SESSION_RETRY_UNAVAILABLE", "This session does not need a retry.")
+        msgs = db.q("SELECT * FROM therapy_messages WHERE session_id=? ORDER BY seq", sid)
+        if not msgs:
+            db.run("UPDATE therapy_sessions SET state='preparing', error=NULL, reconnecting=0 WHERE id=?", sid)
+            job_id = core.create_job("therapy_start", sid)
+        elif msgs[-1]["speaker"] == "patient":
+            db.run("UPDATE therapy_sessions SET state='processing', error=NULL, reconnecting=0 WHERE id=?", sid)
+            job_id = core.create_job("therapy_turn", str(msgs[-1]["id"]))
+        else:
+            db.run("UPDATE therapy_sessions SET state='processing', error=NULL, reconnecting=0 WHERE id=?", sid)
+            job_id = core.create_job("therapy_end", sid)
+        out = _view(db.one("SELECT * FROM therapy_sessions WHERE id=?", sid))
+    core.dispatch_job(job_id)
+    return out
+
+
 @core.handler("therapy_turn", on_failure=_fail_by_message)
 def run_turn(message_id: str) -> None:
     m = db.one("SELECT * FROM therapy_messages WHERE id=?", int(message_id))
@@ -142,7 +184,7 @@ def run_turn(message_id: str) -> None:
     if db.one("SELECT 1 FROM therapy_messages WHERE session_id=? AND seq>? AND speaker='therapist'", sid, m["seq"]):
         return                                          # already answered (job re-run after a restart)
     ad = core.adapter("therapy")
-    if not ad.alive(s["engine_ref"]):
+    if not _ensure_alive(sid, s, ad, exclude_message_id=m["id"]):
         return interrupt(sid)
     history = _history(sid)
     try:
@@ -201,7 +243,7 @@ def finish(sid: str) -> None:
     if not db.one("SELECT 1 FROM therapy_messages WHERE session_id=? AND speaker='patient'", sid):
         return _close_empty(sid, s)
     ad = core.adapter("therapy")
-    if not ad.alive(s["engine_ref"]):
+    if not _ensure_alive(sid, s, ad):
         return interrupt(sid)
     record = core.patient_record(s["patient_id"])
     history = _history(sid)
@@ -262,6 +304,7 @@ def _view(s) -> dict:
             "phase": s["phase"] or "check_in", "messages": [{"speaker": m["speaker"], "text": m["text"]} for m in msgs],
             "practice_card": {"title": s["practice_card"]} if s["practice_card"] else None,
             "summary": db.jload(s["summary_json"]), "error": s["error"] if s["state"] == "failed" else None,
+            "can_retry": s["state"] == "failed",
             "safety_triggered": any(db.jload(m["meta_json"], {}).get("safety") for m in msgs),
             "feedback": (lambda r: {"rating": r["rating"], "note": r["note"]} if r else None)(db.one("SELECT rating, note FROM session_feedback WHERE session_id=?", s["id"]))}
 

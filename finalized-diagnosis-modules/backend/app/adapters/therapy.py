@@ -109,6 +109,9 @@ class FixtureTherapy:
     def alive(self, ref) -> bool:
         return True
 
+    def restore(self, ref, record, previous_summary, agenda, history) -> bool:
+        return True
+
 
 class EngineTherapy:
     mode = "live"
@@ -137,6 +140,8 @@ class EngineTherapy:
             extra = {}
             if config.env_model("HAWEN_THERAPY_NVIDIA_MODEL"):
                 extra["nvidia_model"] = config.env_model("HAWEN_THERAPY_NVIDIA_MODEL")
+            if config.env_model("HAWEN_THERAPY_REASONING_MODEL"):
+                extra["reasoning_model"] = config.env_model("HAWEN_THERAPY_REASONING_MODEL")
             if config.env_model("HAWEN_THERAPY_GEMMA_MODEL"):
                 extra["gemma_model"] = config.env_model("HAWEN_THERAPY_GEMMA_MODEL")
             session = TherapySession(record, previous_session_summary=previous_summary or None, **extra)
@@ -185,6 +190,25 @@ class EngineTherapy:
 
     def alive(self, ref) -> bool:
         return ref in self.sessions
+
+    def restore(self, ref, record, previous_summary, agenda, history) -> bool:
+        if not ref or not agenda:
+            return False
+        from integration.therapy_runner import TherapySession
+        try:
+            extra = {}
+            if config.env_model("HAWEN_THERAPY_NVIDIA_MODEL"):
+                extra["nvidia_model"] = config.env_model("HAWEN_THERAPY_NVIDIA_MODEL")
+            if config.env_model("HAWEN_THERAPY_REASONING_MODEL"):
+                extra["reasoning_model"] = config.env_model("HAWEN_THERAPY_REASONING_MODEL")
+            if config.env_model("HAWEN_THERAPY_GEMMA_MODEL"):
+                extra["gemma_model"] = config.env_model("HAWEN_THERAPY_GEMMA_MODEL")
+            session = TherapySession(record, previous_session_summary=previous_summary or None, **extra)
+            session.restore_from_history(agenda, history)
+            self.sessions[ref] = session
+            return True
+        except Exception:  # noqa: BLE001
+            return False
 
 
 def build(mode: str):

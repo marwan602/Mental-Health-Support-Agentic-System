@@ -60,7 +60,10 @@
     "source_dataset": "AlexanderStreet_CBT_25",
     "source_transcript_id": "1000699481",
     "source_transcript_file": "1000699481.txt",
-    "saved_transcript_path": "Datasets/AlexanderStreet_CBT_25/transcripts/as_cbt_01_1000699481.txt"
+    "saved_transcript_path": "Datasets/AlexanderStreet_CBT_25/transcripts/as_cbt_01_1000699481.txt",
+    "guardedness_level": "Moderate (somewhat hesitant at first, opens up once rapport is established)",
+    "openness_level": "Low (keeps answers brief and surface-level unless gently drawn out)",
+    "resistance_level": "Low (generally receptive to therapist guidance while still hedging with real-life difficulty)"
   },
   "as_cbt_02_1003221182": {
     "id": "as_cbt_02_1003221182",
@@ -119,7 +122,10 @@
     "source_dataset": "AlexanderStreet_CBT_25",
     "source_transcript_id": "1003221182",
     "source_transcript_file": "1003221182.txt",
-    "saved_transcript_path": "Datasets/AlexanderStreet_CBT_25/transcripts/as_cbt_02_1003221182.txt"
+    "saved_transcript_path": "Datasets/AlexanderStreet_CBT_25/transcripts/as_cbt_02_1003221182.txt",
+    "guardedness_level": "Moderate (somewhat hesitant at first, opens up once rapport is established)",
+    "openness_level": "Moderate (shares real-life details when asked specific, grounded questions)",
+    "resistance_level": "Low (generally receptive to therapist guidance while still hedging with real-life difficulty)"
   },
   "as_cbt_03_1000341223": {
     "id": "as_cbt_03_1000341223",
@@ -182,7 +188,10 @@
     "source_dataset": "AlexanderStreet_CBT_25",
     "source_transcript_id": "1000341223",
     "source_transcript_file": "1000341223.txt",
-    "saved_transcript_path": "Datasets/AlexanderStreet_CBT_25/transcripts/as_cbt_03_1000341223.txt"
+    "saved_transcript_path": "Datasets/AlexanderStreet_CBT_25/transcripts/as_cbt_03_1000341223.txt",
+    "guardedness_level": "Moderate (somewhat hesitant at first, opens up once rapport is established)",
+    "openness_level": "Moderate (shares real-life details when asked specific, grounded questions)",
+    "resistance_level": "Low (generally receptive to therapist guidance while still hedging with real-life difficulty)"
   },
   "as_cbt_04_1000341224": {
     "id": "as_cbt_04_1000341224",
@@ -241,7 +250,10 @@
     "source_dataset": "AlexanderStreet_CBT_25",
     "source_transcript_id": "1000341224",
     "source_transcript_file": "1000341224.txt",
-    "saved_transcript_path": "Datasets/AlexanderStreet_CBT_25/transcripts/as_cbt_04_1000341224.txt"
+    "saved_transcript_path": "Datasets/AlexanderStreet_CBT_25/transcripts/as_cbt_04_1000341224.txt",
+    "guardedness_level": "Moderate (somewhat hesitant at first, opens up once rapport is established)",
+    "openness_level": "Moderate (shares real-life details when asked specific, grounded questions)",
+    "resistance_level": "Low (generally receptive to therapist guidance while still hedging with real-life difficulty)"
   },
   "as_cbt_05_1003269452": {
     "id": "as_cbt_05_1003269452",
@@ -304,7 +316,10 @@
     "source_dataset": "AlexanderStreet_CBT_25",
     "source_transcript_id": "1003269452",
     "source_transcript_file": "1003269452.txt",
-    "saved_transcript_path": "Datasets/AlexanderStreet_CBT_25/transcripts/as_cbt_05_1003269452.txt"
+    "saved_transcript_path": "Datasets/AlexanderStreet_CBT_25/transcripts/as_cbt_05_1003269452.txt",
+    "guardedness_level": "Low (readily shares thoughts and concrete events from the start)",
+    "openness_level": "Moderate (shares real-life details when asked specific, grounded questions)",
+    "resistance_level": "Moderate (questions suggestions or expresses realistic doubt at first, then gradually considers a modest step)"
   },
   "as_cbt_06_1003269451": {
     "id": "as_cbt_06_1003269451",
@@ -367,7 +382,10 @@
     "source_dataset": "AlexanderStreet_CBT_25",
     "source_transcript_id": "1003269451",
     "source_transcript_file": "1003269451.txt",
-    "saved_transcript_path": "Datasets/AlexanderStreet_CBT_25/transcripts/as_cbt_06_1003269451.txt"
+    "saved_transcript_path": "Datasets/AlexanderStreet_CBT_25/transcripts/as_cbt_06_1003269451.txt",
+    "guardedness_level": "Low (readily shares thoughts and concrete events from the start)",
+    "openness_level": "Moderate (shares real-life details when asked specific, grounded questions)",
+    "resistance_level": "Moderate (questions suggestions or expresses realistic doubt at first, then gradually considers a modest step)"
   },
   "as_cbt_07_1003269459": {
     "id": "as_cbt_07_1003269459",
@@ -430,7 +448,10 @@
     "source_dataset": "AlexanderStreet_CBT_25",
     "source_transcript_id": "1003269459",
     "source_transcript_file": "1003269459.txt",
-    "saved_transcript_path": "Datasets/AlexanderStreet_CBT_25/transcripts/as_cbt_07_1003269459.txt"
+    "saved_transcript_path": "Datasets/AlexanderStreet_CBT_25/transcripts/as_cbt_07_1003269459.txt",
+    "guardedness_level": "Low (readily shares thoughts and concrete events from the start)",
+    "openness_level": "Moderate (shares real-life details when asked specific, grounded questions)",
+    "resistance_level": "Low (generally receptive to therapist guidance while still hedging with real-life difficulty)"
   },
   "as_cbt_09_1003269460": {
     "id": "as_cbt_09_1003269460",
@@ -493,7 +514,10 @@
     "source_dataset": "AlexanderStreet_CBT_25",
     "source_transcript_id": "1003269460",
     "source_transcript_file": "1003269460.txt",
-    "saved_transcript_path": "Datasets/AlexanderStreet_CBT_25/transcripts/as_cbt_09_1003269460.txt"
+    "saved_transcript_path": "Datasets/AlexanderStreet_CBT_25/transcripts/as_cbt_09_1003269460.txt",
+    "guardedness_level": "Moderate (somewhat hesitant at first, opens up once rapport is established)",
+    "openness_level": "Low (keeps answers brief and surface-level unless gently drawn out)",
+    "resistance_level": "Low (generally receptive to therapist guidance while still hedging with real-life difficulty)"
   },
   "as_cbt_10_1003269472": {
     "id": "as_cbt_10_1003269472",
@@ -556,7 +580,10 @@
     "source_dataset": "AlexanderStreet_CBT_25",
     "source_transcript_id": "1003269472",
     "source_transcript_file": "1003269472.txt",
-    "saved_transcript_path": "Datasets/AlexanderStreet_CBT_25/transcripts/as_cbt_10_1003269472.txt"
+    "saved_transcript_path": "Datasets/AlexanderStreet_CBT_25/transcripts/as_cbt_10_1003269472.txt",
+    "guardedness_level": "Moderate (somewhat hesitant at first, opens up once rapport is established)",
+    "openness_level": "Low (keeps answers brief and surface-level unless gently drawn out)",
+    "resistance_level": "Low (generally receptive to therapist guidance while still hedging with real-life difficulty)"
   },
   "as_cbt_11_1003269456": {
     "id": "as_cbt_11_1003269456",
@@ -615,7 +642,10 @@
     "source_dataset": "AlexanderStreet_CBT_25",
     "source_transcript_id": "1003269456",
     "source_transcript_file": "1003269456.txt",
-    "saved_transcript_path": "Datasets/AlexanderStreet_CBT_25/transcripts/as_cbt_11_1003269456.txt"
+    "saved_transcript_path": "Datasets/AlexanderStreet_CBT_25/transcripts/as_cbt_11_1003269456.txt",
+    "guardedness_level": "Low (readily shares thoughts and concrete events from the start)",
+    "openness_level": "Low (keeps answers brief and surface-level unless gently drawn out)",
+    "resistance_level": "Low (generally receptive to therapist guidance while still hedging with real-life difficulty)"
   },
   "as_cbt_12_1003269457": {
     "id": "as_cbt_12_1003269457",
@@ -674,7 +704,10 @@
     "source_dataset": "AlexanderStreet_CBT_25",
     "source_transcript_id": "1003269457",
     "source_transcript_file": "1003269457.txt",
-    "saved_transcript_path": "Datasets/AlexanderStreet_CBT_25/transcripts/as_cbt_12_1003269457.txt"
+    "saved_transcript_path": "Datasets/AlexanderStreet_CBT_25/transcripts/as_cbt_12_1003269457.txt",
+    "guardedness_level": "Moderate (somewhat hesitant at first, opens up once rapport is established)",
+    "openness_level": "High (shares personal anecdotes and feelings fairly openly once engaged)",
+    "resistance_level": "Moderate (questions suggestions or expresses realistic doubt at first, then gradually considers a modest step)"
   },
   "as_cbt_13_1003269453": {
     "id": "as_cbt_13_1003269453",
@@ -737,7 +770,10 @@
     "source_dataset": "AlexanderStreet_CBT_25",
     "source_transcript_id": "1003269453",
     "source_transcript_file": "1003269453.txt",
-    "saved_transcript_path": "Datasets/AlexanderStreet_CBT_25/transcripts/as_cbt_13_1003269453.txt"
+    "saved_transcript_path": "Datasets/AlexanderStreet_CBT_25/transcripts/as_cbt_13_1003269453.txt",
+    "guardedness_level": "Low (readily shares thoughts and concrete events from the start)",
+    "openness_level": "Low (keeps answers brief and surface-level unless gently drawn out)",
+    "resistance_level": "Moderate (questions suggestions or expresses realistic doubt at first, then gradually considers a modest step)"
   },
   "as_cbt_14_1003269469": {
     "id": "as_cbt_14_1003269469",
@@ -796,7 +832,10 @@
     "source_dataset": "AlexanderStreet_CBT_25",
     "source_transcript_id": "1003269469",
     "source_transcript_file": "1003269469.txt",
-    "saved_transcript_path": "Datasets/AlexanderStreet_CBT_25/transcripts/as_cbt_14_1003269469.txt"
+    "saved_transcript_path": "Datasets/AlexanderStreet_CBT_25/transcripts/as_cbt_14_1003269469.txt",
+    "guardedness_level": "High (slow to open up, brief/hesitant early turns, needs attuned trust-building)",
+    "openness_level": "Low (keeps answers brief and surface-level unless gently drawn out)",
+    "resistance_level": "Low (generally receptive to therapist guidance while still hedging with real-life difficulty)"
   },
   "as_cbt_15_1003269470": {
     "id": "as_cbt_15_1003269470",
@@ -859,7 +898,10 @@
     "source_dataset": "AlexanderStreet_CBT_25",
     "source_transcript_id": "1003269470",
     "source_transcript_file": "1003269470.txt",
-    "saved_transcript_path": "Datasets/AlexanderStreet_CBT_25/transcripts/as_cbt_15_1003269470.txt"
+    "saved_transcript_path": "Datasets/AlexanderStreet_CBT_25/transcripts/as_cbt_15_1003269470.txt",
+    "guardedness_level": "High (slow to open up, brief/hesitant early turns, needs attuned trust-building)",
+    "openness_level": "Moderate (shares real-life details when asked specific, grounded questions)",
+    "resistance_level": "Low (generally receptive to therapist guidance while still hedging with real-life difficulty)"
   },
   "as_cbt_19_1003269461": {
     "id": "as_cbt_19_1003269461",
@@ -922,7 +964,10 @@
     "source_dataset": "AlexanderStreet_CBT_25",
     "source_transcript_id": "1003269461",
     "source_transcript_file": "1003269461.txt",
-    "saved_transcript_path": "Datasets/AlexanderStreet_CBT_25/transcripts/as_cbt_19_1003269461.txt"
+    "saved_transcript_path": "Datasets/AlexanderStreet_CBT_25/transcripts/as_cbt_19_1003269461.txt",
+    "guardedness_level": "Moderate (somewhat hesitant at first, opens up once rapport is established)",
+    "openness_level": "High (shares personal anecdotes and feelings fairly openly once engaged)",
+    "resistance_level": "Low (generally receptive to therapist guidance while still hedging with real-life difficulty)"
   },
   "as_cbt_20_1003269454": {
     "id": "as_cbt_20_1003269454",
@@ -981,7 +1026,10 @@
     "source_dataset": "AlexanderStreet_CBT_25",
     "source_transcript_id": "1003269454",
     "source_transcript_file": "1003269454.txt",
-    "saved_transcript_path": "Datasets/AlexanderStreet_CBT_25/transcripts/as_cbt_20_1003269454.txt"
+    "saved_transcript_path": "Datasets/AlexanderStreet_CBT_25/transcripts/as_cbt_20_1003269454.txt",
+    "guardedness_level": "Moderate (somewhat hesitant at first, opens up once rapport is established)",
+    "openness_level": "Moderate (shares real-life details when asked specific, grounded questions)",
+    "resistance_level": "Low (generally receptive to therapist guidance while still hedging with real-life difficulty)"
   },
   "as_cbt_21_1003269463": {
     "id": "as_cbt_21_1003269463",
@@ -1044,7 +1092,10 @@
     "source_dataset": "AlexanderStreet_CBT_25",
     "source_transcript_id": "1003269463",
     "source_transcript_file": "1003269463.txt",
-    "saved_transcript_path": "Datasets/AlexanderStreet_CBT_25/transcripts/as_cbt_21_1003269463.txt"
+    "saved_transcript_path": "Datasets/AlexanderStreet_CBT_25/transcripts/as_cbt_21_1003269463.txt",
+    "guardedness_level": "Low (readily shares thoughts and concrete events from the start)",
+    "openness_level": "High (shares personal anecdotes and feelings fairly openly once engaged)",
+    "resistance_level": "Low (generally receptive to therapist guidance while still hedging with real-life difficulty)"
   },
   "as_cbt_22_1003269464": {
     "id": "as_cbt_22_1003269464",
@@ -1103,7 +1154,10 @@
     "source_dataset": "AlexanderStreet_CBT_25",
     "source_transcript_id": "1003269464",
     "source_transcript_file": "1003269464.txt",
-    "saved_transcript_path": "Datasets/AlexanderStreet_CBT_25/transcripts/as_cbt_22_1003269464.txt"
+    "saved_transcript_path": "Datasets/AlexanderStreet_CBT_25/transcripts/as_cbt_22_1003269464.txt",
+    "guardedness_level": "Moderate (somewhat hesitant at first, opens up once rapport is established)",
+    "openness_level": "High (shares personal anecdotes and feelings fairly openly once engaged)",
+    "resistance_level": "Low (generally receptive to therapist guidance while still hedging with real-life difficulty)"
   },
   "as_cbt_23_1003269465": {
     "id": "as_cbt_23_1003269465",
@@ -1162,7 +1216,10 @@
     "source_dataset": "AlexanderStreet_CBT_25",
     "source_transcript_id": "1003269465",
     "source_transcript_file": "1003269465.txt",
-    "saved_transcript_path": "Datasets/AlexanderStreet_CBT_25/transcripts/as_cbt_23_1003269465.txt"
+    "saved_transcript_path": "Datasets/AlexanderStreet_CBT_25/transcripts/as_cbt_23_1003269465.txt",
+    "guardedness_level": "Moderate (somewhat hesitant at first, opens up once rapport is established)",
+    "openness_level": "High (shares personal anecdotes and feelings fairly openly once engaged)",
+    "resistance_level": "Low (generally receptive to therapist guidance while still hedging with real-life difficulty)"
   },
   "as_cbt_24_1003269466": {
     "id": "as_cbt_24_1003269466",
@@ -1221,7 +1278,10 @@
     "source_dataset": "AlexanderStreet_CBT_25",
     "source_transcript_id": "1003269466",
     "source_transcript_file": "1003269466.txt",
-    "saved_transcript_path": "Datasets/AlexanderStreet_CBT_25/transcripts/as_cbt_24_1003269466.txt"
+    "saved_transcript_path": "Datasets/AlexanderStreet_CBT_25/transcripts/as_cbt_24_1003269466.txt",
+    "guardedness_level": "Moderate (somewhat hesitant at first, opens up once rapport is established)",
+    "openness_level": "Moderate (shares real-life details when asked specific, grounded questions)",
+    "resistance_level": "Low (generally receptive to therapist guidance while still hedging with real-life difficulty)"
   },
   "as_cbt_25_1003269467": {
     "id": "as_cbt_25_1003269467",
@@ -1276,7 +1336,10 @@
     "source_dataset": "AlexanderStreet_CBT_25",
     "source_transcript_id": "1003269467",
     "source_transcript_file": "1003269467.txt",
-    "saved_transcript_path": "Datasets/AlexanderStreet_CBT_25/transcripts/as_cbt_25_1003269467.txt"
+    "saved_transcript_path": "Datasets/AlexanderStreet_CBT_25/transcripts/as_cbt_25_1003269467.txt",
+    "guardedness_level": "Moderate (somewhat hesitant at first, opens up once rapport is established)",
+    "openness_level": "Moderate (shares real-life details when asked specific, grounded questions)",
+    "resistance_level": "Low (generally receptive to therapist guidance while still hedging with real-life difficulty)"
   },
   "as_cbt_26_1001115131": {
     "id": "as_cbt_26_1001115131",
@@ -1339,7 +1402,10 @@
     "source_dataset": "AlexanderStreet_CBT_25",
     "source_transcript_id": "1001115131",
     "source_transcript_file": "1001115131.txt",
-    "saved_transcript_path": "Datasets/AlexanderStreet_CBT_25/transcripts/as_cbt_26_1001115131.txt"
+    "saved_transcript_path": "Datasets/AlexanderStreet_CBT_25/transcripts/as_cbt_26_1001115131.txt",
+    "guardedness_level": "High (slow to open up, brief/hesitant early turns, needs attuned trust-building)",
+    "openness_level": "High (shares personal anecdotes and feelings fairly openly once engaged)",
+    "resistance_level": "Moderate (questions suggestions or expresses realistic doubt at first, then gradually considers a modest step)"
   },
   "as_cbt_27_1000840069": {
     "id": "as_cbt_27_1000840069",
@@ -1406,7 +1472,10 @@
     "source_dataset": "AlexanderStreet_CBT_25",
     "source_transcript_id": "1000840069",
     "source_transcript_file": "1000840069.txt",
-    "saved_transcript_path": "Datasets/AlexanderStreet_CBT_25/transcripts/as_cbt_27_1000840069.txt"
+    "saved_transcript_path": "Datasets/AlexanderStreet_CBT_25/transcripts/as_cbt_27_1000840069.txt",
+    "guardedness_level": "Moderate (somewhat hesitant at first, opens up once rapport is established)",
+    "openness_level": "High (shares personal anecdotes and feelings fairly openly once engaged)",
+    "resistance_level": "Moderate (questions suggestions or expresses realistic doubt at first, then gradually considers a modest step)"
   },
   "as_cbt_28_1001158872": {
     "id": "as_cbt_28_1001158872",
@@ -1469,7 +1538,10 @@
     "source_dataset": "AlexanderStreet_CBT_25",
     "source_transcript_id": "1001158872",
     "source_transcript_file": "1001158872.txt",
-    "saved_transcript_path": "Datasets/AlexanderStreet_CBT_25/transcripts/as_cbt_28_1001158872.txt"
+    "saved_transcript_path": "Datasets/AlexanderStreet_CBT_25/transcripts/as_cbt_28_1001158872.txt",
+    "guardedness_level": "Moderate (somewhat hesitant at first, opens up once rapport is established)",
+    "openness_level": "Moderate (shares real-life details when asked specific, grounded questions)",
+    "resistance_level": "Moderate (questions suggestions or expresses realistic doubt at first, then gradually considers a modest step)"
   },
   "as_cbt_29_1001158870": {
     "id": "as_cbt_29_1001158870",
@@ -1532,6 +1604,9 @@
     "source_dataset": "AlexanderStreet_CBT_25",
     "source_transcript_id": "1001158870",
     "source_transcript_file": "1001158870.txt",
-    "saved_transcript_path": "Datasets/AlexanderStreet_CBT_25/transcripts/as_cbt_29_1001158870.txt"
+    "saved_transcript_path": "Datasets/AlexanderStreet_CBT_25/transcripts/as_cbt_29_1001158870.txt",
+    "guardedness_level": "Moderate (somewhat hesitant at first, opens up once rapport is established)",
+    "openness_level": "High (shares personal anecdotes and feelings fairly openly once engaged)",
+    "resistance_level": "High (frequently pushes back with 'yeah, but' friction, skeptical of reframes/homework, only agrees to tiny practical steps)"
   }
 }

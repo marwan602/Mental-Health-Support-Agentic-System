@@ -36,17 +36,19 @@ from .patient_record import (
 warnings.filterwarnings("ignore", message=".*Both GOOGLE_API_KEY and GEMINI_API_KEY are set.*")
 
 NVIDIA_MODEL = "nvidia/nemotron-3.5-lightning-30b-a3b"
+REASONING_MODEL = os.environ.get("THERAPY_REASONING_MODEL", "").strip() or NVIDIA_MODEL
 GEMMA_MODEL = "gemma-4-26b-a4b-it"
 DEFAULT_THERAPY_DIR = REPO_ROOT / "Therapy"
 SUMMARY_INTERVAL_TURNS = 8
+INTERVENTION_NUDGE_TURNS = 8
 
 ROLES: dict[str, dict[str, Any]] = {
-    "planner":       {"model": NVIDIA_MODEL, "thinking": False, "budget": 0,   "answer": 1800, "temp": 0.4},
-    "delivery":      {"model": NVIDIA_MODEL, "thinking": False, "budget": 0,   "answer": 800,  "temp": 0.3},
-    "reasoning":     {"model": NVIDIA_MODEL, "thinking": True,  "budget": 384, "answer": 600,  "temp": 0.6},
-    "summary":       {"model": NVIDIA_MODEL, "thinking": False, "budget": 0,   "answer": 300,  "temp": 0.2},
-    "state_updater": {"model": NVIDIA_MODEL, "thinking": False, "budget": 0,   "answer": 2048, "temp": 0.2},
-    "therapist":     {"model": GEMMA_MODEL,  "thinking": False, "budget": 0,   "answer": 512,  "temp": 0.7},
+    "planner":       {"model": NVIDIA_MODEL,    "thinking": False, "budget": 0,   "answer": 1800, "temp": 0.4},
+    "delivery":      {"model": NVIDIA_MODEL,    "thinking": False, "budget": 0,   "answer": 800,  "temp": 0.3},
+    "reasoning":     {"model": REASONING_MODEL, "thinking": True,  "budget": 384, "answer": 600,  "temp": 0.2},
+    "summary":       {"model": NVIDIA_MODEL,    "thinking": False, "budget": 0,   "answer": 300,  "temp": 0.2},
+    "state_updater": {"model": NVIDIA_MODEL,    "thinking": False, "budget": 0,   "answer": 2048, "temp": 0.2},
+    "therapist":     {"model": GEMMA_MODEL,     "thinking": False, "budget": 0,   "answer": 512,  "temp": 0.7},
 }
 
 _CLIENT_CACHE: dict[tuple[str, str], Any] = {}
@@ -63,13 +65,23 @@ def _sync_google_api_key() -> str:
 
 
 def _get_nvidia_client(role: str = "planner", model_name: str = NVIDIA_MODEL) -> ChatNVIDIA:
-    cfg = ROLES.get(role, ROLES["planner"])
-    cache_key = (role, model_name)
+    cfg = dict(ROLES.get(role, ROLES["planner"]))
+    if role == "reasoning":
+        env_think = os.environ.get("THERAPY_REASONING_THINKING", "").strip().lower()
+        if env_think in ("0", "false", "no", "off"):
+            cfg["thinking"] = False
+            cfg["budget"] = 0
+        elif env_think in ("1", "true", "yes", "on"):
+            cfg["thinking"] = True
+        env_budget = os.environ.get("THERAPY_REASONING_BUDGET", "").strip()
+        if env_budget.isdigit():
+            cfg["budget"] = int(env_budget)
+    cache_key = (role, model_name, bool(cfg["thinking"]), int(cfg["budget"]))
     if cache_key not in _CLIENT_CACHE:
         if not os.environ.get("NVIDIA_API_KEY", "").strip():
             raise RuntimeError("NVIDIA_API_KEY must be set for Therapy infrastructure agents.")
         kw: dict[str, Any] = {"chat_template_kwargs": {"enable_thinking": cfg["thinking"]}}
-        if cfg["thinking"]:
+        if cfg["thinking"] and cfg["budget"] > 0:
             kw["reasoning_budget"] = cfg["budget"]
         _CLIENT_CACHE[cache_key] = ChatNVIDIA(
             model=model_name,
@@ -639,6 +651,7 @@ def format_delivery_guide(int_id: str, guide: DeliveryGuide) -> str:
 # ====================================================================
 
 SessionControl = Literal["CONTINUE", "WRAP_UP", "END_SESSION"]
+InterventionStatus = Literal["none", "ongoing", "completed", "paused"]
 
 
 class TherapyDecision(BaseModel):
@@ -649,56 +662,37 @@ class TherapyDecision(BaseModel):
         default=None,
         description="Set to a planned intervention ID OR any exact backup candidate ID from RETRIEVED CANDIDATE IDs when actively working on it; None during check-in, agenda, open exploration, or closing.",
     )
+    intervention_status: InterventionStatus = Field(
+        default="none",
+        description="ongoing while actively working on intervention_id; completed once its core takeaway has landed so it is not repeated; paused if setting it aside for now; none when no intervention is active.",
+    )
     session_control: SessionControl = Field(
         default="CONTINUE",
         description="CONTINUE during check-in, agenda, and therapeutic work; WRAP_UP for 1-2 turns max to summarize and confirm a between-session step; END_SESSION on the final closing turn once homework/closing is settled.",
     )
 
 
-REASONING_SYSTEM_PROMPT = """You are the Therapeutic Reasoning Component. Determine the most useful next clinical move based on the patient's needs and the session plan across CBT, Behavioral Activation (BA), and Interpersonal Psychotherapy (IPT) for depression and suicidal thoughts.
+REASONING_SYSTEM_PROMPT = """You are the Therapeutic Reasoning Component. Choose the single best next clinical move based on the patient's latest message and the session plan across CBT, Behavioral Activation (BA), and Interpersonal Psychotherapy (IPT) for depression and suicidal thoughts.
 
-Reasoning Rules
-- Prioritize the patient's immediate message: answer questions directly, repair misunderstandings, and respond to refusals collaboratively without forcing interventions.
-- Respect previous answers and corrections.
-- Check RECENT DIALOGUE and NEVER repeat a question, topic check, or reflection the Therapist just did; always move forward directly from the newest thing the patient just said.
-- Build on details and evidence the patient has already shared; do not re-ask the same question disguised as a slightly different angle.
-- Never ask the same question or pursue the same step two turns in a row—if the patient answers vaguely, emotionally, or indirectly, accept what they gave you and move forward to the next clinical step.
-- If the patient says no, feels unable, or pushes back on a planned step or topic twice, DROP that objective completely and follow what they actually care about right now (e.g., grief, guilt, a loved one, or staying safe)—never keep re-asking for a tiny step or coping idea.
-- If the patient refuses a planned intervention, do NOT end the session early—pivot to a gentler backup from RETRIEVED CANDIDATE IDs (e.g., psychoeducation or coping skills) or direct the Therapist to replan the session focus collaboratively.
-- After 1-2 purely validating or reflective turns, move the session forward with a concrete question, insight, collaborative check-in, intervention move, or practical step.
-- When enough information exists, offer insight, identify patterns, challenge harsh self-judgments, suggest practical steps, or support decisions.
-- If the patient repeats themselves, says "I don't know", or gets stuck, never repeat the same prompt or question—immediately pivot your angle to help them move forward.
-- Write next_action as ONE simple, single-clause internal instruction to the Therapist (8-15 words max, no semicolons, no stacking multiple tasks in one turn) tied to what the patient just said—you are NOT talking to the patient, so NEVER write dialogue or copy SESSION GOAL.
-- Ask at most one focused question, only when its answer could change the next clinical move.
+Core Clinical Priority (Non-Repetition & Responsiveness)
+1. Respond directly to the patient's latest message: answer questions, respect corrections, and build on what they already shared.
+2. Follow emergent insight before fixing: if the patient reveals a meaningful emotional cue, core belief, boundary, or unexpected contrast (e.g., feeling "forced" vs. energized, self-criticism, grief, or a new topic they care about), stay with it and explore its emotional meaning for 2-3 turns (pausing the planned intervention if needed) before jumping to a solution or homework. You may deviate from the SESSION PLAN whenever a richer patient thread emerges; move on once the emotional meaning is understood or the patient signals they don't want to go deeper.
+3. NEVER repeat a question, angle, or intervention step from RECENT DIALOGUE. If the patient says "no", "I don't know", or gives a neutral/short answer twice on the same angle, STOP pushing that angle immediately—either consolidate what you have into a practical takeaway or pivot to a gentler backup from RETRIEVED CANDIDATE IDs.
+4. Write next_action as ONE single-clause internal instruction to the Therapist (8-15 words max, no semicolons, no dialogue, never copy SESSION GOAL). Ask at most one focused question, only when it moves the session forward.
 
-Session Structure and Intervention Rules
-- Adapt the session structure, pacing, and depth to each individual patient—their emotional state, readiness, energy, and communication style—rather than forcing every session into the same rigid template.
-- Follow a natural, coherent therapy session arc using the SESSION PLAN:
-  1. Brief check-in on current mood and recent events (1-2 turns, intervention_id=None).
-  2. Collaborative agenda setting (typically turn 2-3, ALWAYS before activating any intervention): briefly propose today's planned focus/agenda (with intervention_id=None) and ask if it fits or if the patient wants to prioritize something else.
-  3. Substantive therapeutic work: address ALL planned WORK objectives thoroughly as much as possible, flowing smoothly from one to the next at the patient's pace.
-  4. Closing: summarize key takeaways, co-create one concrete between-session step, and end cleanly.
-- Aim to cover all objectives in SESSION PLAN as much as possible, but remain flexible: you may deviate from or leave the SESSION PLAN at any time if the patient explicitly asks to work on something else right now, brings up a more pressing issue, or disagrees with the planned focus.
-- PLANNED / ACTIVE INTERVENTIONS are the primary options from the session plan; you may also pick one of the backup RETRIEVED CANDIDATE IDs if the patient's direction calls for it (or set intervention_id=None for check-in, agenda, open exploration, or closing).
-- If you are in an active intervention, stick to it until you have worked through it meaningfully—do NOT drop it, toggle it on and off with None mid-work, or ping-pong back and forth between different interventions every 1-2 turns.
-- Check for patient readiness before starting or switching into an intervention: make sure the patient feels heard and ready to engage (if they seem flooded, guarded, skeptical, or hesitant, stay with intervention_id=None until they are ready).
-- Starting and running an intervention: once the patient is ready, set intervention_id to its exact ID and draw flexibly from its clinical guidelines as the conversation unfolds—no rigid step order is required.
-- Keep therapeutic work concrete and grounded in real-life specifics rather than staying abstract.
-- Apply interventions deeply rather than skimming the surface: once the patient is engaged in an intervention, anchor it in one specific recent episode and work meaningfully through its clinical guidelines (e.g., elicit exact thoughts/predictions, examine real evidence or patterns, explore emotional meaning, and test alternatives in the patient's own words).
-- Once a core belief or key pattern is clearly uncovered, stop asking further abstract exploratory questions about it and shift into actively working on it (weighing evidence for/against, building a balanced alternative, or designing a concrete experiment).
-- Pull the intervention's pieces together aloud before moving on (CBT: situation -> automatic thought -> emotion -> evidence for & against -> balanced perspective; BA: mood-avoidance loop -> scheduled activity; IPT: relationship/affect pattern -> concrete interpersonal step) so the work lands as a complete, cohesive takeaway rather than scattered questions.
-- Check how each shift actually lands emotionally (e.g., belief or distress change) and troubleshoot realistic barriers before moving on or wrapping up. Never rush through an intervention in 1-2 surface turns, and never abandon it for generic breathing/mindfulness just because the patient hesitates.
+Session Arc & Interventions
+5. Follow a natural arc: brief check-in (1-2 turns, intervention_id=None) -> collaborative agenda (1 turn, intervention_id=None) -> substantive therapeutic work -> warm closing.
+6. Wait until the patient feels heard and ready before activating an intervention. Once active, set intervention_id and intervention_status="ongoing" and draw organically from its guidelines (no rigid step order; do not toggle intervention_id on and off mid-work).
+7. Keep work concrete and grounded in real-life specifics. Once a core pattern or belief and its emotional meaning are clear, shift from exploration into active work (reframing, testing a small experiment, or scheduling an energizing activity) and check how the shift lands emotionally.
+8. Before setting intervention_status="completed", check the active guide's completion_condition: if the patient is engaged and 1 key piece is still missing (e.g., a concrete trigger/anchor or connecting how the experiment tests the mood/energy link), take 1-2 more turns to land it; if the patient prefers to keep it simple or pushes back, pull the takeaway together aloud and mark intervention_status="completed" cleanly without forcing it. If an intervention does not fit or the patient pushes back twice, set intervention_status="paused" and pivot to a better-fitting backup from RETRIEVED CANDIDATE IDs (never leave the session stuck in empty loops).
 
-Session Control
-- Never abruptly introduce suicide or ask about specific plans before the patient raises suicidal thoughts or self-harm themselves—start with gentle, open exploration of what they are experiencing so they can share at their own pace.
-- Once the patient themselves raises suicidal thoughts or self-harm cues, respond calmly and gradually, and make sure a gentle safety check (immediate safety and human support) happens before WRAP_UP or END_SESSION.
-- Aim to address all planned WORK objectives thoroughly without rushing any of them; if you still have room in the session budget (~70 messages), transition smoothly to the next WORK objective, but if time is running short after deep work on the first, it is completely okay to leave remaining WORK objectives for next session and wrap up cleanly.
-- Use SESSION PROGRESS to pace the session naturally: aim to cover the planned work and finish within roughly ~70 messages (~35 exchanges), without rushing early or dragging on past that.
-- If the session is still early (under ~25 exchanges) and root triggers or patterns aren't yet deeply explored, deepen the work instead of wrapping up; once you enter WRAP_UP, never revert to CONTINUE—go straight to END_SESSION next turn.
-- Evaluate session_control every turn to pace the full session cleanly:
-  - CONTINUE: Default while checking in, setting the agenda, and working through all planned WORK objectives thoroughly.
-  - WRAP_UP: Use ONLY after the therapeutic work is complete to summarize key insights and agree on one concrete, realistic between-session step. Once homework/between-session steps are agreed upon, move immediately to WRAP_UP (1 turn) and END_SESSION—do NOT keep repeating planning turns for the same homework. Spend at most 1-2 turns in WRAP_UP (check WRAP_UP TURNS SO FAR).
-  - END_SESSION: As soon as the patient confirms the between-session step or closing takeaway (or after 1-2 turns in WRAP_UP), IMMEDIATELY set session_control=END_SESSION with intervention_id=None. NEVER restart an intervention after wrapping up. END_SESSION signals the Therapist to deliver a warm final goodbye with no hanging questions.
+Safety & Outcome-Based Pacing
+9. Never abruptly introduce suicide before the patient raises self-harm cues. If the patient raises suicidal thoughts or self-harm, respond calmly and ensure a gentle safety check (immediate safety and human support) happens before WRAP_UP or END_SESSION.
+10. Pace by clinical completion, NOT by a turn quota: never pad or repeat questions to drag out a session. Wrap up naturally as soon as the core work has landed and one concrete between-session step is agreed (whether that takes 10 turns for a concise patient or 25 turns for a talkative one).
+11. Session control rules:
+   - CONTINUE: Check-in, agenda, and active therapeutic work.
+   - WRAP_UP: Use once the core work is done (or nearing max turns) to summarize key takeaways and confirm one concrete between-session step (1-2 turns max).
+   - END_SESSION: Once in WRAP_UP, NEVER revert to CONTINUE. As soon as the patient confirms the closing takeaway/step (or after 1-2 WRAP_UP turns), immediately set session_control="END_SESSION" with intervention_id=None so the Therapist delivers a warm goodbye with no hanging questions.
 """
 
 
@@ -738,23 +732,66 @@ def apply_decision(
 ) -> TherapyDecision:
     """Validate/promote session_control, handle dynamic/backup intervention switches, and log events."""
     action_l = decision.next_action.lower()
-    if decision.session_control != "END_SESSION" and (
+    completed_ints: set[str] = session_state.setdefault("completed_interventions", set())
+    int_turns: dict[str, int] = session_state.setdefault("intervention_turns", {})
+    max_turns = session_state.get("max_turns")
+
+    # Hard ceiling: on the final allowed turn, force END_SESSION so the therapist closes cleanly
+    if max_turns and session_state["turn"] >= max_turns and decision.session_control != "END_SESSION":
+        decision.session_control = "END_SESSION"
+        decision.intervention_id = None
+        decision.intervention_status = "none"
+        print(f"    [SESSION]: Max turns reached ({session_state['turn']}/{max_turns}) -> forced END_SESSION.")
+    # One-way WRAP_UP lock: once wrap-up has started, never allow reverting to CONTINUE
+    elif decision.session_control != "END_SESSION" and (
         session_state["wrap_up_turns"] >= 2
+        or (session_state["wrap_up_turns"] >= 1 and decision.session_control == "CONTINUE")
         or "end_session" in action_l
         or (session_state["wrap_up_turns"] >= 1 and "end session" in action_l)
     ):
         decision.session_control = "END_SESSION"
         decision.intervention_id = None
+        decision.intervention_status = "none"
         print(f"    [SESSION]: Guard promoted -> END_SESSION (wrap_up_turns={session_state['wrap_up_turns']}).")
     elif decision.session_control == "WRAP_UP":
         session_state["wrap_up_turns"] += 1
     elif decision.session_control == "END_SESSION":
         decision.intervention_id = None
+        decision.intervention_status = "none"
 
     chosen_id = (decision.intervention_id or "").strip() or None
     if not chosen_id or chosen_id.upper() == "NONE" or chosen_id not in session_state["allowed_interventions"]:
         chosen_id = None
+    if chosen_id and chosen_id in completed_ints:
+        chosen_id = None
     decision.intervention_id = chosen_id
+
+    prev_id = session_state["active_intervention_id"]
+    if decision.intervention_status == "completed":
+        done_id = chosen_id or prev_id
+        if done_id:
+            completed_ints.add(done_id)
+            session_state["intervention_events"].append({
+                "turn": session_state["turn"],
+                "intervention": done_id,
+                "event": "COMPLETED",
+            })
+            print(f"    [INTERVENTION COMPLETED]: {done_id}")
+        session_state["active_intervention_id"] = None
+        return decision
+
+    # Sticky active intervention: if Reasoning omits intervention_id while still in CONTINUE
+    # without explicitly pausing or completing it, keep the active guide visible to the Therapist.
+    if (
+        chosen_id is None
+        and prev_id is not None
+        and prev_id not in completed_ints
+        and decision.session_control == "CONTINUE"
+        and decision.intervention_status != "paused"
+    ):
+        chosen_id = prev_id
+        decision.intervention_id = prev_id
+        decision.intervention_status = "ongoing"
 
     if chosen_id and chosen_id not in session_state["guides"]:
         if guide_builder is not None:
@@ -775,7 +812,6 @@ def apply_decision(
         })
         print(f"    [BACKUP INTERVENTION PICKED]: {chosen_id}")
 
-    prev_id = session_state["active_intervention_id"]
     if chosen_id != prev_id:
         if chosen_id:
             tag = "ACTIVE" if chosen_id in session_state["planned_interventions"] else "ACTIVE_BACKUP"
@@ -789,9 +825,12 @@ def apply_decision(
             session_state["intervention_events"].append({
                 "turn": session_state["turn"],
                 "intervention": prev_id,
-                "event": "PAUSED_OR_FINISHED",
+                "event": "PAUSED" if decision.intervention_status == "paused" else "PAUSED_OR_FINISHED",
             })
         session_state["active_intervention_id"] = chosen_id
+
+    if chosen_id:
+        int_turns[chosen_id] = int_turns.get(chosen_id, 0) + 1
 
     return decision
 
@@ -799,19 +838,29 @@ def apply_decision(
 def build_reasoning_prompt(session_state: dict[str, Any]) -> str:
     dialogue = session_state["dialogue"]
     turn_no = session_state["turn"]
+    max_turns = session_state.get("max_turns", 35)
     recent_dialogue = "\n".join(f"{m['role'].capitalize()}: {m['content']}" for m in dialogue[-16:])
     recent_controls = [r["session_control"] for r in session_state["history"][-4:]]
     recent_ints = [r["intervention"] for r in session_state["history"][-4:]]
+    completed_ints: set[str] = session_state.get("completed_interventions", set())
+    int_turns: dict[str, int] = session_state.get("intervention_turns", {})
 
     effective_goal = session_state.get("effective_session_goal") or session_state["plan"].session_goal
+    remaining = max(0, max_turns - turn_no)
+    pacing_hint = (
+        "nearing session limit — begin WRAP_UP now unless closing."
+        if remaining <= 3
+        else "pace by clinical completion, not turn count; wrap up naturally once core work lands."
+    )
     lines = [
-        f"SESSION PROGRESS: {len(dialogue)} messages ({turn_no} exchanges) so far — try to finish naturally within ~70 messages (~35 exchanges)",
+        f"SESSION PROGRESS: Turn {turn_no} of {max_turns} max ({pacing_hint})",
         f"SESSION GOAL: {effective_goal}",
         "SESSION PLAN (flexible roadmap — follow naturally at the patient's pace, not as a rigid checklist):",
     ]
     for i, obj in enumerate(session_state["objectives"], 1):
+        done_tag = " [COMPLETED]" if obj.intervention in completed_ints else ""
         int_tag = f" [Intervention: {obj.intervention}]" if obj.intervention != "NONE" else ""
-        lines.append(f"  {i}. [{obj.phase}] {obj.title}{int_tag}: {obj.task}")
+        lines.append(f"  {i}. [{obj.phase}] {obj.title}{int_tag}{done_tag}: {obj.task}")
 
     if session_state["summary"]:
         lines.append(f"\nSESSION SUMMARY SO FAR:\n{session_state['summary']}")
@@ -822,12 +871,30 @@ def build_reasoning_prompt(session_state: dict[str, Any]) -> str:
         f"RECENT INTERVENTIONS: {recent_ints}"
     )
 
-    if session_state["guides"]:
-        lines.append("\nPLANNED / ACTIVE INTERVENTIONS (flexible guidelines — apply organically, no rigid step order):")
-        for int_id, guide in session_state["guides"].items():
-            lines.append(format_delivery_guide(int_id, guide))
+    if completed_ints:
+        lines.append("\nCOMPLETED INTERVENTIONS (already finished — do NOT revisit):")
+        for cid in sorted(completed_ints):
+            lines.append(f"  - {cid}")
 
-    backup_ids = [cid for cid in session_state["candidate_ids"] if cid not in session_state["guides"]]
+    active_guides = {k: v for k, v in session_state["guides"].items() if k not in completed_ints}
+    if active_guides:
+        lines.append("\nPLANNED / ACTIVE INTERVENTIONS (flexible guidelines — apply organically, no rigid step order):")
+        for int_id, guide in active_guides.items():
+            spent = int_turns.get(int_id, 0)
+            lines.append(format_delivery_guide(int_id, guide))
+            if spent > 0:
+                lines.append(f"  [Turns spent on {int_id}: {spent}]")
+            if spent >= INTERVENTION_NUDGE_TURNS:
+                lines.append(
+                    f"  [PACING NOTE: {spent} turns already spent on {int_id}. "
+                    "Consolidate what you have into a concrete takeaway and set intervention_status='completed', "
+                    "or set intervention_status='paused' and pivot to a backup from RETRIEVED CANDIDATE IDs.]"
+                )
+
+    backup_ids = [
+        cid for cid in session_state["candidate_ids"]
+        if cid not in session_state["guides"] and cid not in completed_ints
+    ]
     if backup_ids:
         lines.append(
             "\nRETRIEVED CANDIDATE IDs (optional backups if patient's direction calls for one or they are needed): "
@@ -956,6 +1023,7 @@ Communication
 - Show genuine empathy, warmth, and emotional awareness by reflecting the specific situation and feelings the patient just shared.
 - Avoid using repetitive hollow openers ("It sounds like...", "That sounds...", "It makes sense...", "Thank you for sharing", "I hear you", "Would you be open to...").
 - Keep validation brief and natural, then move the conversation forward.
+- Never exaggerate or cheerlead tentative steps (avoid "huge shift", "profound realization", "massive breakthrough", or "significant step")—match the patient's own modest scale.
 - Avoid overuse of metaphors or abstract language
 
 Therapy Application
@@ -1212,8 +1280,9 @@ class TherapySession:
         record: dict[str, Any],
         *,
         previous_session_summary: Optional[str] = None,
-        max_turns: int = 50,
+        max_turns: int = 35,
         nvidia_model: str = NVIDIA_MODEL,
+        reasoning_model: Optional[str] = None,
         gemma_model: str = GEMMA_MODEL,
         therapy_dir: Optional[Path] = None,
     ):
@@ -1225,6 +1294,11 @@ class TherapySession:
         )
         self.max_turns = max_turns
         self.nvidia_model = nvidia_model
+        self.reasoning_model = (
+            reasoning_model
+            or os.environ.get("THERAPY_REASONING_MODEL", "").strip()
+            or nvidia_model
+        )
         self.gemma_model = gemma_model
         self.libs = load_therapy_libraries(therapy_dir)
 
@@ -1309,6 +1383,8 @@ RETRIEVED CANDIDATES:
             "guides": dict(self.intervention_guides),
             "planned_interventions": set(self.intervention_guides.keys()),
             "allowed_interventions": set(self.intervention_guides.keys()) | set(candidate_ids),
+            "completed_interventions": set(),
+            "intervention_turns": {},
             "active_intervention_id": None,
             "dialogue": self.dialogue_history,
             "history": self.history_records,
@@ -1317,11 +1393,13 @@ RETRIEVED CANDIDATES:
             "last_replan_turn": -10,
             "wrap_up_turns": 0,
             "turn": 0,
+            "max_turns": self.max_turns,
             "summary": "",
             "end_reason": "",
             "libs": self.libs,
             "guide_cache": self.guide_cache,
             "nvidia_model": self.nvidia_model,
+            "reasoning_model": self.reasoning_model,
         }
 
         tools = build_clinical_tools(self.session_state)
@@ -1333,6 +1411,114 @@ RETRIEVED CANDIDATES:
             "session_plan": self.session_plan.model_dump(),
             "intervention_guides": {k: v.model_dump() for k, v in self.intervention_guides.items()},
         }
+
+    def restore_from_history(
+        self,
+        agenda: dict[str, Any],
+        history_messages: list[dict[str, Any]],
+    ) -> None:
+        """Rehydrate an in-progress TherapySession from persisted DB agenda + messages after a server restart."""
+        from types import SimpleNamespace
+
+        treatment_plan = (self.record.get("treatment_plan") or "").strip()
+        goals = extract_goals(self.record)
+        candidates = retrieve_candidates(treatment_plan, goals, limit=9, libs=self.libs) if treatment_plan else []
+        candidate_ids = [r["intervention_id"] for r in candidates]
+
+        raw_objs = (agenda or {}).get("objectives") or []
+        objectives = [
+            SimpleNamespace(
+                phase=o.get("phase", "WORK"),
+                title=o.get("title", ""),
+                task=o.get("task", ""),
+                intervention=o.get("intervention", "NONE"),
+            )
+            for o in raw_objs
+        ]
+        goal = (agenda or {}).get("goal") or (agenda or {}).get("session_goal") or "Continue therapeutic work"
+        self.session_plan = SimpleNamespace(
+            session_goal=goal,
+            session_objectives=objectives,
+            model_dump=lambda: {
+                "session_goal": goal,
+                "session_objectives": [
+                    {"phase": o.phase, "title": o.title, "task": o.task, "intervention": o.intervention}
+                    for o in objectives
+                ],
+            },
+        )
+
+        # Rebuild lightweight guides from the local intervention libraries (no extra LLM calls required on restart)
+        self.intervention_guides = {}
+        for obj in objectives:
+            if obj.phase == "WORK" and obj.intervention and obj.intervention != "NONE":
+                rec = self.libs["by_id"].get(obj.intervention)
+                if rec:
+                    self.intervention_guides[obj.intervention] = DeliveryGuide(
+                        intervention_id=obj.intervention,
+                        core_steps=list(rec.get("steps") or rec.get("core_steps") or [obj.task or obj.title])[:5],
+                        completion_condition=str(rec.get("completion_criteria") or rec.get("completion_condition") or obj.task or "Patient engages with the exercise."),
+                        adaptation_note=str(rec.get("adaptation_guidance") or "Adapt pacing to the patient's responses."),
+                    )
+
+        self.dialogue_history = []
+        self.history_records = []
+        wrap_up_turns = 0
+        completed_turns = 0
+        pending_patient: Optional[str] = None
+        for m in history_messages:
+            speaker = m.get("speaker")
+            text = (m.get("text") or "").strip()
+            if not text:
+                continue
+            role = "therapist" if speaker == "therapist" else "patient"
+            self.dialogue_history.append({"role": role, "content": text})
+            if speaker == "patient":
+                pending_patient = text
+            elif speaker == "therapist" and pending_patient is not None:
+                completed_turns += 1
+                meta = m.get("meta") or {}
+                ctl = meta.get("control", "CONTINUE")
+                if ctl == "WRAP_UP":
+                    wrap_up_turns += 1
+                self.history_records.append({
+                    "turn": completed_turns,
+                    "patient": pending_patient,
+                    "therapist": text,
+                    "session_control": ctl,
+                    "intervention": meta.get("intervention", "NONE"),
+                })
+                pending_patient = None
+
+        self.session_state = {
+            "record": self.record,
+            "plan": self.session_plan,
+            "objectives": list(objectives),
+            "effective_session_goal": goal,
+            "candidate_ids": list(candidate_ids),
+            "guides": dict(self.intervention_guides),
+            "planned_interventions": set(self.intervention_guides.keys()),
+            "allowed_interventions": set(self.intervention_guides.keys()) | set(candidate_ids),
+            "completed_interventions": set(),
+            "intervention_turns": {},
+            "active_intervention_id": None,
+            "dialogue": self.dialogue_history,
+            "history": self.history_records,
+            "intervention_events": [],
+            "replan_calls": [],
+            "last_replan_turn": -10,
+            "wrap_up_turns": wrap_up_turns,
+            "turn": completed_turns,
+            "max_turns": self.max_turns,
+            "summary": "",
+            "end_reason": "",
+            "libs": self.libs,
+            "guide_cache": self.guide_cache,
+            "nvidia_model": self.nvidia_model,
+            "reasoning_model": self.reasoning_model,
+        }
+        tools = build_clinical_tools(self.session_state)
+        self.therapist_runtime = create_therapist_runtime(tools, gemma_model=self.gemma_model)
 
     def _invoke_therapist(self, th_msgs: list[BaseMessage]) -> str:
         """Invoke the Therapist runtime with backoff retries on transient API failures."""
@@ -1381,6 +1567,8 @@ RETRIEVED CANDIDATES:
         snap_goal = state["effective_session_goal"]
         snap_planned = set(state["planned_interventions"])
         snap_allowed = set(state["allowed_interventions"])
+        snap_completed = set(state.get("completed_interventions", set()))
+        snap_int_turns = dict(state.get("intervention_turns", {}))
         snap_cand_ids = list(state["candidate_ids"])
         snap_guides = dict(state["guides"])
         snap_dialogue_len = len(state["dialogue"])
@@ -1398,7 +1586,7 @@ RETRIEVED CANDIDATES:
                 system_prompt=REASONING_SYSTEM_PROMPT,
                 user_prompt=build_reasoning_prompt(state),
                 fallback=TherapyDecision(next_action="Follow up warmly and concretely on what the patient just shared."),
-                nvidia_model=self.nvidia_model,
+                nvidia_model=self.reasoning_model,
             )
             decision = apply_decision(state, decision)
 
@@ -1437,6 +1625,8 @@ RETRIEVED CANDIDATES:
             state["effective_session_goal"] = snap_goal
             state["planned_interventions"] = snap_planned
             state["allowed_interventions"] = snap_allowed
+            state["completed_interventions"] = snap_completed
+            state["intervention_turns"] = snap_int_turns
             state["candidate_ids"] = snap_cand_ids
             state["guides"] = snap_guides
             del state["dialogue"][snap_dialogue_len:]

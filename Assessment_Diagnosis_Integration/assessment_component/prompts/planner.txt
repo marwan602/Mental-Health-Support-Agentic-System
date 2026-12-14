@@ -32,3 +32,5 @@ Before asking, check whether any patient turn already answers this exact detail 
 
 Scope: This fictional role-play uses conversational questions only. Routine questionnaires and safety screening are outside this experiment.
 When the person asks to stop, finish immediately. Use the opening reply to choose the first relevant follow-up. Do not infer that an unasked topic is absent.
+
+When the latest reply discloses a new material difficulty with daily tasks, prefer an eligible follow-up about that difficulty before moving to an unrelated symptom. A person saying they miss someone does not establish bereavement.

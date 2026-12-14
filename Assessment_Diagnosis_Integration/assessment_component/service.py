@@ -7,7 +7,11 @@ from uuid import uuid4
 
 from .harness.util import ROOT, dump_json, load_json
 from .harness.providers import InteractiveDeadlineExceeded
-from .run import EXCLUDED_TOPICS, build_client, interview
+from .run import EXCLUDED_TOPICS, REPLAY_MISMATCH, build_client, interview
+
+
+class AssessmentReplayMismatch(RuntimeError):
+    """The saved dialogue cannot be replayed consistently."""
 
 
 class AssessmentProviderUnavailable(RuntimeError):
@@ -95,9 +99,49 @@ class AssessmentService:
             dump_json(folder/"inputs.json", data)
             return self._advance(folder, data, on_finalizing)
 
-    def _advance(self, folder, data, on_finalizing=None):
+    def retry_displayed_reply(self, session_id, *, question_id, text, displayed):
+        """Bind recovery to the web transcript and the same submitted engine reply."""
+        folder = self._folder(session_id)
+        with session_lock(folder):
+            data = load_json(folder / "inputs.json")
+            current = load_json(folder / "current.json")
+            saved = load_json(folder / "transcript.json")
+            if (data["mock"] != self.mock or current["state"] != "awaiting_reply"
+                    or current["question_id"] != question_id
+                    or data["replies"].get(question_id) != text
+                    or current["accepted_replies"] + 1 != len(data["replies"])
+                    or not displayed or displayed[-1]["message_id"] != question_id
+                    or displayed[-1]["text"] != current["text"] or len(saved) < len(displayed)):
+                raise AssessmentReplayMismatch(REPLAY_MISMATCH)
+            committed = []
+            for index, (row, prior) in enumerate(zip(displayed, saved)):
+                speaker = "interviewer" if index % 2 == 0 else "patient"
+                if (row["message_id"] != f"m{index + 1:04}" or row["speaker"] != speaker
+                        or any(row[key] != prior.get(key) for key in ("message_id", "speaker"))):
+                    raise AssessmentReplayMismatch(REPLAY_MISMATCH)
+                kind = prior.get("kind")
+                if speaker == "patient":
+                    if kind != "answer" or row["text"] != prior.get("text") or row["text"] != data["replies"].get(displayed[index - 1]["message_id"]):
+                        raise AssessmentReplayMismatch(REPLAY_MISMATCH)
+                elif kind not in ({"opening"} if index == 0 else {"follow_up", "direction_check"}):
+                    raise AssessmentReplayMismatch(REPLAY_MISMATCH)
+                committed.append({**row, "kind": kind})
+
+            # Keep the archived engine files. This is a separate, verified prefix for future replays.
+            dump_json(folder / "displayed_prefix.json", committed)
+            return self._advance(folder, data, repair=True)
+
+    def _advance(self, folder, data, on_finalizing=None, *, repair=False):
         cfg = {**self.cfg, "responsive_followups": data.get("responsive_followups", False)}
-        status = interview(folder, data["name"], data["replies"], cfg, self.client, self.prompts, self.model, self.mock, on_finalizing=on_finalizing)
+        prefix_path = folder / "displayed_prefix.json"
+        committed = load_json(prefix_path) if prefix_path.is_file() else []
+        if repair:
+            # Ignore any engine-only tail from an interrupted attempt until it is regenerated.
+            cfg["recover_displayed_prefix"] = True
+        status = interview(folder, data["name"], data["replies"], cfg, self.client, self.prompts,
+                           self.model, self.mock, on_finalizing=on_finalizing, committed=committed)
+        if status.get("error") == f"ValueError: {REPLAY_MISMATCH}":
+            raise AssessmentReplayMismatch(REPLAY_MISMATCH)
         if status["state"] == "interactive_timeout":
             raise InteractiveDeadlineExceeded("Interactive reply deadline exceeded.")
         if status["state"] == "failed" and re.match(r"ProviderError: HTTP (?:502|503|504)\b", status.get("error", "")):

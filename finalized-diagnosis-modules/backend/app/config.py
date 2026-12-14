@@ -11,7 +11,9 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-ENGINE_ROOT = ROOT / "engine"
+# Prefer the canonical repository root (single source of truth for Assessment_Diagnosis_Integration,
+# integration, Therapy, and Treatment Planning); fall back to a vendored engine/ only if standalone.
+ENGINE_ROOT = ROOT.parent if (ROOT.parent / "integration").is_dir() else (ROOT / "engine")
 FRONTEND_DIST = ROOT / "frontend" / "dist"
 
 
@@ -28,7 +30,8 @@ def _load_env_file(path: Path) -> None:
             os.environ[key] = value
 
 
-_load_env_file(ROOT / ".env")
+for _env_candidate in (ROOT / ".env", ENGINE_ROOT / ".env", ENGINE_ROOT / "Therapy" / ".env"):
+    _load_env_file(_env_candidate)
 
 # The assessment engine reads GEMINI_API_KEY while the treatment and therapy modules read GOOGLE_API_KEY: accept either.
 if os.environ.get("GEMINI_API_KEY") and not os.environ.get("GOOGLE_API_KEY"):

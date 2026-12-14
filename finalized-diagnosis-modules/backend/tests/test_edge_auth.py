@@ -109,8 +109,18 @@ def test_expired_and_tampered_cookies_are_refused(c):
 
 
 def protected_routes():
+    def _walk(routes):
+        for r in routes:
+            orig = getattr(r, "original_router", None)
+            if orig is not None:
+                yield from _walk(orig.routes)
+            elif getattr(r, "routes", None):
+                yield from _walk(r.routes)
+            else:
+                yield r
+
     out = []
-    for r in app.routes:
+    for r in _walk(app.routes):
         path = getattr(r, "path", "")
         if path.startswith("/api/") and not path.startswith(("/api/docs", "/api/openapi")):
             for m in getattr(r, "methods", set()) - {"HEAD", "OPTIONS"}:
