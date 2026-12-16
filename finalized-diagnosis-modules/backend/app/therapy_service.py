@@ -199,8 +199,14 @@ def run_turn(message_id: str) -> None:
     work = next((o["title"] for o in agenda.get("objectives", []) if o.get("phase") == "WORK"), "Practice")
     order = ["check_in", "agenda", "practice", "wrap_up"]            # the live module is non-sequential: labels only move forward
     phase = max(turn.phase, s["phase"] or "check_in", key=lambda p: order.index(p) if p in order else 0)
+    meta = {"phase": turn.phase, "control": turn.session_control}
+    if turn.safety_triggered:
+        meta["safety"] = True
+        if not db.jload(m["meta_json"], {}).get("safety"):
+            from . import care_service
+            care_service.flag(s["patient_id"], "therapy", f"session {s['number']}")
     with db.tx():                                      # reply saved and the session reopened in one step: nothing can slip in between
-        _add(sid, "therapist", turn.text, meta={"phase": turn.phase, "control": turn.session_control})
+        _add(sid, "therapist", turn.text, meta=meta)
         db.run("UPDATE therapy_sessions SET state=?, phase=?, practice_card=?, reconnecting=0 WHERE id=?",
                "processing" if turn.state == "complete" else "awaiting_reply", phase,
                work if order.index(phase) >= 2 and phase != "wrap_up" else (s["practice_card"] if phase == "wrap_up" else None), sid)
@@ -266,6 +272,10 @@ def finish(sid: str) -> None:
                    db.new_id(), s["patient_id"], sid, task, 0, s["number"], db.now())
         db.run("UPDATE therapy_sessions SET state='complete', summary_json=?, archive_json=?, completed_at=?, reconnecting=0 WHERE id=?",
                db.jdump(summary), db.jdump(done.archive), db.now(), sid)
+        if isinstance(done.state_patch, dict) and done.state_patch.get("request_plan_review"):
+            reason = (done.state_patch.get("plan_review_reason") or "Post-session review requested.").strip()[:500]
+            db.run("UPDATE plans SET decision='pending', rationale=? WHERE id=?",
+                   f"Session {s['number']} review requested: {reason}", s["plan_id"])
     db.audit(s["patient_id"], "therapy.complete", sid)
 
 
@@ -298,6 +308,8 @@ def view(patient: dict, sid: str) -> dict:
 
 def _view(s) -> dict:
     msgs = db.q("SELECT * FROM therapy_messages WHERE session_id=? ORDER BY seq", s["id"])
+    last_patient = next((i for i in range(len(msgs) - 1, -1, -1) if msgs[i]["speaker"] == "patient"), None)
+    latest_turn = msgs[last_patient:] if last_patient is not None else []
     agenda = db.jload(s["agenda_json"])
     return {"session_id": s["id"], "number": s["number"], "state": s["state"], "reconnecting": bool(s["reconnecting"]),
             "agenda": {"goal": agenda["goal"], "objectives": [{"phase": o["phase"], "title": o["title"]} for o in agenda["objectives"]]} if agenda else None,
@@ -305,7 +317,7 @@ def _view(s) -> dict:
             "practice_card": {"title": s["practice_card"]} if s["practice_card"] else None,
             "summary": db.jload(s["summary_json"]), "error": s["error"] if s["state"] == "failed" else None,
             "can_retry": s["state"] == "failed",
-            "safety_triggered": any(db.jload(m["meta_json"], {}).get("safety") for m in msgs),
+            "safety_triggered": any(db.jload(m["meta_json"], {}).get("safety") for m in latest_turn),
             "feedback": (lambda r: {"rating": r["rating"], "note": r["note"]} if r else None)(db.one("SELECT rating, note FROM session_feedback WHERE session_id=?", s["id"]))}
 
 

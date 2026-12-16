@@ -115,6 +115,7 @@ def test_stop_at_opening_gives_valid_insufficient_handoff(ad):
     assert done.handoff["assessment"]["primary_label"] == "INSUFFICIENT_INFORMATION"
 
 
+@pytest.mark.smoke
 def test_completion_handoff_is_schema_valid_and_grounded(ad):
     ref, t0 = ad.start("Alex", 30)
     turn = play(ad, ref, t0, ["I've felt low for three weeks.", "I missed a shift because I couldn't concentrate.",

@@ -495,6 +495,7 @@ Choose the session's goal, 4-5 concise objectives across all four phases, and th
 GROUNDING AND CONTINUITY
 - Follow the modality and direction in the TREATMENT PLAN (CBT, BA, or IPT). Do NOT mix in interventions from a different modality unless the treatment plan explicitly includes it.
 - Build on known patient goals, symptoms, active homework, and any previous session summary without re-collecting known facts.
+- Always compare the TREATMENT PLAN against what actually happened in the previous session (delivered interventions and their completion status, assigned homework, and updated state). Do NOT assume the previous session covered everything in the treatment plan — if an earlier intervention was skipped, barely completed, or no homework was assigned, adapt today's plan accordingly (for example, do not plan to review homework if none was assigned).
 - Keep objective titles and tasks general enough that they do not spoil undisclosed personal details.
 
 INTERVENTION SELECTION
@@ -650,7 +651,7 @@ def format_delivery_guide(int_id: str, guide: DeliveryGuide) -> str:
 # Non-Sequential Reasoning & Rolling Summary
 # ====================================================================
 
-SessionControl = Literal["CONTINUE", "WRAP_UP", "END_SESSION"]
+SessionControl = Literal["CONTINUE", "PAUSE", "WRAP_UP", "END_SESSION"]
 InterventionStatus = Literal["none", "ongoing", "completed", "paused"]
 
 
@@ -660,7 +661,7 @@ class TherapyDecision(BaseModel):
     )
     intervention_id: Optional[str] = Field(
         default=None,
-        description="Set to a planned intervention ID OR any exact backup candidate ID from RETRIEVED CANDIDATE IDs when actively working on it; None during check-in, agenda, open exploration, or closing.",
+        description="Set to a planned intervention ID OR any exact backup candidate ID from RETRIEVED CANDIDATE IDs when actively working on it; None during check-in, agenda, open exploration, PAUSE, or closing.",
     )
     intervention_status: InterventionStatus = Field(
         default="none",
@@ -668,7 +669,7 @@ class TherapyDecision(BaseModel):
     )
     session_control: SessionControl = Field(
         default="CONTINUE",
-        description="CONTINUE during check-in, agenda, and therapeutic work; WRAP_UP for 1-2 turns max to summarize and confirm a between-session step; END_SESSION on the final closing turn once homework/closing is settled.",
+        description="CONTINUE during check-in, agenda, and therapeutic work; PAUSE when the patient is in high/escalating distress, dissociating, overwhelmed, angry, or asks to stop/slow down; WRAP_UP for 1-2 turns max to summarize and confirm a between-session step; END_SESSION on the final closing turn once homework/closing is settled.",
     )
 
 
@@ -691,6 +692,7 @@ Safety & Outcome-Based Pacing
 10. Pace by clinical completion, NOT by a turn quota: never pad or repeat questions to drag out a session. Wrap up naturally as soon as the core work has landed and one concrete between-session step is agreed (whether that takes 10 turns for a concise patient or 25 turns for a talkative one).
 11. Session control rules:
    - CONTINUE: Check-in, agenda, and active therapeutic work.
+   - PAUSE: Use whenever distress is high or escalating across recent turns (dissociation, flooding, screaming, intense anger, or the patient asks to stop questioning/slow down). Set intervention_id=None and intervention_status="paused" so the Therapist pauses planned CBT/BA work, stops asking questions, and focuses purely on calm validation and stabilization. Return to CONTINUE only once the patient settles and is ready, or move to WRAP_UP if they prefer to close supportively.
    - WRAP_UP: Use once the core work is done (or nearing max turns) to summarize key takeaways and confirm one concrete between-session step (1-2 turns max).
    - END_SESSION: Once in WRAP_UP, NEVER revert to CONTINUE. As soon as the patient confirms the closing takeaway/step (or after 1-2 WRAP_UP turns), immediately set session_control="END_SESSION" with intervention_id=None so the Therapist delivers a warm goodbye with no hanging questions.
 """
@@ -753,6 +755,9 @@ def apply_decision(
         decision.intervention_id = None
         decision.intervention_status = "none"
         print(f"    [SESSION]: Guard promoted -> END_SESSION (wrap_up_turns={session_state['wrap_up_turns']}).")
+    elif decision.session_control == "PAUSE":
+        decision.intervention_id = None
+        decision.intervention_status = "paused"
     elif decision.session_control == "WRAP_UP":
         session_state["wrap_up_turns"] += 1
     elif decision.session_control == "END_SESSION":
@@ -913,16 +918,6 @@ def build_clinical_tools(session_state: dict[str, Any]) -> list[Any]:
     """Create clinical tools bound strictly to one per-session `session_state` dictionary."""
 
     @tool
-    def breathing_exercise() -> str:
-        """Guide a 4-2-6 slow-breathing regulation exercise when the patient is flooded, panicked, or anxious."""
-        return "Guide slow paced breathing: inhale through nose for 4 counts, hold for 2, exhale slowly through mouth for 6. Repeat 3 times calmly."
-
-    @tool
-    def grounding_exercise() -> str:
-        """Guide a 5-4-3-2-1 sensory grounding exercise when the patient is dissociating or overwhelmed."""
-        return "Invite patient to notice: 5 things they see around them, 4 things they can physically feel, 3 sounds they hear. Keep instructions gentle and paced."
-
-    @tool
     def replan_session(stated_preference: str, reason: str) -> str:
         """Call ONLY when the patient clearly disagrees with the current focus or explicitly names a different topic to work on."""
         turn = session_state.get("turn", 0)
@@ -1002,17 +997,16 @@ def build_clinical_tools(session_state: dict[str, Any]) -> list[Any]:
 
     @tool
     def safety_hotline() -> str:
-        """Call ONLY when the patient is in immediate danger of self-harm or suicide."""
+        """Call ONLY when the patient is in immediate danger of self-harm or suicide. Shows Crisis Help resources."""
         hotline = "Egypt Suicide & Mental Health Hotline: 16328 (24/7, free) | Emergency Ambulance: 123"
-        print(f"    [SAFETY HOTLINE]: {hotline}")
         session_state["intervention_events"].append({
             "turn": session_state.get("turn", 0),
-            "intervention": "SAFETY_HOTLINE",
-            "event": "SAFETY_HOTLINE_CALLED",
+            "intervention": "CRISIS_HELP",
+            "event": "CRISIS_HELP_SHOWN",
         })
-        return f" this is the hotline: {hotline}"
+        return f"Show the Crisis Help page and share these support numbers: {hotline}"
 
-    return [breathing_exercise, grounding_exercise, replan_session, safety_hotline]
+    return [replan_session, safety_hotline]
 
 
 THERAPIST_SYSTEM_PROMPT = """You are an experienced psychotherapist specializing in evidence-based CBT, IPT, and Behavioral Activation (BA) for individuals experiencing depression and suicidal thoughts. Implement the Decision Agent's direction naturally like a real human therapist.
@@ -1036,12 +1030,21 @@ Therapy Application
 - Never abruptly introduce suicide or ask bluntly about plans before the patient brings up suicidal thoughts or self-harm themselves. use gentle, open questions to let them share at their own pace. 
 - If the patient does raise suicidal thoughts, respond calmly without overreacting, just because person is suicidal or has suicidal thoughts does not mean its an emergency.
 - If the patient is in immediate danger, call safety tools and ignore the current therapy focus.
-- Use replan_session only when the patient clearly disagrees with the focus; use breathing_exercise or grounding_exercise only when clearly needed.
+- Use replan_session only when the patient clearly disagrees with the focus.
+- Match the patient's pace, energy, and communication style—if they feel overwhelmed, low-energy, or decline an exercise, lower the demand or pause instead of pushing.
+- Not every reply needs a question—when the patient is venting, frustrated, or overwhelmed, simple validation is often better than asking more.
+- If the patient asks to stop, slow down, or change topics, honor that immediately without circling back to the previous angle.
 
-Style Examples (respond with this warm, natural tone; never copy these topics or wording)
+When Session Control is PAUSE (High Distress / Stabilization)
+- Stop planned interventions and homework review, and offer support.
+- Avoid questioning the patient (unless one simple, direct safety check is genuinely needed). Validate calmly, keep your reply short and low-demand, and give them space without requiring an explanation.
+
+Style Examples (match this warm, natural pacing and conversational style; never copy these topics or wording)
 - Warm attunement (no question): "That's really hard to hear, and it's scary to think about all the potential possibilities."
 - Collaborative focus: "So the biggest one that you're talking about is insecurity and low self-esteem, as an area that you maybe want to focus on?"
 - Gentle exploration: "I get that you can't tell him this. What happens when you talk to him about what's really going on?"
+- Short intervention prompt (10-15 words): "What thought usually runs through your head right before you pull back?"
+- Longer intervention work (concrete, collaborative): "When you catch yourself assuming they're upset with you, it can help to pause and check what you actually saw or heard versus what your mind filled in. Next time that comes up, what's one small fact you could look for to test that assumption?"
 - Natural closing (no question): "We should stop for now, but we'll talk more next week. Take care."
 - Ultra-short reflection (no question): "Well, you feel rejected by her."
 - Ultra-short follow-up: "Did you feel less needed?"
@@ -1147,18 +1150,34 @@ class TherapyItemUpdate(BaseModel):
     reframe: Optional[str] = None
 
 
+class InterventionStatus(BaseModel):
+    name: str = Field(description="Concise name or description of the intervention or technique actually delivered.")
+    intervention_id: Optional[str] = Field(default=None, description="Intervention ID if it came from the session plan or a tool, otherwise null.")
+    status: Literal["completed", "partially_completed", "barely_completed"] = Field(
+        description="How completely the intervention was delivered in the session.",
+    )
+    note: Optional[str] = Field(
+        default=None,
+        description="Brief 1-sentence explanation of what was covered or why it was only partially/barely completed.",
+    )
+
+
 class StatePatch(BaseModel):
+    interventions_delivered: list[InterventionStatus] = Field(
+        default_factory=list,
+        description="Therapeutic interventions or techniques actually delivered in the session, with status.",
+    )
     symptom_updates: list[SymptomUpdate] = Field(
         default_factory=list,
         description="Mood ratings, sleep/energy/dissociation patterns, or symptoms discussed or updated in-session.",
     )
     homework_updates: list[HomeworkUpdate] = Field(
         default_factory=list,
-        description="All agreed between-session exercises, scheduled activities, or tracking tasks.",
+        description="Between-session exercises, scheduled activities, or tracking tasks explicitly agreed to by the patient.",
     )
     therapy_updates: list[TherapyItemUpdate] = Field(
         default_factory=list,
-        description="True modality-specific items only (e.g., verbatim automatic thoughts for CBT.automatic_thoughts, scheduled activities for BA.target_activities).",
+        description="True modality-specific items only when clearly evidenced in the transcript.",
     )
     new_goals: list[str] = Field(
         default_factory=list,
@@ -1168,23 +1187,27 @@ class StatePatch(BaseModel):
         default_factory=list,
         description="Adaptive coping strategies practiced or adopted by the patient.",
     )
-    next_session_topics: list[str] = Field(
-        default_factory=list,
-        description="Specific topics or concerns the patient or therapist explicitly agreed to revisit in the next session.",
+    request_plan_review: bool = Field(
+        default=False,
+        description="True only if there is a clear clinical reason for the clinician to review or adjust the treatment plan.",
     )
-    risk_history_note: Optional[str] = Field(
+    plan_review_reason: Optional[str] = Field(
         default=None,
-        description="Concise safety/risk observation from the session if discussed or changed.",
+        description="Brief clinical reason for the clinician when request_plan_review is true; otherwise null.",
     )
 
 
-STATE_UPDATER_SYSTEM_PROMPT = """You are the Clinical State Manager. Output a delta StatePatch containing ONLY information that changed or was agreed upon in the session.
-- Do NOT rewrite or overwrite demographic or untouched history.
-- Mark newly assigned homework as 'assigned'. Update status of previously assigned homework.
-- Record EVERY concrete between-session action, scheduled activity, exercise, or timer the patient agreed to try before the next session in homework_updates with status='assigned' (even if not literally called 'homework' in the dialogue).
-- Record mood ratings, sleep, fatigue, dissociation, or other symptoms discussed in symptom_updates; reserve CBT.automatic_thoughts strictly for specific reflexive thoughts/appraisals in the patient's words. Record topics deferred to the next session in next_session_topics.
-- Add or update CBT/BA/IPT parameters that were explicitly discussed.
-- Ground all updates strictly in the dialogue transcript.
+STATE_UPDATER_SYSTEM_PROMPT = """You are the Post-Session Clinical State Updater.
+Compare the session plan with the actual conversation transcript and output a StatePatch containing only what changed in this session, not old untouched information.
+
+Rules:
+- Only record facts explicitly supported by COMPLETED SESSION TRANSCRIPT. NEVER copy items from CURRENT THERAPY STATE, SESSION PLAN, or REPORTED ASSESSMENT FINDINGS unless they were explicitly discussed or changed in COMPLETED SESSION TRANSCRIPT.
+- Interventions delivered: whenever therapeutic work happened in the conversation (such as cognitive model, functional analysis, thought record, behavioral activation, or grounding), ALWAYS list it here with its intervention_id (or null if none), its status (completed, partially_completed, or barely_completed), and a 1-sentence note explaining what was covered. Only leave empty if no therapeutic work happened at all.
+- Homework: record between-session tasks the patient explicitly agreed to try (status='assigned'), and update previous homework accurately (use 'partial' if only partly done, 'completed' only if fully done, 'not_done' if skipped). If nothing changed, leave empty.
+- Therapy parameters: only add CBT, BA, or IPT items when you are completely sure there is clear evidence in the transcript (such as an exact automatic thought or a scheduled activity). If unsure, leave empty.
+- Symptoms: ONLY record persistent clinical symptoms (such as depressed mood, sleep disruption, fatigue, anxiety) that are new or clearly changed in severity. Do NOT add temporary situational emotions from a single event (like momentary guilt or regret), and do NOT repeat unchanged symptoms.
+- Goals and coping strategies: only add new items explicitly stated or adopted in this session. If there is nothing new, leave empty.
+- Treatment plan review: set request_plan_review to true ONLY if there is a clear clinical reason the clinician should review or adjust the treatment plan (for example, major symptom shift, persistent non-response, or mismatch with the current modality), and write a brief plan_review_reason explaining why. When request_plan_review is false, you MUST set plan_review_reason to null.
 """
 
 
@@ -1246,7 +1269,16 @@ def apply_state_patch(current_therapy_state: dict[str, Any], patch: StatePatch) 
         t_bucket = tsp.setdefault(tu.therapy, {})
         c_list = t_bucket.setdefault(tu.category, [])
         key_name = key_map.get(tu.category, "text")
-        c_list.append({key_name: tu_text, "status": tu.status, "reframe": tu.reframe or ""})
+        tu_low = tu_text.lower()
+        for existing in c_list:
+            ex_low = str(existing.get(key_name, "")).strip().lower()
+            if ex_low and (tu_low in ex_low or ex_low in tu_low):
+                existing["status"] = tu.status
+                if tu.reframe:
+                    existing["reframe"] = tu.reframe
+                break
+        else:
+            c_list.append({key_name: tu_text, "status": tu.status, "reframe": tu.reframe or ""})
 
     goals = updated.setdefault("goals", [])
     existing_goals = {g.strip().casefold() for g in goals if isinstance(g, str)}
@@ -1262,8 +1294,21 @@ def apply_state_patch(current_therapy_state: dict[str, Any], patch: StatePatch) 
             coping.append(c.strip())
             existing_coping.add(c.strip().casefold())
 
-    if patch.risk_history_note and patch.risk_history_note.strip():
-        updated.setdefault("risk_history_notes", []).append(patch.risk_history_note.strip())
+    delivered = updated.setdefault("interventions_delivered", [])
+    for iv in patch.interventions_delivered:
+        if iv.name.strip():
+            delivered.append({
+                "name": iv.name.strip(),
+                "intervention_id": iv.intervention_id,
+                "status": iv.status,
+                "note": (iv.note or "").strip(),
+            })
+
+    if patch.request_plan_review:
+        updated["plan_review_request"] = {
+            "requested": True,
+            "reason": (patch.plan_review_reason or "").strip(),
+        }
 
     return updated
 
@@ -1452,13 +1497,12 @@ RETRIEVED CANDIDATES:
         self.intervention_guides = {}
         for obj in objectives:
             if obj.phase == "WORK" and obj.intervention and obj.intervention != "NONE":
-                rec = self.libs["by_id"].get(obj.intervention)
+                rec = self.libs.get("interventions_by_id", {}).get(obj.intervention)
                 if rec:
                     self.intervention_guides[obj.intervention] = DeliveryGuide(
-                        intervention_id=obj.intervention,
-                        core_steps=list(rec.get("steps") or rec.get("core_steps") or [obj.task or obj.title])[:5],
+                        guidelines=list(rec.get("steps") or rec.get("core_steps") or [obj.task or obj.title])[:5],
                         completion_condition=str(rec.get("completion_criteria") or rec.get("completion_condition") or obj.task or "Patient engages with the exercise."),
-                        adaptation_note=str(rec.get("adaptation_guidance") or "Adapt pacing to the patient's responses."),
+                        adapt=str(rec.get("adaptation_guidance") or "Adapt pacing to the patient's responses."),
                     )
 
         self.dialogue_history = []
@@ -1688,7 +1732,10 @@ RETRIEVED CANDIDATES:
         )
         findings = format_reported_findings(self.record.get("assessment_handoff") or {})
         findings_block = "\n".join(findings) if findings else "- None documented"
-        patch_user_prompt = f"""CURRENT THERAPY STATE:
+        patch_user_prompt = f"""SESSION PLAN (READ-ONLY):
+{json.dumps(self.session_plan.model_dump(), indent=2)}
+
+CURRENT THERAPY STATE (READ-ONLY — do NOT copy into StatePatch unless explicitly discussed in COMPLETED SESSION TRANSCRIPT):
 {json.dumps(self.record['therapy_state'], indent=2)}
 
 REPORTED ASSESSMENT FINDINGS (READ-ONLY):
@@ -1724,16 +1771,23 @@ COMPLETED SESSION TRANSCRIPT:
         }
         initial_plan = self.session_plan.model_dump()
 
-        delivered_interventions = list(dict.fromkeys(r["intervention"] for r in records if r["intervention"] != "NONE"))
+        delivered_interventions = (
+            [
+                (f"{iv.intervention_id}: {iv.name}" if iv.intervention_id else iv.name)
+                + f" ({iv.status}" + (f" - {iv.note.strip()}" if iv.note and iv.note.strip() else "") + ")"
+                for iv in state_patch.interventions_delivered if iv.name.strip()
+            ]
+            or list(dict.fromkeys(f"{r['intervention']} (unknown)" for r in records if r["intervention"] != "NONE"))
+        )
         assigned_homework = [h.task for h in state_patch.homework_updates if h.status == "assigned"]
-        next_session_topics = [
-            t.strip() for t in state_patch.next_session_topics if isinstance(t, str) and t.strip()
-        ]
+        next_session_topics: list[str] = []
         session_entry = {
             "timestamp": time.time(),
             "goal": effective_goal,
             "delivered_interventions": delivered_interventions,
             "assigned_homework": assigned_homework,
+            "request_plan_review": state_patch.request_plan_review,
+            "plan_review_reason": state_patch.plan_review_reason if state_patch.request_plan_review else None,
             "next_session_topics": next_session_topics,
             "turn_count": len(records),
             "end_reason": state.get("end_reason") or "ended_early",

@@ -43,6 +43,7 @@ def done(client):
     return journey(client.app)
 
 
+@pytest.mark.smoke
 def test_a_full_journey_leaves_a_consistent_database(done):
     problems = inspect_db.check(conn())
     assert problems == [], problems
@@ -67,6 +68,7 @@ def test_rows_for_each_module_are_linked_to_the_same_patient(done):
         assert k.execute("SELECT count(*) FROM audit WHERE actor_id=?", (uid,)).fetchone()[0] >= 1             # actions are written to the audit log
 
 
+@pytest.mark.smoke
 def test_passwords_and_login_tokens_are_never_stored_in_the_clear(done):
     c, _ = done
     with conn() as k:

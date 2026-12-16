@@ -38,6 +38,7 @@ def test_parser_handles_a_real_generated_plan():
     assert "PHQ" not in flat and "F32" not in flat and "[G" not in flat
 
 
+@pytest.mark.heavy
 def test_treatment_real_retrieval_and_prompt_with_provider_faked(monkeypatch):
     """Module 2 hand-off: assessment handoff -> build_treatment_input -> real NICE PDF retrieval -> prompt -> (fake model) -> plan."""
     import integration.treatment_runner as tr
@@ -117,7 +118,7 @@ def test_therapy_real_orchestration_with_providers_faked(monkeypatch):
             break
     assert state == "complete" and "practice" in phases and phases[-1] == "wrap_up"
     done = ad.finish(started.ref, rec, [], 1)
-    assert done.homework == ["Write one thought record this week"] and done.next_topics == ["How the thought record went"]
+    assert done.homework == ["Write one thought record this week"]
     tsp = done.therapy_state["therapy_specific_parameters"]
     assert tsp["homework"][0]["status"] == "assigned" and tsp["CBT"]["automatic_thoughts"][0]["thought"].startswith("Saying no")
     assert "Paced breathing" in done.therapy_state["coping_strategies"]

@@ -1,5 +1,6 @@
 """Drive the engine's REAL orchestrator (integration.pipeline.run_pipeline) through its branches.
 Assessment runs on the engine's own offline MockClient; treatment and therapy run their real code with the model providers faked."""
+import pytest
 import json
 import tempfile
 from pathlib import Path
@@ -52,6 +53,7 @@ def test_branch_gate_declined_pauses_before_treatment(monkeypatch):
     assert (run_dir / "01_assessment_handoff.json").is_file() and not (run_dir / "02_treatment_plan.txt").exists()
 
 
+@pytest.mark.heavy
 def test_branch_gate_forced_runs_all_three_modules_and_resumes(monkeypatch):
     P = patch_everything(monkeypatch)
     out = []

@@ -38,7 +38,9 @@ def queue(clinician_id: str) -> dict:
         p = plan_service.latest(u["id"])
         if p and p["status"] == "ready":
             if p["decision"] == "pending":
-                items.append({"patient_id": u["id"], "name": u["name"], "kind": "plan", "label": "Treatment plan",
+                rat = (p["rationale"] or "").strip()
+                label = f"Plan review requested — {rat}" if rat.startswith("Session ") else "Treatment plan"
+                items.append({"patient_id": u["id"], "name": u["name"], "kind": "plan", "label": label,
                               "due": _due(p["ready_at"] or p["created_at"]), "status": "pending"})
             else:
                 done += 1

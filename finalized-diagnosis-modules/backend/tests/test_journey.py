@@ -42,6 +42,7 @@ def test_auth_guards_and_csrf(client):
     assert anon.post("/api/auth/signup", json={"name": "A B", "email": "weak@example.com", "password": "short", "age": 30}, headers=H).json()["error"]["code"] == "WEAK_PASSWORD"
 
 
+@pytest.mark.smoke
 def test_full_patient_journey(client, patient):
     home = client.get("/api/home").json()
     assert home["stage"] == "assessment_not_started"
@@ -119,6 +120,7 @@ def test_full_patient_journey(client, patient):
     assert client.post(f"/api/practices/{pid}/toggle", headers=H).json()["done"] is True
 
 
+@pytest.mark.smoke
 def test_clinician_review(client, patient):
     c = TestClient(client.app)
     r = c.post("/api/auth/login", json={"email": "clinician@hawen.demo", "password": "Clinician-demo-1"}, headers=H)
@@ -151,6 +153,7 @@ def test_clinician_review(client, patient):
     assert other.get(f"/api/review/assessments/{aid}").status_code == 403
 
 
+@pytest.mark.smoke
 def test_end_early_gives_no_plan(client):
     c = TestClient(client.app)
     signup(c, "early@example.com")

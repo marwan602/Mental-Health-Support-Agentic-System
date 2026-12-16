@@ -86,7 +86,7 @@ REPLIES = ["I've felt low for about three weeks. Mornings are the worst.",
 def run():
     server = start_server()
     with sync_playwright() as pw:
-        browser = pw.chromium.launch(channel="chrome", headless=True)
+        browser = pw.chromium.launch(headless=True)
         ctx = browser.new_context(viewport={"width": 402, "height": 874})
         page = ctx.new_page()
         page.set_default_timeout(T)
@@ -195,7 +195,7 @@ def run():
         shot(page, "09_home_with_practice")
 
         # ---------------- saved progress after a hard restart
-        server.send_signal(signal.SIGKILL); server.wait()
+        server.kill(); server.wait()
         server = start_server()
         page.reload()
         page.wait_for_load_state("networkidle")
@@ -276,7 +276,7 @@ def run():
         check("the patient's plan is no longer marked preliminary after approval", seen(page.get_by_text(re.compile("REVIEWED PLAN", re.I))), page.inner_text("body")[:200])
         shot(page, "17_plan_approved")
         browser.close()
-    server.send_signal(signal.SIGTERM); server.wait()
+    server.terminate(); server.wait()
 
 
 if __name__ == "__main__":

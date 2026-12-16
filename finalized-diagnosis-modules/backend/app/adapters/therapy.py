@@ -167,8 +167,10 @@ class EngineTherapy:
         control = res.get("session_control", "CONTINUE")
         intervention = res.get("intervention", "NONE")
         turn = res.get("turn", 1)
+        events = getattr(session, "session_state", {}).get("intervention_events", [])
+        safety_triggered = any(e.get("event") == "CRISIS_HELP_SHOWN" and e.get("turn") == turn for e in events)
         phase = "wrap_up" if control in ("WRAP_UP", "END_SESSION") else "practice" if intervention != "NONE" else "check_in" if turn <= 1 else "agenda"
-        return TherapyTurn(state=res["state"], text=res["text"], phase=phase, session_control=control, intervention=intervention)
+        return TherapyTurn(state=res["state"], text=res["text"], phase=phase, session_control=control, intervention=intervention, safety_triggered=safety_triggered)
 
     def finish(self, ref, record, history, number) -> TherapyFinish:
         session = self.sessions.pop(ref, None)
@@ -207,7 +209,8 @@ class EngineTherapy:
             session.restore_from_history(agenda, history)
             self.sessions[ref] = session
             return True
-        except Exception:  # noqa: BLE001
+        except Exception as exc:  # noqa: BLE001
+            print(f"[therapy] restore failed: {exc!r}")
             return False
 
 

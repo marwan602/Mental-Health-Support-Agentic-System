@@ -55,6 +55,7 @@ class TherapyTurn:
     phase: str                      # check_in | agenda | practice | wrap_up
     session_control: str
     intervention: str = "NONE"
+    safety_triggered: bool = False
 
 
 @dataclass

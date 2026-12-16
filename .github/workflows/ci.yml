@@ -1,0 +1,87 @@
+name: Backend Smoke CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  smoke-tests:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install backend & test dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install fastapi "uvicorn[standard]" python-multipart httpx pytest pytest-cov jsonschema
+
+      - name: Run smoke test suite
+        working-directory: finalized-diagnosis-modules/backend
+        env:
+          HAWEN_MODE: fixture
+        run: pytest -m smoke --ignore=tests/test_ui_playwright.py -v --cov=app --cov-report=term-missing
+
+  api-tests-newman:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install backend dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install fastapi "uvicorn[standard]" python-multipart httpx jsonschema
+
+      - name: Start backend (fixture mode) & run Newman API tests
+        run: |
+          export HAWEN_MODE=fixture
+          export HAWEN_DATA=$(mktemp -d)
+          (cd finalized-diagnosis-modules/backend && python -m uvicorn app.main:app --host 127.0.0.1 --port 8000 &)
+          for i in $(seq 1 30); do
+            if curl -sf http://127.0.0.1:8000/api/health >/dev/null; then break; fi
+            sleep 1
+          done
+          npx --yes newman run finalized-diagnosis-modules/backend/postman/hawen.postman_collection.json
+
+  ui-tests-playwright:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install backend & Playwright dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install fastapi "uvicorn[standard]" python-multipart httpx jsonschema pytest playwright
+          playwright install --with-deps chromium
+
+      - name: Run Playwright E2E UI tests
+        working-directory: finalized-diagnosis-modules/backend
+        env:
+          HAWEN_MODE: fixture
+        run: pytest tests/test_ui_playwright.py -v

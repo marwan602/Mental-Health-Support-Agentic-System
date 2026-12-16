@@ -37,6 +37,7 @@ def test_core10_scoring_reverses_the_two_positively_worded_items(answers, total,
     assert row["total"] == sum((4 - a) if i in (1, 2) else a for i, a in enumerate(answers))
 
 
+@pytest.mark.smoke
 def test_item_six_above_zero_raises_a_safety_flag_and_item_zero_does_not():
     c = new_patient(app)
     ok = c.post("/api/checkins", json={"answers": [1, 1, 1, 1, 1, 0, 1, 1, 1, 1]}, headers=H).json()
@@ -71,6 +72,7 @@ def test_progress_without_a_plan_or_checkin_has_sensible_defaults():
     assert p["chips"]["trend"] is None and p["milestones"][0]["key"] == "getting_going" and p["milestones"][0]["status"] == "now"
 
 
+@pytest.mark.smoke
 def test_progress_follows_the_journey_end_to_end():
     c = journey_patient(app, "Roadmap Rae")
     p = c.get("/api/progress").json()
@@ -156,6 +158,7 @@ def test_completing_practices_is_recorded_and_unknown_ones_are_refused():
 
 # ------------------------------------------------------------------ journal ---
 
+@pytest.mark.smoke
 def test_journal_crud_validation_and_privacy():
     a, b = new_patient(app), new_patient(app)
     assert a.post("/api/journal", json={"body": ""}, headers=H).status_code == 422

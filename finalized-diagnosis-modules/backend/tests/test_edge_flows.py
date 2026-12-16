@@ -168,6 +168,7 @@ def test_slow_provider_shows_reconnecting_then_succeeds_without_duplicates(monke
     faults.reset()
 
 
+@pytest.mark.smoke
 def test_a_provider_that_never_recovers_fails_cleanly_instead_of_hanging(monkeypatch):
     monkeypatch.setenv("HAWEN_FAULTS", "assessment:9999")
     monkeypatch.setenv("HAWEN_BACKOFF_SCALE", "0.01")
@@ -214,6 +215,7 @@ def test_failed_plan_can_be_regenerated(monkeypatch):
 
 # ------------------------------------------------------------------ plan decisions and gating therapy ---
 
+@pytest.mark.smoke
 def test_plan_decision_flow_returned_plan_pauses_sessions_until_approved():
     p = journey_patient(app, "Plan Flow")
     cl = clinician(app)
@@ -241,6 +243,7 @@ def test_deciding_on_a_plan_that_does_not_exist_yet():
 
 # ------------------------------------------------------------------ therapy ---
 
+@pytest.mark.smoke
 def test_therapy_requires_a_plan_and_only_one_open_session():
     c = new_patient(app)
     assert c.post("/api/therapy/sessions", headers=H).json()["error"]["code"] == "PLAN_NOT_READY"
@@ -295,6 +298,7 @@ def test_session_numbers_and_focus_follow_the_plan_through_all_twelve_sessions()
     assert len(p.get("/api/therapy").json()["sessions"]) == 12
 
 
+@pytest.mark.smoke
 def test_a_slow_therapy_provider_reconnects_and_never_double_counts_a_turn(monkeypatch):
     p = journey_patient(app)
     monkeypatch.setenv("HAWEN_FAULTS", "therapy:3")
@@ -329,6 +333,7 @@ def test_a_live_style_session_lost_in_a_restart_is_closed_with_its_saved_turns(m
     settle_session(p, sid)
     ad = core.adapter("therapy")
     monkeypatch.setattr(ad, "alive", lambda ref: False)                        # the live object vanished with the old process
+    monkeypatch.setattr(ad, "restore", lambda *a, **k: False)                  # ...and it cannot be rebuilt (otherwise it rehydrates)
     p.post(f"/api/therapy/sessions/{sid}/replies", json={"text": "Still here.", "turn_id": uuid.uuid4().hex}, headers=H)
     t = settle_session(p, sid, ("complete", "failed"))
     assert t["state"] == "complete" and "restarted" in (t["summary"].get("note") or "")

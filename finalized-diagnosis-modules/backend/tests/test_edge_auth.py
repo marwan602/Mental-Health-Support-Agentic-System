@@ -72,6 +72,7 @@ def test_unusual_but_valid_passwords_work(c, pw):
     assert c2.post("/api/auth/login", json={"email": em, "password": pw}, headers=H).status_code == 200
 
 
+@pytest.mark.smoke
 def test_login_does_not_reveal_whether_the_email_exists(c):
     signup(c, email="exists@example.com")
     a = TestClient(app).post("/api/auth/login", json={"email": "exists@example.com", "password": "wrong-pass-1"}, headers=H)
@@ -79,6 +80,7 @@ def test_login_does_not_reveal_whether_the_email_exists(c):
     assert (a.status_code, a.json()) == (b.status_code, b.json()) == (401, {"error": {"code": "BAD_CREDENTIALS", "message": "Email or password is not right."}})
 
 
+@pytest.mark.smoke
 def test_login_rate_limit_and_reset_on_success(c):
     signup(c, email="rate@example.com")
     for _ in range(8):
@@ -90,6 +92,7 @@ def test_login_rate_limit_and_reset_on_success(c):
     assert TestClient(app).post("/api/auth/login", json={"email": "rate@example.com", "password": STRONG}, headers=H).status_code == 200
 
 
+@pytest.mark.smoke
 def test_logout_invalidates_the_token_everywhere(c):
     signup(c, email="logout@example.com")
     token = c.cookies.get("hawen_session")
@@ -136,6 +139,7 @@ def fill(path):
                .replace("{practice_id}", "x").replace("{activity_id}", "x").replace("{flag_id}", "x")
 
 
+@pytest.mark.smoke
 def test_every_protected_route_requires_login():
     anon = TestClient(app)
     routes = [(m, p) for m, p in protected_routes() if (m, p) not in PUBLIC]
@@ -153,6 +157,7 @@ def test_every_state_changing_route_requires_the_csrf_header(client):
         assert r.status_code == 403 and r.json()["error"]["code"] == "CSRF", (m, p, r.status_code)
 
 
+@pytest.mark.smoke
 def test_roles_cannot_cross(client):
     pat, cl = new_patient(app), clinician(app)
     review = [(m, p) for m, p in protected_routes() if "/review/" in p]
@@ -193,6 +198,7 @@ def test_oversized_and_malformed_bodies(client):
     assert c.get(f"/api/assessments/{aid}").json()["accepted_replies"] == 0                   # nothing was accepted
 
 
+@pytest.mark.smoke
 def test_patients_cannot_read_or_write_each_others_data(client):
     from conftest import complete_assessment, ready_plan, run_session
     a, b = new_patient(app, "Alice"), new_patient(app, "Bob")

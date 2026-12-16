@@ -1023,7 +1023,7 @@ class TherapyRunnerTests(unittest.TestCase):
         # safety_hotline returns hotline and logs event
         hot_msg = tools["safety_hotline"].invoke({})
         self.assertIn("16328", hot_msg)
-        self.assertEqual(state["intervention_events"][-1]["event"], "SAFETY_HOTLINE_CALLED")
+        self.assertEqual(state["intervention_events"][-1]["event"], "CRISIS_HELP_SHOWN")
 
         # Archiving preserves initial_session_plan vs effective session_plan
         sess = TherapySession(rec)

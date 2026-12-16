@@ -1,4 +1,5 @@
 """A reply that was accepted (saved) but never processed, because the app stopped, is finished after restart without retyping."""
+import pytest
 import uuid
 
 from conftest import H, wait_for  # noqa: F401
@@ -47,6 +48,7 @@ def test_job_rerun_is_idempotent(client):
     assert again["accepted_replies"] == 1 and sum(1 for m in again["messages"] if m["speaker"] == "interviewer") == 2
 
 
+@pytest.mark.smoke
 def test_unexpected_crash_in_a_job_marks_the_item_failed_not_stuck(client, monkeypatch):
     p = make_patient("crash1@example.com")
     v = assessment_service.start(p)
@@ -125,6 +127,7 @@ def test_failed_therapy_turn_can_be_retried_and_continues(client, monkeypatch):
     assert [m["speaker"] for m in recovered["messages"]] == ["therapist", "patient", "therapist"]
 
 
+@pytest.mark.smoke
 def test_live_therapy_rehydrates_after_restart(client, monkeypatch):
     from conftest import journey_patient, settle_session
     from app.main import app
