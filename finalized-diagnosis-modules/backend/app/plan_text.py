@@ -32,13 +32,13 @@ def parse(raw: str) -> dict:
         if m:
             header[key.lower().replace(" ", "_")] = m.group(1).strip()
 
-    ends_common = [r"\n\s*Objective \d+:", r"\n\s*Monitoring and Reassessment:", r"\n\s*Safety and Escalation", r"\n###"]
-    problem = _section(body, r"Problem 1:", [r"\n\s*Goal:"] + ends_common)
+    ends_common = [r"\n\s*Objectives & Interventions:", r"\n\s*Objective \d+:", r"\n\s*Monitoring and Reassessment:", r"\n\s*Safety(?:,\s*Privacy,)?\s+and\s+Escalation", r"\n###", r"\n</?evidence_references>"]
+    problem = _section(body, r"(?:Problem 1|Clinical Formulation & Pathway):", [r"\n\s*Goal:"] + ends_common)
     goal = _section(body, r"\n\s*Goal:", ends_common)
-    gaps = _section(body, r"Clinical Information Gaps:", [r"\n\s*Problem 1:"] + ends_common)
-    monitoring = _section(body, r"Monitoring and Reassessment:", [r"\n\s*Safety and Escalation", r"\n###"])
-    safety = _section(body, r"Safety and Escalation Considerations:", [r"\n###"])
-    references = _section(body, r"### EVIDENCE REFERENCES", [r"\Z"])
+    gaps = _section(body, r"Clinical Information Gaps:", [r"\n\s*(?:Problem 1|Clinical Formulation & Pathway):"] + ends_common)
+    monitoring = _section(body, r"Monitoring and Reassessment:", [r"\n\s*Safety(?:,\s*Privacy,)?\s+and\s+Escalation", r"\n###"])
+    safety = _section(body, r"Safety(?:,\s*Privacy,)?\s+and\s+Escalation Considerations:", [r"\n###", r"\n</?evidence_references>"])
+    references = _section(body, r"(?:### EVIDENCE REFERENCES|<evidence_references>)", [r"</evidence_references>", r"\Z"])
 
     objectives = []
     for om in re.finditer(r"Objective (\d+):\s*(.+?)(?=\n\s*Objective \d+:|\n\s*Monitoring and Reassessment:|\n###|\Z)", body, re.S):
@@ -48,16 +48,25 @@ def parse(raw: str) -> dict:
         objectives.append({"n": int(om.group(1)), "title": title, "interventions": interventions})
 
     weeks = []
-    for wm in re.finditer(r"^\s*(?:[-*\u2022]\s*)?\**\s*Week\s+(\d+)\s*\(\s*Session\s+(\d+)\s*\)\s*\**\s*:?\s*\**\s*(.+?)\s*$", body, re.M | re.I):
-        line = wm.group(3).replace("**", "")
+    week_pat = re.compile(
+        r"^\s*(?:[-*\u2022]\s*)?\**\s*Weeks?\s+(\d+)(?:\s*[-\u2013\u2014]\s*(\d+))?"
+        r"(?:\s*\(\s*Session\s+(\d+)\s*\))?\s*\**\s*:?\s*\**\s*(.+?)\s*$",
+        re.M | re.I,
+    )
+    for wm in week_pat.finditer(body):
+        w_start = int(wm.group(1))
+        w_end = int(wm.group(2)) if wm.group(2) else w_start
+        s_num = int(wm.group(3)) if wm.group(3) else None
+        line = re.sub(r"^\s*\[Focus\]\s*", "", wm.group(4).replace("**", ""), flags=re.I)
         hm = re.search(r"Homework\s*:\s*(.*?)(?:\s*Evidence\s*:.*)?$", line, re.I)
         homework = hm.group(1).strip().rstrip(".") if hm else ""
         main = re.split(r"\s*Homework\s*:", line, flags=re.I)[0].strip()
         main = re.split(r"\s*Evidence\s*:", main, flags=re.I)[0].strip()
         parts = re.split(r"\s+[-\u2013\u2014]\s+", main, maxsplit=1)
-        focus, summary = parts[0], (parts[1] if len(parts) > 1 else "")
-        weeks.append({"week": int(wm.group(1)), "session": int(wm.group(2)), "focus": focus.strip().strip("*").strip(),
-                      "summary": summary.strip().rstrip("."), "homework": homework})
+        focus, summary = parts[0].strip().strip("*").strip(), (parts[1].strip().rstrip(".") if len(parts) > 1 else "")
+        for w in range(w_start, w_end + 1):
+            weeks.append({"week": w, "session": s_num if (s_num and w == w_start) else w,
+                          "focus": focus, "summary": summary, "homework": homework})
     return {"header": header, "gaps": gaps, "problem": problem, "goal": goal, "objectives": objectives,
             "weeks": weeks, "monitoring": monitoring, "safety": safety, "references": references}
 
