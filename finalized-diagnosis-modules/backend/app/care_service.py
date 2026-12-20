@@ -422,8 +422,25 @@ def clinician_progress(clinician_id: str, patient_id: str) -> dict:
         by_week.setdefault(p["from_session"] or 0, []).append(p["done"])
     decisions = db.q("SELECT decision, note, created_at FROM progress_reviews WHERE patient_id=? ORDER BY created_at DESC", patient_id)
     flags = db.q("SELECT * FROM safety_flags WHERE patient_id=? ORDER BY created_at DESC", patient_id)
+    fb_map = {
+        r["session_id"]: {"rating": r["rating"], "note": r["note"], "at": r["created_at"]}
+        for r in db.q("SELECT session_id, rating, note, created_at FROM session_feedback WHERE patient_id=?", patient_id)
+    }
+    sessions = [
+        {
+            "id": s["id"],
+            "session_id": s["id"],
+            "number": s["number"],
+            "state": s["state"],
+            "completed_at": s["completed_at"],
+            "feedback": fb_map.get(s["id"]),
+        }
+        for s in db.q("SELECT id, number, state, completed_at FROM therapy_sessions WHERE patient_id=? ORDER BY number", patient_id)
+    ]
     return {"patient": {"id": u["id"], "name": u["name"]}, "weeks_total": n,
-            "checkins": [{"week": r["week"], "total": r["total"], "item6": json.loads(r["answers_json"])[RISK_ITEM], "at": r["created_at"]} for r in ch],
+            "checkins": [{"week": r["week"], "total": r["total"], "score": r["total"],
+                          "item6": json.loads(r["answers_json"])[RISK_ITEM], "at": r["created_at"], "created_at": r["created_at"]} for r in ch],
+            "sessions": sessions,
             "scale": {"min": 0, "max": 40, "note": "Higher scores indicate greater distress. Reverse-scored items are handled."},
             "feedback": progress({"id": patient_id})["feedback"],
             "engagement": [{"week": w, "assigned": len(v), "done": sum(v)} for w, v in sorted(by_week.items()) if w],
@@ -435,13 +452,13 @@ def clinician_progress(clinician_id: str, patient_id: str) -> dict:
 def progress_decision(clinician_id: str, patient_id: str, decision: str, note: str) -> dict:
     from .review_service import _check
     _check(clinician_id, patient_id)
-    if decision not in ("approve", "escalate"):
-        raise EngineError("INVALID_INPUT", "Choose approve or escalate.")
+    if decision not in ("approve", "escalate", "continue", "adjust", "followup"):
+        raise EngineError("INVALID_INPUT", "Choose approve, escalate, continue, adjust, or followup.")
     if decision == "escalate" and not (note or "").strip():
         raise EngineError("INVALID_INPUT", "Add a note explaining the escalation.")
     db.run("INSERT INTO progress_reviews(id, patient_id, clinician_id, decision, note, created_at) VALUES(?,?,?,?,?,?)",
            db.new_id(), patient_id, clinician_id, decision, (note or "").strip()[:1000], db.now())
-    db.audit(clinician_id, f"progress.{decision}", patient_id[:8])
+    db.audit(clinician_id, f"progress.{decision}", patient_id)
     return {"decision": decision}
 
 
@@ -452,5 +469,5 @@ def handle_flag(clinician_id: str, flag_id: str) -> dict:
         raise EngineError("SESSION_NOT_FOUND", "Flag not found.")
     _check(clinician_id, f["patient_id"])
     db.run("UPDATE safety_flags SET handled_by=?, handled_at=? WHERE id=?", clinician_id, db.now(), flag_id)
-    db.audit(clinician_id, "safety.handled", flag_id[:8])
+    db.audit(clinician_id, "safety.handled", flag_id)
     return {"handled": True}

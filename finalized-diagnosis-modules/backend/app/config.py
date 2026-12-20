@@ -10,6 +10,10 @@ import os
 import sys
 from pathlib import Path
 
+# Prevent transformers/sentence-transformers from loading system TensorFlow/Keras 3 (PyTorch is used).
+os.environ.setdefault("USE_TF", "0")
+os.environ.setdefault("TRANSFORMERS_NO_TF", "1")
+
 ROOT = Path(__file__).resolve().parents[2]
 # Prefer the canonical repository root (single source of truth for Assessment_Diagnosis_Integration,
 # integration, Therapy, and Treatment Planning); fall back to a vendored engine/ only if standalone.

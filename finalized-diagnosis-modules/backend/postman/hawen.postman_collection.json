@@ -7,9 +7,14 @@
   "variable": [
     { "key": "baseUrl", "value": "http://127.0.0.1:8000" },
     { "key": "patientEmail", "value": "" },
+    { "key": "patientId", "value": "" },
     { "key": "aid", "value": "" },
     { "key": "qid", "value": "" },
-    { "key": "journalId", "value": "" }
+    { "key": "journalId", "value": "" },
+    { "key": "clinicianPatientEmail", "value": "" },
+    { "key": "clinicianPatientId", "value": "" },
+    { "key": "clinicianAid", "value": "" },
+    { "key": "flagId", "value": "" }
   ],
   "item": [
     {
@@ -111,7 +116,9 @@
             "type": "text/javascript",
             "exec": [
               "pm.test('Patient created with 201', () => pm.response.to.have.status(201));",
-              "pm.test('Returns user object', () => pm.expect(pm.response.json()).to.have.property('user'));"
+              "const d = pm.response.json();",
+              "pm.test('Returns user object', () => pm.expect(d).to.have.property('user'));",
+              "pm.collectionVariables.set('patientId', d.user.id);"
             ]
           }
         }
@@ -601,6 +608,422 @@
         "body": { "mode": "raw", "raw": "{\"name\":\"Bad Type\",\"email\":\"badtype@example.com\",\"password\":\"Strong-pass-1\",\"age\":\"twenty\"}" },
         "url": "{{baseUrl}}/api/auth/signup"
       }
+    },
+    {
+      "name": "Clinician Workspace (End-to-End)",
+      "description": "Self-contained clinician review flow: creates a patient, completes a fixture assessment + CORE-10 risk check-in, logs in as the seeded clinician (clinician@hawen.demo / Clinician-demo-1), and exercises every /api/review/* endpoint including negative checks.",
+      "item": [
+        {
+          "name": "C01. Setup Patient (Signup + Complete Assessment + Risk Check-in)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('clinicianPatientEmail', 'clinician_e2e_' + Date.now() + '@example.com');"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Patient created with 201', () => pm.response.to.have.status(201));",
+                  "const user = pm.response.json().user;",
+                  "pm.collectionVariables.set('clinicianPatientId', user.id);",
+                  "const base = pm.collectionVariables.get('baseUrl');",
+                  "const hdrs = { 'Content-Type': 'application/json', 'X-Requested-With': 'hawen' };",
+                  "const replies = [",
+                  "  'I have felt low for about three weeks.',",
+                  "  'I have been putting things off at home.',",
+                  "  'I wake up early and feel tired all day.',",
+                  "  'I stopped going to football on Sundays.',",
+                  "  'It started when work got much busier.',",
+                  "  'Nothing else comes to mind right now.'",
+                  "];",
+                  "function req(opts) { return new Promise((resolve, reject) => pm.sendRequest(opts, (err, res) => err ? reject(err) : resolve(res))); }",
+                  "(async () => {",
+                  "  const start = await req({ url: base + '/api/assessments', method: 'POST', header: hdrs });",
+                  "  let view = start.json();",
+                  "  pm.collectionVariables.set('clinicianAid', view.assessment_id);",
+                  "  for (const text of replies) {",
+                  "    if (view.state === 'complete') break;",
+                  "    await req({ url: base + '/api/assessments/' + view.assessment_id + '/replies', method: 'POST', header: hdrs, body: { mode: 'raw', raw: JSON.stringify({ question_id: view.question.question_id, text, idempotency_key: 'c-' + Date.now() + '-' + Math.random() }) } });",
+                  "    for (let i = 0; i < 40; i++) {",
+                  "      await new Promise(r => setTimeout(r, 150));",
+                  "      view = (await req({ url: base + '/api/assessments/' + view.assessment_id, method: 'GET' })).json();",
+                  "      if (view.state !== 'processing') break;",
+                  "    }",
+                  "  }",
+                  "  pm.test('Assessment completed', () => pm.expect(view.state).to.eql('complete'));",
+                  "  for (let i = 0; i < 40; i++) {",
+                  "    const plan = (await req({ url: base + '/api/plan', method: 'GET' })).json();",
+                  "    if (plan.status === 'ready') break;",
+                  "    await new Promise(r => setTimeout(r, 150));",
+                  "  }",
+                  "  const ci = await req({ url: base + '/api/checkins', method: 'POST', header: hdrs, body: { mode: 'raw', raw: JSON.stringify({ answers: [2, 2, 2, 2, 2, 1, 2, 2, 2, 2] }) } });",
+                  "  pm.test('CORE-10 risk check-in raised safety flag', () => pm.expect(ci.json().safety).to.eql(true));",
+                  "})().catch(e => pm.test('Setup failed: ' + e.message, () => { throw e; }));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-Requested-With", "value": "hawen" }
+            ],
+            "body": { "mode": "raw", "raw": "{\"name\":\"Clinician Case Patient\",\"email\":\"{{clinicianPatientEmail}}\",\"password\":\"Strong-pass-1\",\"age\":29}" },
+            "url": "{{baseUrl}}/api/auth/signup"
+          }
+        },
+        {
+          "name": "C02. [Negative] Patient Accessing Clinician Queue -> 403",
+          "event": [{
+            "listen": "test",
+            "script": {
+              "type": "text/javascript",
+              "exec": [
+                "pm.test('Patient blocked with 403', () => pm.response.to.have.status(403));"
+              ]
+            }
+          }],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/review/queue"
+          }
+        },
+        {
+          "name": "C03. Login as Seeded Clinician -> 200",
+          "event": [{
+            "listen": "test",
+            "script": {
+              "type": "text/javascript",
+              "exec": [
+                "pm.test('Clinician login returns 200', () => pm.response.to.have.status(200));",
+                "pm.test('Role is clinician', () => pm.expect(pm.response.json().user.role).to.eql('clinician'));"
+              ]
+            }
+          }],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-Requested-With", "value": "hawen" }
+            ],
+            "body": { "mode": "raw", "raw": "{\"email\":\"clinician@hawen.demo\",\"password\":\"Clinician-demo-1\"}" },
+            "url": "{{baseUrl}}/api/auth/login"
+          }
+        },
+        {
+          "name": "C04. Get Review Queue -> 200",
+          "event": [{
+            "listen": "test",
+            "script": {
+              "type": "text/javascript",
+              "exec": [
+                "pm.test('Queue returns 200', () => pm.response.to.have.status(200));",
+                "const d = pm.response.json();",
+                "pm.test('Has items, safety_flags, recent', () => {",
+                "  pm.expect(d.items).to.be.an('array');",
+                "  pm.expect(d.safety_flags).to.be.an('array');",
+                "  pm.expect(d.recent).to.be.an('array');",
+                "});",
+                "const pid = pm.collectionVariables.get('clinicianPatientId');",
+                "const flag = d.safety_flags.find(f => f.patient_id === pid);",
+                "if (flag) pm.collectionVariables.set('flagId', flag.id);",
+                "pm.test('Safety flag includes patient_name and detail', () => {",
+                "  pm.expect(flag).to.be.an('object');",
+                "  pm.expect(flag).to.have.property('patient_name');",
+                "  pm.expect(flag).to.have.property('detail');",
+                "});"
+              ]
+            }
+          }],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/review/queue"
+          }
+        },
+        {
+          "name": "C05. Search Assigned Patients -> 200",
+          "event": [{
+            "listen": "test",
+            "script": {
+              "type": "text/javascript",
+              "exec": [
+                "pm.test('Patients search returns 200', () => pm.response.to.have.status(200));",
+                "const list = pm.response.json().patients;",
+                "pm.test('Finds matching patient with Haven UI fields', () => {",
+                "  pm.expect(list.length).to.be.above(0);",
+                "  pm.expect(list[0]).to.have.all.keys('id','patient_id','name','email','age','assessment_state','plan_status','status_line','kind');",
+                "});"
+              ]
+            }
+          }],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/review/patients?search={{clinicianPatientEmail}}"
+          }
+        },
+        {
+          "name": "C06. Get Patient Case Overview -> 200",
+          "event": [{
+            "listen": "test",
+            "script": {
+              "type": "text/javascript",
+              "exec": [
+                "pm.test('Case overview returns 200', () => pm.response.to.have.status(200));",
+                "const d = pm.response.json();",
+                "pm.test('Contains top-level assessment, plan, sessions, and sections', () => {",
+                "  pm.expect(d.assessment.id).to.eql(pm.collectionVariables.get('clinicianAid'));",
+                "  pm.expect(d.plan.status).to.eql('ready');",
+                "  pm.expect(d.sessions).to.be.an('array');",
+                "  pm.expect(d.sections).to.be.an('array');",
+                "});"
+              ]
+            }
+          }],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/review/patients/{{clinicianPatientId}}"
+          }
+        },
+        {
+          "name": "C07. Get Assessment Review Details -> 200",
+          "event": [{
+            "listen": "test",
+            "script": {
+              "type": "text/javascript",
+              "exec": [
+                "pm.test('Assessment review returns 200', () => pm.response.to.have.status(200));",
+                "const d = pm.response.json();",
+                "pm.test('Has id, handoff, messages, evidence', () => {",
+                "  pm.expect(d.id).to.eql(pm.collectionVariables.get('clinicianAid'));",
+                "  pm.expect(d.handoff).to.be.an('object');",
+                "  pm.expect(d.messages).to.be.an('array');",
+                "  pm.expect(d.evidence).to.be.an('array');",
+                "});"
+              ]
+            }
+          }],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/review/assessments/{{clinicianAid}}"
+          }
+        },
+        {
+          "name": "C08. Request Clarification Info -> 200",
+          "event": [{
+            "listen": "test",
+            "script": {
+              "type": "text/javascript",
+              "exec": [
+                "pm.test('Request info saved with 200', () => pm.response.to.have.status(200));",
+                "pm.test('Returns saved info_request', () => pm.expect(pm.response.json().info_request).to.include('sleep'));"
+              ]
+            }
+          }],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-Requested-With", "value": "hawen" }
+            ],
+            "body": { "mode": "raw", "raw": "{\"note\":\"Could you share how long the sleep disruption has lasted?\"}" },
+            "url": "{{baseUrl}}/api/review/assessments/{{clinicianAid}}/request-info"
+          }
+        },
+        {
+          "name": "C09. [Negative] Save Invalid Assessment Outcome -> 422",
+          "event": [{
+            "listen": "test",
+            "script": {
+              "type": "text/javascript",
+              "exec": [
+                "pm.test('Invalid outcome rejected with 422', () => pm.response.to.have.status(422));"
+              ]
+            }
+          }],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-Requested-With", "value": "hawen" }
+            ],
+            "body": { "mode": "raw", "raw": "{\"outcome\":\"not_a_real_outcome\",\"interpretation\":\"Test\"}" },
+            "url": "{{baseUrl}}/api/review/assessments/{{clinicianAid}}/outcome"
+          }
+        },
+        {
+          "name": "C10. Save Assessment Outcome -> 200",
+          "event": [{
+            "listen": "test",
+            "script": {
+              "type": "text/javascript",
+              "exec": [
+                "pm.test('Outcome saved with 200', () => pm.response.to.have.status(200));",
+                "pm.test('Outcome matches provisional_confirmed', () => pm.expect(pm.response.json().outcome).to.eql('provisional_confirmed'));"
+              ]
+            }
+          }],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-Requested-With", "value": "hawen" }
+            ],
+            "body": { "mode": "raw", "raw": "{\"outcome\":\"provisional_confirmed\",\"interpretation\":\"Consistent with patient transcript and evidence quotes.\"}" },
+            "url": "{{baseUrl}}/api/review/assessments/{{clinicianAid}}/outcome"
+          }
+        },
+        {
+          "name": "C11. Get Treatment Plan for Review -> 200",
+          "event": [{
+            "listen": "test",
+            "script": {
+              "type": "text/javascript",
+              "exec": [
+                "pm.test('Plan review returns 200', () => pm.response.to.have.status(200));",
+                "pm.test('Includes raw_text and summary', () => {",
+                "  pm.expect(pm.response.json().raw_text).to.be.a('string');",
+                "  pm.expect(pm.response.json()).to.have.property('summary');",
+                "});"
+              ]
+            }
+          }],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/review/patients/{{clinicianPatientId}}/plan"
+          }
+        },
+        {
+          "name": "C12. [Negative] Plan Decision Empty Rationale -> 422",
+          "event": [{
+            "listen": "test",
+            "script": {
+              "type": "text/javascript",
+              "exec": [
+                "pm.test('Empty rationale rejected with 422', () => pm.response.to.have.status(422));"
+              ]
+            }
+          }],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-Requested-With", "value": "hawen" }
+            ],
+            "body": { "mode": "raw", "raw": "{\"decision\":\"approved\",\"rationale\":\"\"}" },
+            "url": "{{baseUrl}}/api/review/patients/{{clinicianPatientId}}/plan/decision"
+          }
+        },
+        {
+          "name": "C13. Approve Treatment Plan -> 200",
+          "event": [{
+            "listen": "test",
+            "script": {
+              "type": "text/javascript",
+              "exec": [
+                "pm.test('Plan approved with 200', () => pm.response.to.have.status(200));",
+                "pm.test('Decision is approved', () => pm.expect(pm.response.json().decision).to.eql('approved'));"
+              ]
+            }
+          }],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-Requested-With", "value": "hawen" }
+            ],
+            "body": { "mode": "raw", "raw": "{\"decision\":\"approved\",\"rationale\":\"Goals and weekly pacing match the reviewed assessment.\"}" },
+            "url": "{{baseUrl}}/api/review/patients/{{clinicianPatientId}}/plan/decision"
+          }
+        },
+        {
+          "name": "C14. Get Clinician Progress View -> 200",
+          "event": [{
+            "listen": "test",
+            "script": {
+              "type": "text/javascript",
+              "exec": [
+                "pm.test('Clinician progress returns 200', () => pm.response.to.have.status(200));",
+                "const d = pm.response.json();",
+                "pm.test('Includes sessions and checkins with score', () => {",
+                "  pm.expect(d.sessions).to.be.an('array');",
+                "  pm.expect(d.checkins.length).to.be.above(0);",
+                "  pm.expect(d.checkins[0]).to.have.property('score');",
+                "  pm.expect(d.checkins[0]).to.have.property('created_at');",
+                "});"
+              ]
+            }
+          }],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/review/patients/{{clinicianPatientId}}/progress"
+          }
+        },
+        {
+          "name": "C15. Save Progress Review Decision -> 200",
+          "event": [{
+            "listen": "test",
+            "script": {
+              "type": "text/javascript",
+              "exec": [
+                "pm.test('Progress decision saved with 200', () => pm.response.to.have.status(200));",
+                "pm.test('Decision is continue', () => pm.expect(pm.response.json().decision).to.eql('continue'));"
+              ]
+            }
+          }],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-Requested-With", "value": "hawen" }
+            ],
+            "body": { "mode": "raw", "raw": "{\"decision\":\"continue\",\"note\":\"Patient is ready to begin guided sessions; monitor CORE-10 item 6.\"}" },
+            "url": "{{baseUrl}}/api/review/patients/{{clinicianPatientId}}/progress/decision"
+          }
+        },
+        {
+          "name": "C16. Mark Safety Alert Handled -> 200",
+          "event": [{
+            "listen": "test",
+            "script": {
+              "type": "text/javascript",
+              "exec": [
+                "pm.test('Safety alert marked handled with 200', () => pm.response.to.have.status(200));",
+                "pm.test('handled is true', () => pm.expect(pm.response.json().handled).to.eql(true));"
+              ]
+            }
+          }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "X-Requested-With", "value": "hawen" }],
+            "url": "{{baseUrl}}/api/review/safety/{{flagId}}/handled"
+          }
+        },
+        {
+          "name": "C17. Verify Queue Recent Activity Populated -> 200",
+          "event": [{
+            "listen": "test",
+            "script": {
+              "type": "text/javascript",
+              "exec": [
+                "pm.test('Queue returns 200', () => pm.response.to.have.status(200));",
+                "pm.test('Recent activity is populated', () => pm.expect(pm.response.json().recent.length).to.be.above(0));"
+              ]
+            }
+          }],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/review/queue"
+          }
+        }
+      ]
     }
   ]
 }

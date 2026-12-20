@@ -24,7 +24,17 @@ def _completed(patient_id: str) -> int:
 
 def _weeks(patient_id: str) -> list[dict]:
     p = plan_service.latest(patient_id)
-    return plan_text.patient_view(plan_text.parse(p["raw_text"]))["weeks"] if p and p["raw_text"] else []
+    if not p or not p["raw_text"]:
+        return []
+    pv = plan_text.patient_view(plan_text.parse(p["raw_text"]))
+    if pv["weeks"]:
+        return pv["weeks"]
+    if p["decision"] == "approved" and pv.get("next_steps"):
+        return [
+            {"week": i, "session": i, "focus": s["phase"] or f"Step {i}", "summary": s["text"], "homework": ""}
+            for i, s in enumerate(pv["next_steps"], 1)
+        ]
+    return []
 
 
 def next_session(patient_id: str) -> dict:
@@ -39,6 +49,8 @@ def next_session(patient_id: str) -> dict:
         blocked = "Your plan is not ready yet."
     elif status == "returned":
         blocked = "Your clinician is revising your plan."
+    elif not weeks:
+        blocked = "Your clinician needs to review your next-steps plan before therapy sessions can begin."
     elif week is None:
         blocked = "You have completed every planned session."
     return {"number": number, "focus": week["focus"] if week else None, "can_start": blocked is None and not active,

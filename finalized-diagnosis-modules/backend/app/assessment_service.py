@@ -435,6 +435,7 @@ def view(aid: str) -> dict:
             "messages": [{"speaker": m["speaker"], "text": m["text"], "question_id": m["question_id"]} for m in msgs if m["kind"] != "closing"],
             "accepted_replies": a["accepted_replies"], "end_reason": a["end_reason"],
             "closing_text": patient_closing(a["closing_text"]), "result": result,
+            "info_request": a["info_request"],
             "error": a["last_error"] if a["state"] in ("failed", "paused") else None, "paused": paused,
             "can_retry": can_retry,
             "replay_action": ("retry" if can_retry else "home"

@@ -13,6 +13,9 @@ export function createJourney(ui) {
   let talkMessages = null;
   let feedbackSessionId = null;
   let loading = null;
+  let planTab = 'focus';
+  let showAllWeeks = false;
+  let prepStep = 1;
 
   const field = (title, name, { type = 'text', value = '', attrs = '' } = {}) =>
     `<label class="field"><span>${title}</span><input name="${name}" type="${type}" value="${e(value)}" ${attrs}></label>`;
@@ -106,31 +109,121 @@ export function createJourney(ui) {
         panel('No plan yet', 'Once your assessment is finished, your treatment plan will be generated here.', link('Open assessment', 'assessment'));
     }
     if (status === 'generating') {
-      setTimeout(() => { planData = null; if (location.hash.startsWith('#plan')) render(); }, 2500);
-      return head('Preparing your plan', 'Building your personalized treatment plan from clinical guidelines…') +
-        panel('In progress', 'This takes a moment. The page refreshes automatically.', '');
+      const steps = [
+        ['Reading what you shared', 'Your own words, nothing added'],
+        ['Checking care guidelines', 'Evidence-based approaches'],
+        ['Drafting your sessions', 'Goals, weekly focus and small practices'],
+        ['Ready for you', 'A clinician reviews it before it’s final'],
+      ];
+      setTimeout(() => {
+        prepStep = Math.min(3, prepStep + 1);
+        planData = null;
+        if (location.hash.startsWith('#plan')) render();
+      }, 2500);
+      return head('Shaping your plan', 'This usually takes a moment. You can leave and we’ll keep it ready for you.') +
+        `<div class="stack">
+          <section class="surface stack" role="status" aria-live="polite">
+            <div class="plan-prep-list">${steps.map(([t, d], i) => `
+              <div class="plan-prep-row${i > prepStep ? ' dim' : ''}">
+                <span class="plan-prep-mark${i < prepStep ? ' done' : ''}">${i < prepStep ? '✓' : i + 1}</span>
+                <div><h3>${t}</h3><small>${d}</small></div>
+              </div>`).join('')}</div>
+          </section>
+          <div class="button-row">${link('Go to Home while I wait', 'home', true)}</div>
+        </div>`;
     }
     if (status === 'failed') {
       return head('Treatment plan unavailable', 'Plan generation hit an error.') +
         panel('Couldn’t generate plan', e(planData.error || 'Please try again.'),
           '<button type="button" class="button" data-journey="retry-plan">Retry plan generation</button>');
     }
+    prepStep = 1;
     const p = planData.plan || {};
-    const weeks = p.weeks || [];
-    const objectives = p.objectives || [];
-    const statusLabel = { approved: 'Approved plan', ready: 'Preliminary plan (ready)', returned: 'Clinician revising plan' }[status] || status;
-    return head('Your treatment plan', e(p.goal || 'Structured sessions tailored to your goals.')) +
+    const weeks = Array.isArray(p.weeks) ? p.weeks : [];
+    const nextSteps = Array.isArray(p.next_steps) ? p.next_steps : [];
+    const objectives = Array.isArray(p.objectives) ? p.objectives : [];
+    const approved = status === 'approved' && planData.decision?.state !== 'pending';
+    const returned = status === 'returned' || planData.decision?.state === 'returned';
+    const isNextStepsOnly = !weeks.length && nextSteps.length > 0;
+    const eyebrow = `${weeks.length ? `${weeks.length} sessions · ` : isNextStepsOnly ? 'Next-steps plan · ' : ''}${approved ? 'Reviewed plan' : 'Preliminary plan'}`;
+
+    const banner = returned
+      ? `<div class="plan-card warm stack"><p class="plan-eyebrow">Clinician revising plan</p><p>Your clinician is adjusting your plan. Sessions are paused until the updated version is approved.</p>${planData.decision?.rationale ? `<p><strong>Note:</strong> ${e(planData.decision.rationale)}</p>` : ''}</div>`
+      : (!approved ? '<div><span class="badge">Preliminary · a clinician reviews it before it’s final</span></div>' : '');
+
+    const focusContent = objectives.length
+      ? objectives.map(o => {
+          const interventions = Array.isArray(o.interventions) ? o.interventions.filter(Boolean) : [];
+          return `<section class="surface stack">
+            <div class="plan-obj-head">
+              <span class="plan-obj-num">${e(o.n)}</span>
+              <div><h3>Objective ${e(o.n)}</h3><p class="plan-obj-title">${e(o.title || o)}</p></div>
+            </div>
+            ${interventions.length ? `<div><p class="plan-eyebrow">Interventions</p><div class="plan-chips">${interventions.map(i => `<span class="plan-chip">${e(i)}</span>`).join('')}</div></div>` : ''}
+          </section>`;
+        }).join('')
+      : card('Objectives', '<p>Your clinician will share detailed objectives once review is complete.</p>');
+
+    const safetyPanel = p.safety
+      ? `<section class="surface warm-panel stack"><h2>Safety &amp; support</h2><p>${e(p.safety)}</p></section>`
+      : '';
+
+    const shownWeeks = showAllWeeks ? weeks : weeks.slice(0, 4);
+    const sessionsContent = weeks.length
+      ? `<section class="surface stack">
+          <div class="plan-timeline"${returned ? ' style="opacity:.65"' : ''}>${shownWeeks.map((w, idx) => `
+            <div class="plan-tl-row">
+              <span class="plan-tl-num">${e(w.session || w.week)}</span>
+              <div>
+                <div class="plan-tl-head">
+                  <strong>${e(w.focus || `Session ${w.session || w.week}`)}</strong>
+                  ${idx === 0 && !returned ? '<span class="badge">Next</span>' : ''}
+                </div>
+                <p class="plan-tl-meta">Week ${e(w.week)}</p>
+                ${w.summary ? `<p class="plan-tl-summary">${e(w.summary)}</p>` : ''}
+                ${w.homework ? `<div class="plan-tl-hw"><strong>Homework:</strong> ${e(w.homework)}</div>` : ''}
+              </div>
+            </div>`).join('')}</div>
+          ${weeks.length > 4 ? `<div><button class="button secondary" type="button" data-journey="toggle-weeks">${showAllWeeks ? 'Show fewer ↑' : `Show weeks 5–${weeks.length} ↓`}</button></div>` : ''}
+          <p class="workspace-note">Session names and homework come from your plan. Your clinician may adjust them after review.</p>
+        </section>`
+      : isNextStepsOnly
+        ? `<section class="surface stack">
+            <div class="plan-timeline"${returned ? ' style="opacity:.65"' : ''}>${nextSteps.map((s, idx) => `
+              <div class="plan-tl-row">
+                <span class="plan-tl-num">${idx + 1}</span>
+                <div>
+                  ${s.phase ? `<div class="plan-tl-head"><strong>${e(s.phase)}</strong></div>` : ''}
+                  <p class="plan-tl-summary">${e(s.text)}</p>
+                </div>
+              </div>`).join('')}</div>
+            <p class="workspace-note">${approved
+              ? 'Your clinician approved this plan. You can begin your therapy sessions from the Therapy hub.'
+              : 'Your clinician will confirm these next steps with you before weekly therapy sessions begin.'}</p>
+          </section>`
+        : card('Sessions', '<p>Your weekly session schedule will appear here once finalized.</p>');
+
+    return head(approved ? 'Your treatment plan' : 'Your preliminary treatment plan', 'Support for your wellbeing') +
       `<div class="workspace-grid">
         <div class="stack">
-          ${card('Overview', `<span class="badge">${e(statusLabel)}</span>
+          ${banner}
+          <section class="surface result-card stack">
+            <p class="plan-eyebrow">${e(eyebrow)}</p>
+            <h2>${e(p.goal || 'Structured sessions tailored to your goals.')}</h2>
             ${p.problem ? `<p>${e(p.problem)}</p>` : ''}
-            ${objectives.length ? `<h3>Objectives</h3><ol class="exercise-steps">${objectives.map(o => `<li><strong>${e(o.title || o)}</strong></li>`).join('')}</ol>` : ''}`, 'result-card')}
+          </section>
+          <div class="filter-group" role="tablist" aria-label="Treatment plan sections">
+            <button type="button" role="tab" data-journey="plan-tab" data-tab="focus" aria-pressed="${planTab === 'focus'}">What we’ll focus on</button>
+            <button type="button" role="tab" data-journey="plan-tab" data-tab="sessions" aria-pressed="${planTab === 'sessions'}">${isNextStepsOnly ? 'Next steps' : 'Session by session'}</button>
+          </div>
+          ${planTab === 'focus' ? focusContent + safetyPanel : sessionsContent}
         </div>
         <div class="stack">
-          ${card('Next step', status === 'returned'
-            ? '<p>Your clinician is reviewing and adjusting your plan.</p>'
-            : '<p>Your plan is ready for therapy sessions.</p>' + link('Open therapy hub', 'sessions'))}
-          ${weeks.length ? card('Planned sessions', `<ol class="exercise-steps">${weeks.map(w => `<li><strong>${e(w.focus)}</strong>${w.summary ? `<br><small>${e(w.summary)}</small>` : ''}</li>`).join('')}</ol>`) : ''}
+          ${card('Next step', returned
+            ? '<p>Your clinician is reviewing and adjusting your plan. Sessions are paused until it’s ready.</p>' + link('Back to Home', 'home', true)
+            : isNextStepsOnly && !approved
+              ? '<p>A clinician review is recommended before starting weekly therapy sessions.</p><div class="button-row">' + link('Back to Home', 'home', true) + '</div>'
+              : '<p>Your plan is ready for therapy sessions.</p><div class="button-row">' + link('Open therapy hub', 'sessions') + link('Back to Home', 'home', true) + '</div>')}
         </div>
       </div>`;
   }
@@ -298,6 +391,12 @@ export function createJourney(ui) {
       } else if (kind === 'open-feedback') {
         feedbackSessionId = btn.dataset.id;
         go('feedback?sid=' + encodeURIComponent(btn.dataset.id));
+      } else if (kind === 'plan-tab') {
+        planTab = btn.dataset.tab === 'sessions' ? 'sessions' : 'focus';
+        render();
+      } else if (kind === 'toggle-weeks') {
+        showAllWeeks = !showAllWeeks;
+        render();
       }
     });
 
@@ -357,7 +456,7 @@ export function createJourney(ui) {
 
   return {
     attach,
-    reset() { planData = null; therapyOverview = null; progressData = null; talkMessages = null; coreAnswers = {}; },
+    reset() { planData = null; therapyOverview = null; progressData = null; talkMessages = null; coreAnswers = {}; planTab = 'focus'; showAllWeeks = false; prepStep = 1; },
     pages: {
       welcome: welcomePage,
       signin: signinPage,

@@ -34,14 +34,14 @@ def run(plan_id: str) -> None:
     except EngineError as err:
         db.run("UPDATE plans SET status='failed', error=? WHERE id=?", f"{err.code}: {err.message}", plan_id)
         return
-    if not plan_text.parse(result.raw_text)["weeks"]:       # the generator sometimes drifts from its template: try once more
+    if not plan_text.has_plan_content(plan_text.parse(result.raw_text)):       # the generator sometimes drifts from its template: try once more
         try:
             result = ad.generate(record)
         except EngineError as err:
             db.run("UPDATE plans SET status='failed', error=? WHERE id=?", f"{err.code}: {err.message}", plan_id)
             return
-        if not plan_text.parse(result.raw_text)["weeks"]:
-            db.run("UPDATE plans SET status='failed', error=? WHERE id=?", "The plan had no weekly timeline.", plan_id)
+        if not plan_text.has_plan_content(plan_text.parse(result.raw_text)):
+            db.run("UPDATE plans SET status='failed', error=? WHERE id=?", "The plan had no weekly timeline or next-steps plan.", plan_id)
             return
     db.run("UPDATE plans SET status='ready', raw_text=?, mode=?, ready_at=?, error=NULL WHERE id=?",
            result.raw_text, result.mode, db.now(), plan_id)
@@ -89,9 +89,11 @@ def generate_requested(patient_id: str) -> dict:
 def clinician_view(patient_id: str) -> dict:
     p = latest(patient_id)
     if not p or p["status"] != "ready":
-        return {"status": api_status(p), "plan": None, "raw_text": None, "decision": {"state": "pending", "rationale": None}}
+        return {"status": api_status(p), "plan": None, "raw_text": None, "summary": None, "rationale": None,
+                "decision": {"state": "pending", "rationale": None}}
     parsed = plan_text.parse(p["raw_text"])
     return {"status": api_status(p), "plan": {**parsed, "diagnosis": parsed["header"].get("diagnosis")}, "raw_text": p["raw_text"],
+            "summary": parsed.get("goal") or None, "rationale": p["rationale"],
             "decision": {"state": p["decision"], "rationale": p["rationale"]}, "mode": p["mode"]}
 
 
@@ -99,11 +101,13 @@ def decide(clinician_id: str, patient_id: str, decision: str, rationale: str) ->
     p = latest(patient_id)
     if not p or p["status"] != "ready":
         raise EngineError("PLAN_NOT_READY", "There is no plan to review yet.")
-    if decision not in ("approve", "return"):
+    decision_map = {"approve": "approved", "approved": "approved", "return": "returned", "returned": "returned"}
+    state = decision_map.get(decision)
+    if not state:
         raise EngineError("INVALID_INPUT", "Choose approve or return.")
-    if not (rationale or "").strip():
+    cleaned = (rationale or "").strip()
+    if not cleaned:
         raise EngineError("INVALID_INPUT", "Add your rationale before deciding.")
-    state = "approved" if decision == "approve" else "returned"
-    db.run("UPDATE plans SET decision=?, rationale=?, decided_by=?, decided_at=? WHERE id=?", state, rationale.strip(), clinician_id, db.now(), p["id"])
+    db.run("UPDATE plans SET decision=?, rationale=?, decided_by=?, decided_at=? WHERE id=?", state, cleaned, clinician_id, db.now(), p["id"])
     db.audit(clinician_id, f"plan.{state}", p["id"])
-    return {"decision": state}
+    return {"decision": state, "rationale": cleaned}
