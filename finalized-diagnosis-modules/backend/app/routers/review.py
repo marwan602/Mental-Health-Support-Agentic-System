@@ -33,8 +33,8 @@ def r_queue(user: dict = Depends(clinician_only)):
 
 
 @router.get("/api/review/patients")
-def r_patients(filter: str = "all", user: dict = Depends(clinician_only)):
-    return review_service.patients(user["id"], filter)
+def r_patients(filter: str = "all", search: str = "", user: dict = Depends(clinician_only)):
+    return review_service.patients(user["id"], filter, search)
 
 
 @router.get("/api/review/patients/{pid}")

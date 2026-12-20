@@ -67,8 +67,30 @@ def parse(raw: str) -> dict:
         for w in range(w_start, w_end + 1):
             weeks.append({"week": w, "session": s_num if (s_num and w == w_start) else w,
                           "focus": focus, "summary": summary, "homework": homework})
+    next_steps = []
+    if not weeks:
+        ns_section = _section(
+            body,
+            r"###\s*(?:NEXT[-\s]*STEPS(?:\s*(?:&|AND)\s*REVIEW)?\s*PLAN|SESSION\s+TIMELINE\s+OR\s+NEXT[-\s]*STEPS\s*PLAN)",
+            [r"\n###", r"\n</?evidence_references>", r"\Z"],
+        )
+        for raw_line in ns_section.splitlines():
+            line = re.sub(r"^\s*(?:[-*\u2022]|\d+[.)])\s*", "", raw_line).strip()
+            line = line.replace("**", "").strip()
+            if not line:
+                continue
+            colon_idx = line.find(":")
+            if 0 < colon_idx <= 60:
+                next_steps.append({"phase": line[:colon_idx].strip(), "text": line[colon_idx + 1:].strip()})
+            else:
+                next_steps.append({"phase": "", "text": line})
     return {"header": header, "gaps": gaps, "problem": problem, "goal": goal, "objectives": objectives,
-            "weeks": weeks, "monitoring": monitoring, "safety": safety, "references": references}
+            "weeks": weeks, "next_steps": next_steps, "monitoring": monitoring, "safety": safety, "references": references}
+
+
+def has_plan_content(parsed: dict) -> bool:
+    """True when a parsed plan has either a weekly session timeline or a next-steps review plan."""
+    return bool(parsed.get("weeks") or parsed.get("next_steps"))
 
 
 _RATIONALE = re.compile(r"\s*\(\s*Rationale:[^)]*\)", re.I)
@@ -98,6 +120,7 @@ def patient_view(plan: dict) -> dict:
                         "interventions": [patient_text(i) for i in o["interventions"]]} for o in plan["objectives"]],
         "weeks": [{**w, "focus": patient_text(w["focus"]), "summary": patient_text(w["summary"]),
                    "homework": patient_text(w["homework"])} for w in plan["weeks"]],
+        "next_steps": [{"phase": patient_text(s["phase"]), "text": patient_text(s["text"])} for s in plan.get("next_steps", [])],
         "monitoring": patient_text(plan["monitoring"]),
         "safety": patient_text(plan["safety"]),
         "gaps": patient_text(plan["gaps"]),
