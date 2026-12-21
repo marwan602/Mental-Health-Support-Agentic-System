@@ -5,9 +5,36 @@ export function createHandoff(ui) {
   let queueData = null;
   let patientsData = null;
   let caseCache = {};
+  let sessionCache = {};
+  let openSessionId = null;
   let loading = false;
   let planViewMode = 'summary';
   let showAllPlanWeeks = false;
+  let activeCaseTab = 'assessment';
+
+  function formatAssessStatus(state) {
+    const s = String(state || '').toLowerCase();
+    if (s === 'failed' || s === 'flagged') return { label: 'Assessment: Needs attention', warn: true };
+    if (s === 'complete') return { label: 'Assessment: Complete', warn: false };
+    if (s === 'awaiting_reply' || s === 'processing' || s === 'paused') return { label: 'Assessment: In progress', warn: false };
+    return { label: 'Assessment: Not started', warn: false };
+  }
+
+  function formatPlanStatus(status) {
+    const s = String(status || 'none').toLowerCase();
+    const map = { approved: 'Approved', ready: 'Ready', generating: 'Preparing', returned: 'Returned', failed: 'Needs attention', none: 'None' };
+    return `Plan: ${map[s] || s}`;
+  }
+
+  function coreBand(score) {
+    const n = Number(score);
+    if (Number.isNaN(n)) return '';
+    if (n <= 10) return 'Low';
+    if (n <= 14) return 'Mild';
+    if (n <= 19) return 'Moderate';
+    if (n <= 24) return 'Moderate-to-severe';
+    return 'Severe';
+  }
 
   const selectedCaseId = () => new URLSearchParams(location.hash.split('?')[1] ?? '').get('case');
   const section = (title, body) => `<section class="surface stack"><h2>${title}</h2>${body}</section>`;
@@ -96,14 +123,33 @@ export function createHandoff(ui) {
     }
     const list = patientsData?.patients || [];
     const rows = list.length
-      ? list.map(p =>
-          `<button class="row-link patient-row" type="button" data-handoff="case" data-id="${e(p.id)}">
-            <span><strong>${e(p.name)}</strong><small>${e(p.email)} · ${e(p.assessment_state || 'No assessment')} · Plan: ${e(p.plan_status || 'none')}</small></span>
-            <span aria-hidden="true">›</span>
-          </button>`).join('')
+      ? list.map(p => {
+          const initial = (p.name || 'P').trim().charAt(0).toUpperCase();
+          const as = formatAssessStatus(p.assessment_state);
+          const ps = formatPlanStatus(p.plan_status);
+          return `<button class="clin-patient-row" type="button" data-handoff="case" data-id="${e(p.id)}">
+            <span class="clin-avatar" aria-hidden="true">${e(initial)}</span>
+            <span class="clin-patient-meta">
+              <strong>${e(p.name)}</strong>
+              <small>${e(p.email)}${p.age ? ` · Age ${e(p.age)}` : ''}</small>
+            </span>
+            <span class="clin-badges">
+              <span class="clin-pill${as.warn ? ' warn' : ''}">${e(as.label)}</span>
+              <span class="clin-pill">${e(ps)}</span>
+            </span>
+            <span class="clin-chev" aria-hidden="true">›</span>
+          </button>`;
+        }).join('')
       : '<p>No patients assigned yet.</p>';
-    return head('Assigned patients', 'Select a patient to review their assessment, treatment plan, and progress.') +
-      section('Patients', rows);
+    return head('Assigned patients', 'Select a patient to review their assessment, plan, and progress.') +
+      section('Patients', `<div class="clin-patient-list">${rows}</div>`);
+  }
+
+  function clinicianMonitoringPage() {
+    if (getUser()?.role !== 'clinician') {
+      return head('Model monitoring', 'Sign in with a clinician account.') + link('Sign in', 'signin');
+    }
+    return head('Model monitoring', '');
   }
 
   function assessmentPanel(pid, assess) {
@@ -271,28 +317,83 @@ export function createHandoff(ui) {
     const sessions = progress?.sessions || [];
     const decisions = progress?.decisions || [];
     const flags = progress?.safety_flags || [];
-    const list = [
-      ...sessions.map(s => `<li><strong>Session ${s.number}</strong> · ${e(s.state)}${s.feedback ? ` · Rating ${s.feedback.rating}/5` : ''}</li>`),
-      ...checkins.map(c => `<li><strong>CORE-10 Check-in</strong> · Score ${c.score} (${formatDate(c.created_at)})</li>`),
-    ].join('');
+
+    const checkinRows = checkins.length
+      ? checkins.map(c => {
+          const band = coreBand(c.score);
+          return `<div class="clin-checkin-row">
+            <div>
+              <strong>CORE-10 Check-in</strong>
+              <small>${formatDate(c.created_at)}</small>
+            </div>
+            <span class="clin-score-pill">${e(c.score)} / 40${band ? ` · ${e(band)}` : ''}</span>
+          </div>`;
+        }).join('')
+      : '<p style="font-size:.9rem;color:var(--muted)">No weekly check-ins recorded yet.</p>';
+
+    const sessionRows = sessions.length
+      ? `<div class="stack" style="margin-top:1.15rem">
+          <h3>Therapy sessions</h3>
+          <div class="clin-patient-list">${sessions.map(s => {
+            const sid = s.session_id || s.id;
+            const isOpen = openSessionId === sid;
+            const full = sessionCache[sid];
+            const detailHtml = isOpen
+              ? (full
+                  ? `<div class="clin-session-detail stack">
+                      ${full.goal ? `<p><strong>Goal:</strong> ${e(full.goal)}</p>` : ''}
+                      ${full.delivered?.length ? `<p><strong>Interventions:</strong> ${e(full.delivered.join(', '))}</p>` : ''}
+                      ${full.updates?.homework?.length ? `<p><strong>Homework:</strong> ${e(full.updates.homework.join('; '))}</p>` : ''}
+                      ${full.feedback ? `<p><strong>Patient feedback:</strong> ${e(full.feedback.rating)}/5${full.feedback.note ? ' — ' + e(full.feedback.note) : ''}</p>` : ''}
+                      <div class="chat-history" style="max-height:360px;overflow-y:auto">
+                        ${(full.transcript || []).length
+                          ? full.transcript.map(m => `<div class="bubble ${m.speaker === 'patient' ? 'user' : ''}"><strong>${m.speaker === 'patient' ? 'Patient' : 'Haven'}</strong><p>${e(m.text)}</p></div>`).join('')
+                          : '<p>No messages recorded in this session.</p>'}
+                      </div>
+                    </div>`
+                  : '<p class="quiet-footnote">Loading full session transcript…</p>')
+              : '';
+            return `<div class="clin-session-item">
+              <div class="clin-checkin-row" style="border-bottom:0;padding:.4rem 0">
+                <div>
+                  <strong>Session ${e(s.number)}</strong>
+                  <small>${e(s.state)}${s.feedback ? ` · Rating ${e(s.feedback.rating)}/5` : ''}</small>
+                </div>
+                ${sid ? `<button type="button" class="button secondary" data-handoff="view-session" data-id="${e(sid)}">${isOpen ? 'Hide transcript' : 'View full session'}</button>` : ''}
+              </div>
+              ${detailHtml}
+            </div>`;
+          }).join('')}</div>
+        </div>`
+      : '';
     const decisionList = decisions.length
-      ? `<h3>Recorded progress reviews</h3><ol class="version-list">${decisions.map(d => `<li><strong>${e(d.decision)}</strong>${d.note ? ' — ' + e(d.note) : ''} (${formatDate(d.created_at)})</li>`).join('')}</ol>`
+      ? `<div class="stack" style="margin-top:1rem"><h3>Recorded progress reviews</h3><ol class="version-list">${decisions.map(d => `<li><strong>${e(d.decision)}</strong>${d.note ? ' — ' + e(d.note) : ''} (${formatDate(d.created_at)})</li>`).join('')}</ol></div>`
       : '';
     const flagList = flags.length
-      ? `<h3>Safety alerts</h3><ol class="version-list">${flags.map(f => `<li><strong>${e(f.source)}</strong>${f.detail ? ' (' + e(f.detail) + ')' : ''} · ${f.handled ? 'Handled' : 'Open'} (${formatDate(f.at)})</li>`).join('')}</ol>`
+      ? `<div class="stack" style="margin-top:1rem"><h3>Safety alerts</h3><ol class="version-list">${flags.map(f => `<li><strong>${e(f.source)}</strong>${f.detail ? ' (' + e(f.detail) + ')' : ''} · ${f.handled ? 'Handled' : 'Open'} (${formatDate(f.at)})</li>`).join('')}</ol></div>`
       : '';
-    return section('Progress & feedback',
-      (list ? `<ol class="version-list">${list}</ol>` : '<p>No therapy sessions or check-ins recorded yet.</p>') +
-      flagList +
-      decisionList +
-      form('review-progress',
-        `<label class="field"><span>Progress decision</span><select name="decision" required>
-          <option value="continue">Continue current plan</option>
-          <option value="adjust">Recommend plan adjustment</option>
-          <option value="followup">Schedule clinician follow-up</option>
-        </select></label>
-        ${field('Progress note', 'note', '', 1000, false)}
-        ${submit('Record progress review')}`, `data-pid="${e(pid)}"`));
+
+    return `<div class="therapy-grid assess-grid">
+      <section class="surface stack" style="padding:1.75rem">
+        <h2>Weekly Check-ins &amp; Trend</h2>
+        <div class="clin-checkin-list">${checkinRows}</div>
+        ${checkins.length < 2 ? '<p class="quiet-footnote">Additional trend data will appear as weekly check-ins are completed.</p>' : ''}
+        ${sessionRows}
+        ${flagList}
+        ${decisionList}
+      </section>
+      <section class="surface stack" style="padding:1.75rem">
+        <h2>Record progress review</h2>
+        ${form('review-progress',
+          `<label class="field"><span>Progress decision</span><select name="decision" required>
+            <option value="continue">Continue current plan</option>
+            <option value="adjust">Recommend plan adjustment</option>
+            <option value="followup">Schedule clinician follow-up</option>
+          </select></label>
+          <label class="field"><span>Progress note</span><textarea name="note" maxlength="1000" placeholder="Write clinical notes or plan adjustments..."></textarea></label>
+          <button class="button btn-wide" type="submit">Record progress review</button>`, `data-pid="${e(pid)}"`)}
+      </section>
+    </div>`;
   }
 
   function linkedCasePage() {
@@ -308,13 +409,32 @@ export function createHandoff(ui) {
     }
     if (!cached) return head('Patient case', 'Loading…');
     const p = cached.detail?.patient || {};
-    return head(e(p.name || 'Patient'), `${e(p.email || '')}${p.age ? ` · Age ${p.age}` : ''}`) +
-      `<div class="workspace-crumb">${link('Review queue', 'clinician', true)}${link('Assigned patients', 'clinician-patients', true)}</div>
+    const as = formatAssessStatus(cached.detail?.assessment_state || cached.detail?.assessment?.state || cached.assessment?.state);
+    const ps = formatPlanStatus(cached.plan?.status);
+    const activeBody = activeCaseTab === 'plan'
+      ? planPanel(pid, cached.plan)
+      : activeCaseTab === 'progress'
+        ? progressPanel(pid, cached.progress)
+        : assessmentPanel(pid, cached.assessment);
+
+    return `<a class="sc-breadcrumb" href="#clinician-patients">← Back to Assigned patients</a>
+      <div class="clin-case-head">
+        <div>
+          <h1 style="margin:0">${e(p.name || 'Patient')}</h1>
+          <p style="margin-top:.25rem;color:var(--muted)">${e(p.email || '')}${p.age ? ` · Age ${p.age}` : ''}</p>
+        </div>
+        <div class="clin-badges">
+          <span class="clin-pill${as.warn ? ' warn' : ''}">${e(as.label)}</span>
+          <span class="clin-pill">${e(ps)}</span>
+        </div>
+      </div>
+      <div class="sub-tabs" role="tablist" aria-label="Patient record sections">
+        <button type="button" role="tab" class="sub-tab${activeCaseTab === 'assessment' ? ' active' : ''}" data-handoff="case-tab" data-tab="assessment">Assessment</button>
+        <button type="button" role="tab" class="sub-tab${activeCaseTab === 'plan' ? ' active' : ''}" data-handoff="case-tab" data-tab="plan">Treatment Plan</button>
+        <button type="button" role="tab" class="sub-tab${activeCaseTab === 'progress' ? ' active' : ''}" data-handoff="case-tab" data-tab="progress">Progress &amp; Feedback</button>
+      </div>
       <p id="handoff-status" class="note" tabindex="-1" hidden></p>
-      <div class="workspace-grid handoff-grid">
-        <div class="stack">${assessmentPanel(pid, cached.assessment)}${planPanel(pid, cached.plan)}</div>
-        <div class="stack">${progressPanel(pid, cached.progress)}</div>
-      </div>`;
+      ${activeBody}`;
   }
 
   function showStatus(msg) {
@@ -333,7 +453,28 @@ export function createHandoff(ui) {
         delete caseCache[pid];
         planViewMode = 'summary';
         showAllPlanWeeks = false;
+        activeCaseTab = 'assessment';
         go('clinician-linked-case?case=' + encodeURIComponent(pid));
+      } else if (btn.dataset.handoff === 'case-tab') {
+        activeCaseTab = btn.dataset.tab || 'assessment';
+        render();
+      } else if (btn.dataset.handoff === 'view-session') {
+        const sid = btn.dataset.id;
+        if (openSessionId === sid) {
+          openSessionId = null;
+          render();
+        } else {
+          openSessionId = sid;
+          render();
+          if (!sessionCache[sid]) {
+            try {
+              sessionCache[sid] = await api(`/api/review/sessions/${encodeURIComponent(sid)}`);
+            } catch (err) {
+              announce(err.message);
+            }
+            render();
+          }
+        }
       } else if (btn.dataset.handoff === 'plan-view') {
         planViewMode = btn.dataset.mode === 'full' ? 'full' : 'summary';
         render();
@@ -406,6 +547,7 @@ export function createHandoff(ui) {
     pages: {
       clinician: clinicianQueuePage,
       'clinician-patients': clinicianPatientsPage,
+      'clinician-monitoring': clinicianMonitoringPage,
       'clinician-linked-case': linkedCasePage,
     },
   };

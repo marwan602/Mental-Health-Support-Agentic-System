@@ -67,7 +67,10 @@ def patient_view(patient_id: str) -> dict:
     out = {"status": api_status(p), "gate": {"allowed": bool(a) and not reasons, "reasons": reasons},
            "plan": None, "decision": {"state": p["decision"] if p else "pending", "rationale": None}}
     if p and p["status"] == "ready":
+        from . import therapy_service
         out["plan"] = plan_text.patient_view(plan_text.parse(p["raw_text"]))
+        out["total_sessions"] = therapy_service.total_sessions(patient_id)
+        out["completed_sessions"] = therapy_service._completed(patient_id)
         out["decision"]["rationale"] = p["rationale"] if p["decision"] == "returned" else None
     return out
 

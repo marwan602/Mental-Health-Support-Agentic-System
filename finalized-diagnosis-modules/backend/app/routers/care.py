@@ -58,8 +58,15 @@ def home(user: dict = Depends(patient_only)):
         {"id": r["id"], "text": r["text"], "done": bool(r["done"]), "from_session": r["from_session"]}
         for r in db.q("SELECT * FROM practices WHERE patient_id=? ORDER BY created_at DESC", pid)
     ]
+    rhythm = care_service.weekly_rhythm(user["id"])
     return {
         "stage": stage,
+        "weekly_rhythm": rhythm["days"],
+        "weekly_total": rhythm["total"],
+        "daily_goals_done": care_service.today_daily_goals(user["id"]),
+        "total_sessions": therapy_service.total_sessions(pid),
+        "completed_sessions": therapy_service._completed(pid),
+        "checkin_completed_this_week": care_service.checkin_completed_this_week(pid),
         "user": {"name": user["name"]},
         "assessment": {"id": a["id"], "state": a["state"], "accepted_replies": a["accepted_replies"]} if a else None,
         "plan": {"status": pstatus},
@@ -83,6 +90,11 @@ def toggle_practice(practice_id: str, user: dict = Depends(patient_only)):
 @router.get("/api/checkins/core10")
 def core10(user: dict = Depends(patient_only)):
     return care_service.core10_form()
+
+
+@router.post("/api/daily-goals/{goal_id}/toggle")
+def toggle_daily_goal(goal_id: str, user: dict = Depends(patient_only)):
+    return care_service.toggle_daily_goal(user, goal_id)
 
 
 @router.post("/api/checkins")

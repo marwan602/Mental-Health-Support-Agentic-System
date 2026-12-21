@@ -137,6 +137,7 @@ def patients(clinician_id: str, flt: str = "all", search: str = "") -> dict:
 
 def case(clinician_id: str, patient_id: str) -> dict:
     u = _check(clinician_id, patient_id)
+    latest_a = db.one("SELECT * FROM assessments WHERE patient_id=? ORDER BY created_at DESC LIMIT 1", patient_id)
     a = db.one("SELECT * FROM assessments WHERE patient_id=? AND state='complete' ORDER BY created_at DESC LIMIT 1", patient_id)
     p = plan_service.latest(patient_id)
     sessions = db.q("SELECT * FROM therapy_sessions WHERE patient_id=? ORDER BY number", patient_id)
@@ -145,6 +146,7 @@ def case(clinician_id: str, patient_id: str) -> dict:
     return {
         "patient": {"id": u["id"], "name": u["name"], "email": u["email"], "age": u["age"]},
         "case_status": status,
+        "assessment_state": latest_a["state"] if latest_a else None,
         "assessment": {"id": a["id"], "state": a["state"], "outcome": a["outcome"], "completed_at": a["completed_at"]} if a else None,
         "plan": {"id": p["id"], "status": plan_service.api_status(p), "decision": p["decision"]} if p else None,
         "sessions": session_list,

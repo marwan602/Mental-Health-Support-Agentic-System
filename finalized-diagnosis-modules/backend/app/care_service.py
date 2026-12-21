@@ -92,12 +92,32 @@ def submit_feedback(patient: dict, sid: str, rating, note: str) -> dict:
 # ------------------------------------------------------------------ progress roadmap ---
 
 def _plan_weeks(patient_id: str) -> int:
-    p = plan_service.latest(patient_id)
-    if p and p["raw_text"]:
-        n = len(plan_text.parse(p["raw_text"])["weeks"])
-        if n:
-            return n
-    return 12
+    from .therapy_service import total_sessions
+    return total_sessions(patient_id)
+
+
+def checkin_week_status(pid: str) -> dict:
+    """Calendar-week check-in status (resets every Monday at 00:00 UTC)."""
+    from datetime import datetime, timedelta, timezone
+    last_ch = db.one("SELECT created_at FROM checkins WHERE patient_id=? ORDER BY created_at DESC LIMIT 1", pid)
+    if not last_ch or not last_ch["created_at"]:
+        return {"completed_this_week": False, "days_until": 0, "next_label": None, "last_at": None}
+    now = datetime.now(timezone.utc)
+    try:
+        dt = datetime.fromisoformat(last_ch["created_at"].replace("Z", "+00:00"))
+        if dt.tzinfo is None:
+            dt = dt.replace(tzinfo=timezone.utc)
+        if dt.isocalendar()[:2] == now.isocalendar()[:2]:
+            days_to_mon = 7 - now.weekday()
+            next_mon = (now + timedelta(days=days_to_mon)).strftime("%A, %b %d").replace(" 0", " ")
+            return {"completed_this_week": True, "days_until": days_to_mon, "next_label": next_mon, "last_at": last_ch["created_at"]}
+    except Exception:
+        pass
+    return {"completed_this_week": False, "days_until": 0, "next_label": None, "last_at": last_ch["created_at"]}
+
+
+def checkin_completed_this_week(pid: str) -> bool:
+    return bool(checkin_week_status(pid)["completed_this_week"])
 
 
 def phases(n: int) -> list[dict]:
@@ -108,6 +128,53 @@ def phases(n: int) -> list[dict]:
              ("building", "Building skills", b2 + 1, min(b3, n), "problem solving and re-engaging"),
              ("staying_well", "Staying well", min(b3, n) + 1, n, "relapse prevention")]
     return [{"key": k, "title": t, "start": a, "end": max(a, b), "focus": f} for k, t, a, b, f in spans if a <= n]
+
+
+def toggle_daily_goal(patient: dict, goal_id: str) -> dict:
+    """Toggle a daily everyday goal in activity_logs for today so Your quiet rhythm updates live."""
+    from datetime import datetime, timezone
+    today = datetime.now(timezone.utc).date().isoformat()
+    aid = f"daily:{today}:{goal_id[:40]}"
+    existing = db.one("SELECT id FROM activity_logs WHERE patient_id=? AND activity_id=?", patient["id"], aid)
+    if existing:
+        db.run("DELETE FROM activity_logs WHERE id=?", existing["id"])
+        done = False
+    else:
+        db.run("INSERT INTO activity_logs(id, patient_id, activity_id, created_at) VALUES(?,?,?,?)",
+               db.new_id(), patient["id"], aid, db.now())
+        done = True
+    return {"goal_id": goal_id, "done": done, "weekly_rhythm": weekly_rhythm(patient["id"])}
+
+
+def today_daily_goals(pid: str) -> list[str]:
+    from datetime import datetime, timezone
+    prefix = f"daily:{datetime.now(timezone.utc).date().isoformat()}:"
+    rows = db.q("SELECT activity_id FROM activity_logs WHERE patient_id=? AND activity_id LIKE ?", pid, prefix + "%")
+    return [r["activity_id"][len(prefix):] for r in rows]
+
+
+def weekly_rhythm(pid: str) -> dict:
+    """Count real logged moments of care per weekday (Mon=0..Sun=6) for the current week."""
+    from datetime import datetime, timedelta, timezone
+    now = datetime.now(timezone.utc)
+    monday = (now - timedelta(days=now.weekday())).replace(hour=0, minute=0, second=0, microsecond=0)
+    since = monday.isoformat()
+    counts = [0, 0, 0, 0, 0, 0, 0]
+    queries = [
+        ("SELECT created_at FROM activity_logs WHERE patient_id=? AND created_at>=?", (pid, since)),
+        ("SELECT created_at FROM journal_entries WHERE patient_id=? AND created_at>=?", (pid, since)),
+        ("SELECT created_at FROM therapy_sessions WHERE patient_id=? AND created_at>=?", (pid, since)),
+        ("SELECT created_at FROM checkins WHERE patient_id=? AND created_at>=?", (pid, since)),
+        ("SELECT created_at FROM practices WHERE patient_id=? AND done=1 AND created_at>=?", (pid, since)),
+    ]
+    for sql, params in queries:
+        for r in db.q(sql, *params):
+            try:
+                dt = datetime.fromisoformat(r["created_at"].replace("Z", "+00:00"))
+                counts[dt.weekday()] += 1
+            except Exception:
+                pass
+    return {"days": counts, "total": sum(counts)}
 
 
 def progress(patient: dict) -> dict:
@@ -139,7 +206,16 @@ def progress(patient: dict) -> dict:
             run += 1
         else:
             break
-    return {"weeks_total": n, "current_week": current, "points": pts, "milestones": milestones,
+    ck = checkin_week_status(pid)
+    rhythm = weekly_rhythm(pid)
+    return {"weeks_total": n, "total_sessions": n, "current_week": current,
+            "sessions_completed": done_sessions, "completed_sessions": done_sessions,
+            "points": pts, "milestones": milestones,
+            "weekly_rhythm": rhythm["days"], "weekly_total": rhythm["total"],
+            "last_checkin_at": ck["last_at"],
+            "days_until_next_checkin": ck["days_until"],
+            "checkin_completed_this_week": ck["completed_this_week"],
+            "next_checkin_label": ck["next_label"],
             "chips": {"week_of": f"Week {current} of {n}", "practices_done": sum(p["done"] for p in prac),
                       "trend": (f"Feeling lighter {run} week{'s' if run != 1 else ''} running" if run >= 2 else "Feeling lighter than at the start" if lighter else None)},
             "has_plan": bool(plan and plan["status"] == "ready"), "has_checkin": bool(pts),

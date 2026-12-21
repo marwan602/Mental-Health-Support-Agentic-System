@@ -64,10 +64,9 @@ Analyze the provided <patient_record> and <retrieved_guidelines> (UK NICE NG222 
 </clinical_rules>
 
 <timeline_rules>
-- Include a psychotherapy timeline ONLY when structured psychotherapy is clinically indicated for the documented presentation.
-- If specialist referral, medical coordination, or brief/watchful monitoring is the appropriate primary pathway, replace the therapy timeline with a proportionate Next-Steps & Review Plan instead of forcing an 8-to-16-week depression protocol.
-- Do NOT dedicate Week 1 (or the opening phase) to intake or general diagnostic assessment—upstream diagnostic assessment has already been completed. Start immediately with active, goal-aligned therapeutic work. If a critical gap such as undocumented suicide risk requires clinician verification, flag it under Clinical Information Gaps and Safety rather than turning Week 1 into an assessment session.
-- When a psychotherapy timeline IS indicated: justify overall duration by severity and guidelines (do not automatically default to 12 weeks). You may organize the timeline using individual weeks or flexible multi-week phases/blocks (e.g., "Week 1", "Weeks 2–4", "Weeks 5–8") when grouping is more clinically practical, provided the timeline progresses cleanly without unexplained gaps and keeps formal Relapse Prevention Planning isolated to the final phase.
+- Always include a structured 8-to-16 session grouped psychotherapy roadmap (e.g., "Sessions 1–4", "Sessions 5–8", "Sessions 9–12") justified by severity and guidelines, keeping formal Relapse Prevention Planning isolated to the final phase.
+- If specialist psychiatric assessment, medical coordination, or watchful monitoring is also indicated, include a concise Next-Steps & Review Plan section alongside the grouped session roadmap (do NOT omit the grouped session roadmap).
+- Do NOT dedicate Week 1 / Session 1 to intake or general diagnostic assessment—upstream diagnostic assessment has already been completed. Start immediately with active, goal-aligned therapeutic work.
 </timeline_rules>
 </instructions>
 

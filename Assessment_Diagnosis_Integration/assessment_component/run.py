@@ -497,7 +497,7 @@ with exactly one question mark. Avoid question lists, clinical labels, questionn
                 "earlier answer, and move to an unresolved detail. Use corrected facts. "
                 "If the person says the interview is too much, keep the question simple and respect their "
                 "participation choices under the existing workflow. "
-                "If an earlier similar period is relevant, ask about a distinct missing detail only. Do not parrot the person back. Avoid repeating recent acknowledgment patterns. Never begin with these hollow openers "
+                "If an earlier similar period is relevant, ask about a distinct missing detail only. Never repeat a question or topic that was already asked earlier in the conversation. Do not parrot the person back. Avoid repeating recent acknowledgment patterns. Never begin with these hollow openers "
                 "such as 'It sounds', 'That sounds', 'It seems', 'It makes sense', 'I hear you', or "
                 "'Thank you for sharing'. Respect reported detail and do not add feelings they did not say. Do not add frequencies or causal links the person "
                 "did not provide. Do not endorse harsh self-judgments."
@@ -581,7 +581,7 @@ with exactly one question mark. Avoid question lists, clinical labels, questionn
             if routed is not fast_caller:
                 route["model"] = routed.cfg["model_id"]
             route_key = sha256_obj(route)
-            fallback_marker = folder / f"fast_fallback_{route_key}.json"
+            fallback_marker = folder / f"ff_{route_key[:16]}.json"
             if guarded or not fallback_marker.exists():
                 try:
                     result, details = measured(routed)

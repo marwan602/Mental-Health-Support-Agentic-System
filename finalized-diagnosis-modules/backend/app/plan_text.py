@@ -48,8 +48,9 @@ def parse(raw: str) -> dict:
         objectives.append({"n": int(om.group(1)), "title": title, "interventions": interventions})
 
     weeks = []
+    grouped_phases = []
     week_pat = re.compile(
-        r"^\s*(?:[-*\u2022]\s*)?\**\s*Weeks?\s+(\d+)(?:\s*[-\u2013\u2014]\s*(\d+))?"
+        r"^\s*(?:[-*\u2022]\s*)?\**\s*(?:Weeks?|Sessions?)\s+(\d+)(?:\s*[-\u2013\u2014]\s*(\d+))?"
         r"(?:\s*\(\s*Session\s+(\d+)\s*\))?\s*\**\s*:?\s*\**\s*(.+?)\s*$",
         re.M | re.I,
     )
@@ -64,16 +65,18 @@ def parse(raw: str) -> dict:
         main = re.split(r"\s*Evidence\s*:", main, flags=re.I)[0].strip()
         parts = re.split(r"\s+[-\u2013\u2014]\s+", main, maxsplit=1)
         focus, summary = parts[0].strip().strip("*").strip(), (parts[1].strip().rstrip(".") if len(parts) > 1 else "")
+        label = f"Sessions {w_start}–{w_end}" if w_end > w_start else f"Session {w_start}"
+        grouped_phases.append({"label": label, "start": w_start, "end": w_end, "focus": focus, "summary": summary})
         for w in range(w_start, w_end + 1):
             weeks.append({"week": w, "session": s_num if (s_num and w == w_start) else w,
                           "focus": focus, "summary": summary, "homework": homework})
     next_steps = []
-    if not weeks:
-        ns_section = _section(
-            body,
-            r"###\s*(?:NEXT[-\s]*STEPS(?:\s*(?:&|AND)\s*REVIEW)?\s*PLAN|SESSION\s+TIMELINE\s+OR\s+NEXT[-\s]*STEPS\s*PLAN)",
-            [r"\n###", r"\n</?evidence_references>", r"\Z"],
-        )
+    ns_section = _section(
+        body,
+        r"###\s*(?:NEXT[-\s]*STEPS(?:\s*(?:&|AND)\s*REVIEW)?\s*PLAN|SESSION\s+TIMELINE\s+OR\s+NEXT[-\s]*STEPS\s*PLAN)",
+        [r"\n###", r"\n</?evidence_references>", r"\Z"],
+    )
+    if ns_section and not weeks:
         for raw_line in ns_section.splitlines():
             line = re.sub(r"^\s*(?:[-*\u2022]|\d+[.)])\s*", "", raw_line).strip()
             line = line.replace("**", "").strip()
@@ -85,7 +88,7 @@ def parse(raw: str) -> dict:
             else:
                 next_steps.append({"phase": "", "text": line})
     return {"header": header, "gaps": gaps, "problem": problem, "goal": goal, "objectives": objectives,
-            "weeks": weeks, "next_steps": next_steps, "monitoring": monitoring, "safety": safety, "references": references}
+            "weeks": weeks, "grouped_phases": grouped_phases, "next_steps": next_steps, "monitoring": monitoring, "safety": safety, "references": references}
 
 
 def has_plan_content(parsed: dict) -> bool:
@@ -120,6 +123,8 @@ def patient_view(plan: dict) -> dict:
                         "interventions": [patient_text(i) for i in o["interventions"]]} for o in plan["objectives"]],
         "weeks": [{**w, "focus": patient_text(w["focus"]), "summary": patient_text(w["summary"]),
                    "homework": patient_text(w["homework"])} for w in plan["weeks"]],
+        "grouped_phases": [{**g, "focus": patient_text(g["focus"]), "summary": patient_text(g["summary"])}
+                           for g in plan.get("grouped_phases", [])],
         "next_steps": [{"phase": patient_text(s["phase"]), "text": patient_text(s["text"])} for s in plan.get("next_steps", [])],
         "monitoring": patient_text(plan["monitoring"]),
         "safety": patient_text(plan["safety"]),

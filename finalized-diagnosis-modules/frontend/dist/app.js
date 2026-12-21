@@ -17,17 +17,22 @@ const icons = {
   check: '<path d="m5 12 4 4L19 6"/>',
   dot: '<circle cx="12" cy="12" r="4"/>',
   clock: '<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>',
+  progress: '<path d="M3 17l6-6 4 4 8-8"/><path d="M17 7h4v4"/>',
+  compass: '<circle cx="12" cy="12" r="9"/><polygon points="16.2 7.8 14.1 14.1 7.8 16.2 9.9 9.9 16.2 7.8"/>',
+  clipboard: '<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2M9 12l2 2 4-4"/>',
 };
 
 const patientTabs = [
-  ['home', 'Home', 'home'], ['assessment', 'Assessment', 'chat'], ['plan', 'My plan', 'plan'],
-  ['sessions', 'Therapy', 'sessions'], ['results', 'Results', 'journal'],
-  ['activities', 'Activities', 'activities'], ['journal', 'Journal', 'journal'],
-  ['profile', 'Profile', 'profile'], ['crisis', 'Crisis Help', 'heart'],
+  ['home', 'Home', 'home'],
+  ['assessment', 'Assessment', 'clipboard'],
+  ['sessions', 'Therapy', 'sessions'],
+  ['activities', 'Self-Care', 'activities'],
+  ['results', 'Progress', 'progress'],
 ];
 const clinicianTabs = [
-  ['clinician', 'Review queue', 'home'], ['clinician-patients', 'Assigned patients', 'profile'],
-  ['clinician-profile', 'Clinician profile', 'profile'], ['crisis', 'Crisis Help', 'heart'],
+  ['clinician', 'Review queue', 'home'],
+  ['clinician-patients', 'Assigned patients', 'profile'],
+  ['clinician-monitoring', 'Model monitoring', 'progress'],
 ];
 
 const main = document.querySelector('main');
@@ -104,9 +109,26 @@ function scheduleAssessmentPoll(aid) {
 function scheduleSessionPoll(sid) {
   stopPoll();
   pollTimer = setTimeout(async () => {
+    const prevState = currentSession?.state;
     await refreshSession(sid);
+    if (prevState !== 'complete' && currentSession?.state === 'complete') {
+      window.dispatchEvent(new CustomEvent('haven:data-changed'));
+    }
     render();
   }, 1200);
+}
+
+function heroArt() {
+  return `<div class="hero-geo" aria-hidden="true">
+    <svg viewBox="0 0 420 300" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+      <rect width="420" height="300" fill="#F9F8F4"/>
+      <circle cx="308" cy="58" r="24" fill="#D47E5E"/>
+      <path d="M0 132 Q80 112 165 148 T340 120 Q385 102 420 96 L420 300 L0 300 Z" fill="#DCE6DF"/>
+      <path d="M0 198 Q95 162 195 178 Q285 192 420 132 L420 300 L0 300 Z" fill="#8CA396"/>
+      <path d="M0 218 Q78 182 155 186 Q215 189 235 235 L420 185 L420 300 L0 300 Z" fill="#6F8A7B"/>
+      <path d="M188 158 C205 182, 195 212, 138 245 C105 264, 92 284, 84 300 L310 300 C292 268, 260 240, 268 205 C274 178, 250 162, 232 156 Z" fill="#E3ECE5"/>
+    </svg>
+  </div>`;
 }
 
 function homePage() {
@@ -115,10 +137,10 @@ function homePage() {
       <div class="hero-copy">
         <p class="eyebrow">Your space to begin</p>
         <h1>Make yourself at home.</h1>
-        <p>Start with an assessment conversation, receive a structured treatment plan, and work through guided therapy sessions at your pace.</p>
+        <p>Start with a gentle assessment conversation, receive a personal plan, and work through guided therapy sessions at your pace.</p>
         <div class="button-row">${link('Sign in', 'signin')}${link('Create an account', 'signup', true)}</div>
       </div>
-      <div class="hero-media"><img src="./haven-landscape.png" alt="" width="960" height="640"></div>
+      ${heroArt()}
     </section>`;
   }
   if (currentUser.role === 'clinician') {
@@ -129,33 +151,189 @@ function homePage() {
     refreshHome().then(() => render());
     return head('Welcome', 'Loading your space…');
   }
-  const stageMap = {
-    assessment_not_started: [1, 'Start my assessment', 'assessment', 'Begin with a conversation about how things have been feeling.'],
-    assessment_in_progress: [1, 'Continue my assessment', 'assessment', 'Pick up your assessment right where you left off.'],
-    assessment_done_no_plan: [2, 'View my results', 'outcome', 'Your assessment summary is ready.'],
-    plan_generating: [2, 'View my plan', 'plan', 'Your personalized treatment plan is being prepared.'],
-    plan_ready: [4, 'Open therapy hub', 'sessions', 'Your treatment plan is ready. Start your next therapy session.'],
-    plan_approved: [4, 'Open therapy hub', 'sessions', 'Your approved treatment plan is active.'],
-    plan_returned: [3, 'View my plan', 'plan', 'Your clinician is updating your treatment plan.'],
-  };
-  const [stepNum, ctaLabel, ctaRoute, copy] = stageMap[homeData.stage] || stageMap.assessment_not_started;
+  const nextSess = homeData.next_session || {};
+  const totalSessions = homeData.total_sessions || 0;
+  const completedSessions = homeData.completed_sessions || 0;
+  const hasAssessment = homeData.assessment?.state === 'complete';
+  const hasActivePlan = (homeData.stage === 'plan_ready' || homeData.stage === 'plan_approved') && totalSessions > 0;
+  const nextNum = nextSess.number || 1;
+  const activeSid = homeData.active_session_id;
+
+  let ctaLabel = 'Start assessment';
+  let ctaRoute = 'assessment';
+  let copy = 'Start your assessment whenever you’re ready.';
+
+  if (homeData.stage === 'assessment_not_started') {
+    copy = 'Start your assessment whenever you’re ready.';
+    ctaLabel = 'Start assessment';
+    ctaRoute = 'assessment';
+  } else if (homeData.stage === 'assessment_in_progress') {
+    copy = 'Pick up your assessment right where you left off.';
+    ctaLabel = 'Continue assessment';
+    ctaRoute = 'assessment';
+  } else if (homeData.stage === 'assessment_done_no_plan' || homeData.stage === 'plan_generating') {
+    copy = 'Your summary is saved — we’re preparing your plan.';
+    ctaLabel = 'View summary';
+    ctaRoute = 'outcome';
+  } else if (homeData.stage === 'plan_returned') {
+    copy = 'Your clinician is updating your plan.';
+    ctaLabel = 'View My Plan';
+    ctaRoute = 'plan';
+  } else if (activeSid) {
+    copy = `Session ${nextNum} is in progress — continue whenever you’re ready.`;
+    ctaLabel = `Resume Session ${nextNum}`;
+    ctaRoute = `session?sid=${encodeURIComponent(activeSid)}`;
+  } else if (completedSessions >= totalSessions && totalSessions > 0) {
+    copy = `You’ve completed all ${totalSessions} sessions in your plan.`;
+    ctaLabel = 'View progress';
+    ctaRoute = 'results';
+  } else {
+    copy = `Your plan is active — next up is Session ${nextNum}.`;
+    ctaLabel = 'Open therapy hub';
+    ctaRoute = 'sessions';
+  }
+
   const practices = homeData.practices || [];
-  const practiceBlock = practices.length
-    ? `<section class="surface stack"><h2>Between-session practices</h2>${practices.map(p =>
-        `<label class="settings-row"><span><strong>${escapeText(p.text)}</strong><small>From session ${p.from_session}</small></span>
-        <input type="checkbox" class="toggle" data-action="toggle-practice" data-id="${escapeText(p.id)}" ${p.done ? 'checked' : ''}></label>`).join('')}</section>`
+  const doneDaily = new Set(homeData.daily_goals_done || []);
+
+  // Daily-seeded shuffle so recommendations & everyday goals rotate fresh each morning
+  const daySeed = Math.floor(Date.now() / 86400000);
+  const pickDaily = (arr, count) => {
+    const copyArr = [...arr];
+    const out = [];
+    let s = daySeed;
+    while (out.length < count && copyArr.length) {
+      s = (s * 9301 + 49297) % 233280;
+      out.push(copyArr.splice(s % copyArr.length, 1)[0]);
+    }
+    return out;
+  };
+  const allTodayRecs = [
+    ['cbt', 'plan', 'Name what is here', 'A short thought reframe for today', '2 mins'],
+    ['mindfulness', 'activities', 'Return to the breath', 'A guided breathing exercise', '4 mins'],
+    ['activation', 'clock', 'Pick one small step', 'Choose an easy everyday action', '5 mins'],
+    ['grounding', 'compass', '5-4-3-2-1 Grounding', 'Anchor gently in your senses', '3 mins'],
+    ['emotions', 'heart', 'Check in with how you feel', 'Name your mood without judgment', '2 mins'],
+  ];
+  const todayRecs = pickDaily(allTodayRecs, 3);
+  const allHabits = [
+    ['water', 'Get a glass of water'],
+    ['outside', 'Step outside for 5 minutes'],
+    ['message', 'Send a message to someone you appreciate'],
+    ['stretch', 'Stretch for 2 minutes'],
+    ['window', 'Open a window for fresh air'],
+    ['tea', 'Make a cup of tea or coffee'],
+    ['tidy', 'Tidy up one small spot'],
+    ['write_mind', 'Write down one thing on your mind'],
+    ['song', 'Listen to a favorite song'],
+    ['meal', 'Eat a proper meal or snack'],
+    ['walk', 'Take a short walk'],
+    ['phone_away', 'Put your phone away for 15 minutes'],
+    ['wash_face', 'Wash your face'],
+    ['read', 'Read a few pages of a book'],
+    ['checkin_friend', 'Check in with a friend or family member'],
+    ['clothes', 'Change into comfortable clothes'],
+    ['breaths', 'Take 3 slow, deep breaths'],
+    ['good_thing', 'Write down one good thing that happened today'],
+    ['enjoy', 'Spend 5 minutes doing something you enjoy'],
+    ['screens_bed', 'Put screens away 20 minutes before bed'],
+  ];
+  const dailyHabits = pickDaily(allHabits, 4);
+
+  const rawRhythm = Array.isArray(homeData.weekly_rhythm) && homeData.weekly_rhythm.length === 7 ? homeData.weekly_rhythm : [0, 0, 0, 0, 0, 0, 0];
+  const maxR = Math.max(1, ...rawRhythm);
+  const days = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
+  const dayNames = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+  const totalMoments = homeData.weekly_total || rawRhythm.reduce((a, b) => a + b, 0);
+  const peakIdx = rawRhythm.indexOf(Math.max(...rawRhythm));
+  const rhythmMsg = totalMoments > 0
+    ? `${totalMoments} moment${totalMoments === 1 ? '' : 's'} of care this week. ${dayNames[peakIdx]} held the most space.`
+    : 'No moments logged yet this week — one small step is enough to begin.';
+
+  const latestSession = practices.reduce((m, p) => Math.max(m, p.from_session || 0), 0);
+  const homework = practices.filter(p => (p.from_session || 0) === latestSession);
+  const homeworkStrip = homework.length
+    ? `<div class="homework-strip">
+        <p class="eyebrow-caps" style="margin-bottom:.4rem">Homework · from Session ${escapeText(latestSession)}</p>
+        ${homework.map(p => `<label class="habit-item${p.done ? ' done' : ''}"><input type="checkbox" data-action="toggle-practice" data-id="${escapeText(p.id)}" ${p.done ? 'checked' : ''}><span>${escapeText(p.text)}</span></label>`).join('')}
+      </div>`
     : '';
+  const habitRows = [
+    ...dailyHabits.map(([id, label]) =>
+      `<label class="habit-item${doneDaily.has(id) ? ' done' : ''}"><input type="checkbox" data-action="toggle-habit" data-id="${id}" ${doneDaily.has(id) ? 'checked' : ''}><span>${label}</span></label>`),
+  ].join('');
 
   return `<section class="hero">
     <div class="hero-copy">
       <p class="eyebrow">Your space to begin</p>
       <h1>Welcome, ${escapeText(currentUser.name.split(' ')[0])}.</h1>
       <p>${copy}</p>
-      ${link(ctaLabel, ctaRoute)}
+      ${link(ctaLabel + ' →', ctaRoute)}
     </div>
-    <div class="hero-media"><img src="./haven-landscape.png" alt="" width="960" height="640"></div>
+    ${heroArt()}
   </section>
-  ${practiceBlock}`;
+  <div class="home-grid">
+    <section class="surface home-card">
+      <div class="home-card-head">
+        <h2>For today</h2>
+        <a href="#activities">Browse library</a>
+      </div>
+      <div class="today-list">
+        ${todayRecs.map(([key, ic, title, sub, mins]) => `
+        <a class="today-row" href="#activity?key=${key}">
+          <span class="today-ico">${icon(ic)}</span>
+          <span class="today-meta"><strong>${title}</strong><small>${sub}</small></span>
+          <span class="pill-min">${mins}</span>
+        </a>`).join('')}
+      </div>
+      ${homeworkStrip}
+      ${hasActivePlan
+        ? `<a class="next-session-strip" href="#sessions">
+            <div>
+              <p class="eyebrow-caps" style="margin-bottom:.2rem">Next session · Session ${escapeText(nextNum)} of ${escapeText(totalSessions)}</p>
+              <strong>${escapeText(nextSess.focus || `Session ${nextNum}`)}</strong>
+            </div>
+            <span style="font-size:.86rem;font-weight:600;color:var(--green);white-space:nowrap">${nextSess.can_start ? 'Resume →' : 'View →'}</span>
+          </a>`
+        : hasAssessment
+          ? `<a class="next-session-strip" href="#outcome">
+              <div>
+                <p class="eyebrow-caps" style="margin-bottom:.2rem">Plan in progress</p>
+                <strong>Your personal plan is being prepared</strong>
+              </div>
+              <span style="font-size:.86rem;font-weight:600;color:var(--green);white-space:nowrap">View summary →</span>
+            </a>`
+          : `<a class="next-session-strip" href="#assessment">
+              <div>
+                <p class="eyebrow-caps" style="margin-bottom:.2rem">Getting started</p>
+                <strong>Complete your assessment to unlock sessions</strong>
+              </div>
+              <span style="font-size:.86rem;font-weight:600;color:var(--green);white-space:nowrap">Start →</span>
+            </a>`}
+    </section>
+    <section class="surface home-card">
+      <div class="home-card-head">
+        <h2>Your quiet rhythm</h2>
+        <span>This week</span>
+      </div>
+      <div class="rhythm-bars" aria-label="Weekly consistency">
+        ${days.map((d, i) => {
+          const val = rawRhythm[i];
+          const h = val > 0 ? Math.max(18, Math.round((val / maxR) * 54)) : 10;
+          return `<div class="rhythm-col" title="${dayNames[i]}: ${val}"><span class="rhythm-bar${val === 0 ? ' low' : ''}" style="height:${h}px"></span><span>${d}</span></div>`;
+        }).join('')}
+      </div>
+      <p class="rhythm-note">${rhythmMsg}</p>
+      <div class="habit-list">${habitRows}</div>
+    </section>
+  </div>`;
+}
+
+function assessmentSubTabs(active) {
+  return `<div class="sub-tabs" role="tablist" aria-label="Assessment sections">
+    <a class="sub-tab${active === 'interview' ? ' active' : ''}" href="#assessment">Overview</a>
+    <a class="sub-tab${active === 'results' ? ' active' : ''}" href="#outcome">Summary &amp; Insights</a>
+  </div>`;
 }
 
 function assessmentPage() {
@@ -164,14 +342,37 @@ function assessmentPage() {
   }
   if (currentAssessment === undefined) return head('Assessment', 'Loading…');
   if (!currentAssessment) {
-    return head('How are you feeling today?', 'Haven will ask about what you’ve noticed and how it affects your day-to-day life.') +
+    return head('Assessment', 'A quiet starting point to understand how you have been feeling.') +
+      assessmentSubTabs('interview') +
       panel('Ready when you are', 'Your responses are saved automatically after every turn so you can pause or recover if your connection drops.',
         action('Begin assessment', 'begin-assessment'));
   }
   const a = currentAssessment;
   if (a.state === 'complete') {
-    return head('Assessment complete', 'Your provisional summary is saved.') +
-      panel('Saved', 'Review your assessment outcome and treatment plan status.', link('View assessment outcome', 'outcome'));
+    const nextNum = homeData?.next_session?.number || 1;
+    const totalSess = homeData?.total_sessions || 0;
+    const planReady = (homeData?.stage === 'plan_ready' || homeData?.stage === 'plan_approved') && totalSess > 0;
+    return head('Assessment', 'A quiet starting point to understand how you have been feeling.') +
+      assessmentSubTabs('interview') +
+      `<div class="therapy-grid assess-grid">
+        <section class="surface stack" style="padding:2rem;justify-content:center">
+          <h2 style="font-size:1.65rem">Your Assessment is complete</h2>
+          <div><span class="assess-pill">✓ Completed · Saved to your account</span></div>
+          <p>Thank you for sharing openly. Your personal summary and care plan are ready whenever you want to look through them.</p>
+          <div class="button-row" style="padding-top:.5rem">
+            ${link('View Summary & Insights →', 'outcome')}
+            ${link('Go to My Plan', 'plan', true)}
+          </div>
+        </section>
+        <section class="sage-tint-card stack">
+          <h2>What happens next</h2>
+          <ul class="disc-check-list connected">
+            <li class="disc-step done"><span>✓</span><div><strong>1. Summary saved</strong><small>Available anytime in Summary &amp; Insights</small></div></li>
+            <li class="disc-step ${planReady ? 'done' : ''}"><span>${planReady ? '✓' : ''}</span><div><strong>2. ${planReady ? 'Your plan is ready' : 'Preparing your plan'}</strong><small>${planReady ? `${totalSess} planned sessions waiting in Therapy` : 'Your personal roadmap is being prepared'}</small></div></li>
+            <li class="disc-step"><span></span><div><strong>3. Start Session ${escapeText(nextNum)}</strong><small>Begin whenever you feel ready</small></div></li>
+          </ul>
+        </section>
+      </div>`;
   }
   if (a.state === 'processing') scheduleAssessmentPoll(a.assessment_id);
 
@@ -215,26 +416,82 @@ function assessmentPage() {
     </div>`;
 }
 
+function softenSummaryTitle(raw) {
+  const t = String(raw || '').trim();
+  if (!t || /^assessment complete$/i.test(t)) return 'What came through in your reflection';
+  return t;
+}
+
+function extractThemes(text) {
+  const s = String(text || '').toLowerCase();
+  const candidates = [
+    [/guilt|shame|worthless|self[- ]crit|blame|burden|ugly|fail/, 'Heavy self-criticism'],
+    [/sleep|insomnia|waking|tired|exhaust|fatigue/, 'Interrupted sleep'],
+    [/interest|pleasure|enjoy|anhedonia|numb|empty|flat/, 'Lower enjoyment'],
+    [/anxio|worry|tense|panic|overwhelm|racing/, 'Feeling stretched thin'],
+    [/alone|isolat|withdraw|friend|people|connect/, 'Pulling back from others'],
+    [/concentrat|focus|fog|decision|work|study/, 'Difficulty focusing'],
+  ];
+  return candidates.filter(([re]) => re.test(s)).map(([, label]) => label).slice(0, 4);
+}
+
+function softenReflectionCopy(raw) {
+  const text = String(raw || '').trim();
+  if (!text) return 'Thank you for sharing how things have been feeling. We have captured the main patterns you described so your plan can meet you gently where you are.';
+  // Remove harsh verbatim quotes or diagnostic phrasing if present
+  const cleaned = text
+    .replace(/\b(?:DSM-?5|ICD-?1[01]|PHQ-?[89]|GAD-?7)\b[^.]*\.?/gi, '')
+    .replace(/depression-related symptoms/gi, 'ongoing low mood and heaviness')
+    .replace(/major depressive disorder|persistent depressive disorder/gi, 'ongoing low mood')
+    .replace(/["“][^"”]{3,60}["”]/g, 'difficult thoughts')
+    .replace(/\s{2,}/g, ' ')
+    .trim();
+  return cleaned || text;
+}
+
 function outcomePage() {
-  if (!currentUser) return head('Assessment results', 'Sign in first.') + link('Sign in', 'signin');
+  if (!currentUser) return head('Assessment', 'Sign in first.') + link('Sign in', 'signin');
   if (!currentAssessment || currentAssessment.state !== 'complete') {
-    return head('Assessment results', 'Complete your assessment to see your summary.') + link('Open assessment', 'assessment');
+    return head('Assessment', 'Complete your assessment to see your summary.') + assessmentSubTabs('results') + link('Open assessment', 'assessment');
   }
   const r = currentAssessment.result || {};
-  return head('Assessment results', 'A provisional summary of what you shared.') +
-    `<div class="workspace-grid">
-      <section class="surface result-card stack">
-        <span class="badge">Provisional summary</span>
-        <h2>${escapeText(r.title || 'Assessment complete')}</h2>
-        <p>${escapeText(r.summary || currentAssessment.closing_text || '')}</p>
-        <p class="result-disclaimer">${escapeText(r.not_diagnosis_notice || 'This is not a confirmed clinical diagnosis.')}</p>
+  const rawSummary = r.summary || currentAssessment.closing_text || '';
+  const gentleTitle = softenSummaryTitle(r.title);
+  const gentleCopy = softenReflectionCopy(rawSummary);
+  const patientWords = (currentAssessment.messages || []).filter(m => m.speaker === 'patient').map(m => m.text).join(' ');
+  const themes = extractThemes(`${rawSummary} ${patientWords}`);
+  const totalSess = homeData?.total_sessions || 12;
+  const planStatus = homeData?.plan?.status || (r.plan_available ? 'ready' : 'none');
+  const planReady = planStatus === 'ready' || planStatus === 'approved';
+  const nextStepCopy = planReady
+    ? 'Your personal plan is ready to explore.'
+    : planStatus === 'generating'
+      ? 'Your personal plan is being prepared.'
+      : 'A clinician will review your assessment before your plan is ready.';
+
+  return head('Assessment', 'A gentle reflection of what you shared.') +
+    assessmentSubTabs('results') +
+    `<div class="therapy-grid assess-grid">
+      <section class="surface stack" style="padding:2rem">
+        <p class="eyebrow-caps">Initial Reflection</p>
+        <h2 style="font-size:1.75rem">${escapeText(gentleTitle)}</h2>
+        <p style="line-height:1.65">${escapeText(gentleCopy)}</p>
+        <hr class="soft-divider">
+        ${themes.length ? `<p class="eyebrow-caps">Themes we noticed</p>
+        <div class="theme-chip-row">${themes.map(t => `<span class="theme-chip">${escapeText(t)}</span>`).join('')}</div>` : ''}
+        <p class="quiet-footnote">This reflection is not a clinical diagnosis.</p>
       </section>
-      <div class="stack">
-        ${panel('Next step', r.plan_available
-          ? 'Your treatment plan is being prepared or is ready to view.'
-          : 'A clinician will review your assessment before a treatment plan is created.',
-          `<div class="button-row">${r.plan_available ? link('Open my treatment plan', 'plan') : ''}${link('Back to Home', 'home', true)}</div>`)}
-      </div>
+      <section class="sage-tint-card stack" style="justify-content:space-between">
+        <div class="stack">
+          <h2>Next step</h2>
+          <p>${escapeText(nextStepCopy)}</p>
+          ${planReady ? `<div class="plan-strip-pill">${icon('sessions')}<span>${escapeText(totalSess)} planned sessions · Start at your own pace</span></div>` : ''}
+        </div>
+        <div class="stack" style="gap:.65rem;margin-top:1rem">
+          ${r.plan_available ? `<a class="button btn-wide" href="#plan">Open My Plan →</a>` : ''}
+          <a class="button secondary btn-wide" href="#home">Back to Home</a>
+        </div>
+      </section>
     </div>`;
 }
 
@@ -284,8 +541,8 @@ function sessionPage() {
     `<div class="columns">
       <section class="surface"><div class="chat-history" aria-label="Therapy conversation">${exchange}</div>${controls}</section>
       <aside class="surface stack">
-        <h2>Session guide</h2>
-        <span class="badge">Phase: ${escapeText(s.phase || 'check_in')}</span>
+        <h2>Session focus</h2>
+        <p>${escapeText(s.agenda?.goal || 'Working through your session at your own pace.')}</p>
         ${s.safety_triggered ? `<p class="note">Crisis support is available at any time. ${link('Crisis Help', 'crisis', true)}</p>` : ''}
         ${s.state === 'awaiting_reply' ? action('End session', 'end-session', true) : ''}
         ${link('Back to Therapy', 'sessions', true)}
@@ -355,16 +612,29 @@ function render({ focus = false } = {}) {
   const navigation = isClinician ? clinicianTabs : patientTabs;
 
   accountAccess.hidden = false;
-  accountAccess.href = currentUser ? '#account' : '#welcome';
+  accountAccess.href = currentUser ? (isClinician ? '#clinician-profile' : '#profile') : '#welcome';
   accountAccess.textContent = currentUser ? currentUser.name.split(' ')[0] : 'Sign in / Sign up';
+
+  const crisisNav = document.querySelector('#crisis-nav');
+  if (crisisNav) crisisNav.hidden = isClinician;
+  const clinBadge = document.querySelector('#clinician-badge');
+  if (clinBadge) clinBadge.hidden = !isClinician;
 
   document.querySelector('.site-header').classList.toggle('patient-nav', !isClinician);
   const brand = document.querySelector('.brand');
   brand.href = isClinician ? '#clinician' : '#home';
   main.classList.toggle('layout-home', route === 'home');
 
+  const activeTabFor = r => {
+    if (r === 'plan' || r === 'session') return 'sessions';
+    if (r === 'outcome') return 'assessment';
+    if (r === 'core10') return 'results';
+    if (r === 'activity' || r === 'journal') return 'activities';
+    return r;
+  };
+  const currentTab = activeTabFor(route);
   nav.innerHTML = navigation.map(([path, label, name]) =>
-    `<a href="#${path}"${route === path ? ' aria-current="page"' : ''}>${icon(name)}${label}</a>`).join('');
+    `<a href="#${path}"${currentTab === path ? ' aria-current="page"' : ''}>${icon(name)}${label}</a>`).join('');
 
   main.innerHTML = `<div class="${route === lastRoute ? '' : 'page-enter'}">${workspace.renderMessage}${pages[route]()}</div>`;
   if (focus && route !== lastRoute) {
@@ -381,6 +651,13 @@ document.addEventListener('click', async event => {
   if (act === 'toggle-practice') {
     await api(`/api/practices/${encodeURIComponent(el.dataset.id)}/toggle`, { method: 'POST' }).catch(err => announce(err.message));
     await refreshHome();
+    render();
+    return;
+  }
+  if (act === 'toggle-habit') {
+    await api(`/api/daily-goals/${encodeURIComponent(el.dataset.id)}/toggle`, { method: 'POST' }).catch(err => announce(err.message));
+    await refreshHome();
+    window.dispatchEvent(new CustomEvent('haven:data-changed'));
     render();
     return;
   }
@@ -403,6 +680,7 @@ document.addEventListener('click', async event => {
       render();
     } else if (act === 'end-session' && currentSession) {
       currentSession = await api(`/api/therapy/sessions/${encodeURIComponent(currentSession.session_id)}/end`, { method: 'POST' });
+      window.dispatchEvent(new CustomEvent('haven:data-changed'));
       render();
     }
   } catch (err) {
@@ -445,6 +723,10 @@ main.addEventListener('submit', async event => {
 window.addEventListener('hashchange', () => {
   stopPoll();
   if (location.hash !== '#content') render({ focus: true });
+});
+
+window.addEventListener('haven:data-changed', () => {
+  if (currentUser?.role === 'patient') refreshHome();
 });
 
 workspace.attach();

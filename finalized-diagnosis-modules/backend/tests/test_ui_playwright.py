@@ -100,14 +100,14 @@ def test_patient_signup_assessment_and_therapy_e2e(live_server):
         page.goto(f"{live_server}/#assessment", wait_until="networkidle")
         page.locator('button[data-action="begin-assessment"]').click()
         for text in replies:
-            if page.locator("h1", has_text="Assessment complete").is_visible():
+            if page.locator("h2", has_text="Your Assessment is complete").is_visible():
                 break
             box = page.locator('form[data-conversation="assessment"] input[name="reply"]')
             box.wait_for(state="visible", timeout=15000)
             box.fill(text)
             page.locator('form[data-conversation="assessment"] button[type="submit"]').click()
             page.wait_for_timeout(600)
-        page.locator("h1", has_text="Assessment complete").wait_for(timeout=20000)
+        page.locator("h2", has_text="Your Assessment is complete").wait_for(timeout=20000)
 
         # 3. Open Therapy Hub (wait for fixture plan to finish generating) & start Session 1
         start_btn = page.locator('button[data-journey="start-session"]')

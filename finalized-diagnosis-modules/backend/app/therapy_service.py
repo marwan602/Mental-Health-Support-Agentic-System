@@ -31,10 +31,15 @@ def _weeks(patient_id: str) -> list[dict]:
         return pv["weeks"]
     if p["decision"] == "approved" and pv.get("next_steps"):
         return [
-            {"week": i, "session": i, "focus": s["phase"] or f"Step {i}", "summary": s["text"], "homework": ""}
+            {"week": i, "session": i, "focus": s["phase"] or f"Session {i}", "summary": s["text"], "homework": ""}
             for i, s in enumerate(pv["next_steps"], 1)
         ]
     return []
+
+
+def total_sessions(patient_id: str) -> int:
+    weeks = _weeks(patient_id)
+    return len(weeks) if weeks else 0
 
 
 def next_session(patient_id: str) -> dict:
@@ -334,10 +339,16 @@ def _view(s) -> dict:
 
 
 def overview(patient: dict) -> dict:
-    sessions = [x for x in db.q("SELECT * FROM therapy_sessions WHERE patient_id=? ORDER BY number, created_at", patient["id"])
+    from . import care_service
+    pid = patient["id"]
+    sessions = [x for x in db.q("SELECT * FROM therapy_sessions WHERE patient_id=? ORDER BY number, created_at", pid)
                 if not (db.jload(x["summary_json"], {}) or {}).get("empty")]
-    weeks = _weeks(patient["id"])
-    info = next_session(patient["id"])
+    weeks = _weeks(pid)
+    info = next_session(pid)
     return {"sessions": [{"session_id": s["id"], "number": s["number"], "state": s["state"],
                           "focus": weeks[s["number"] - 1]["focus"] if s["number"] <= len(weeks) else "", "completed_at": s["completed_at"]} for s in sessions],
-            "next_session": {k: info[k] for k in ("number", "focus", "can_start", "reason_blocked")}, "active_session_id": info["active_session_id"]}
+            "next_session": {k: info[k] for k in ("number", "focus", "can_start", "reason_blocked")},
+            "active_session_id": info["active_session_id"],
+            "total_sessions": total_sessions(pid),
+            "completed_sessions": _completed(pid),
+            "checkin_completed_this_week": care_service.checkin_completed_this_week(pid)}

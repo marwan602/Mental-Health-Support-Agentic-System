@@ -149,7 +149,7 @@ class EngineAssessment:
         except (OSError, ValueError):
             return err
         raw_cause = re.sub(r"\s+", " ", str(status.get("error", "")))
-        cause = raw_cause[:240]
+        cause = raw_cause[:1500]
         if DAILY_QUOTA.search(raw_cause):
             return EngineError("PROVIDER_QUOTA_DAILY", DAILY_MESSAGE, retryable=False)
         if self.TRANSIENT.search(cause):

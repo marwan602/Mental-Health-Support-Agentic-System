@@ -50,24 +50,32 @@ def checked_context(notes, history, evidence):
             raise ValueError(f"{name} must contain only supplied finding IDs.")
     return context, choice
 
+def _dedup(seq):
+    return list(dict.fromkeys(seq)) if isinstance(seq, list) else seq
+
+
 def build_handoff(source, notes, history, evidence, synthesis, labels):
     context, choice = checked_context(notes, history, evidence)
     by_id = {e["finding_id"]:e for e in evidence}
     def points(key):
         return [{"text":by_id[i]["quote"],"finding_ids":[i]} for i in dict.fromkeys(notes[key])]
+    alternatives = [
+        {k: (_dedup(v) if k.endswith("_ids") else v) for k, v in alt.items()} if isinstance(alt, dict) else alt
+        for alt in synthesis["alternatives"]
+    ]
     result = {
         "schema_version":SCHEMA["properties"]["schema_version"]["const"], "source":source,
         "presenting_concerns":points("concern_ids"), "functioning_baseline":points("function_ids"),
         "evidence":evidence, "assessment":{
             "review_status":"provisional_for_review","primary_label":synthesis["provisional_label"],
             "primary_label_display":labels[synthesis["provisional_label"]],
-            "supporting_finding_ids":synthesis["supporting_finding_ids"], "alternatives":synthesis["alternatives"],
+            "supporting_finding_ids":_dedup(synthesis["supporting_finding_ids"]), "alternatives":alternatives,
             "interpretation_limits":synthesis["missing_information"]},
         "planning_context":context,
         "open_questions":[{"question":"What is known about the following assessment gap? " + row["gap"],
                            "why_it_matters":row["why_it_matters"],
-                           "related_finding_ids":[e["finding_id"] for e in evidence if e["message_id"] == row["message_id"]
-                                                  and (e["quote"] in row["quote"] or row["quote"] in e["quote"])]}
+                           "related_finding_ids":_dedup([e["finding_id"] for e in evidence if e["message_id"] == row["message_id"]
+                                                         and (e["quote"] in row["quote"] or row["quote"] in e["quote"])])}
                           for row in synthesis["reviewed_gaps"]],
         "next_step_preference":choice}
     error = next(VALIDATOR.iter_errors(result), None)

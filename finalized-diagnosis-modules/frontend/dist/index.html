@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Haven is a calm space to start a conversation and find your next step.">
-<meta name="theme-color" content="#f8f7f1">
+<meta name="theme-color" content="#F9F8F4">
 <title>Haven — Your space to begin</title>
 <link rel="icon" href="./haven-logo.webp">
 <link rel="stylesheet" href="./style.css">
@@ -17,11 +17,23 @@
 <header class="site-header">
   <div class="header-wrap">
     <a href="#home" class="brand" aria-label="Haven Home">
-      <span class="brand-icon" aria-hidden="true"><img src="./haven-logo.webp" alt=""></span>
-      <span>Haven</span>
+      <span class="brand-icon" aria-hidden="true">
+        <svg viewBox="0 0 40 36" width="36" height="32" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M20 33.5C19.3 33.5 18.6 33.2 18.1 32.7C11.3 26.8 2 20.1 2 11.4C2 5.6 6.5 1.5 11.9 1.5C15.2 1.5 18.2 3.1 20 5.6C21.8 3.1 24.8 1.5 28.1 1.5C33.5 1.5 38 5.6 38 11.4C38 20.1 28.7 26.8 21.9 32.7C21.4 33.2 20.7 33.5 20 33.5Z" fill="#6F8A7B"/>
+          <path d="M13 27.5C15.5 23.2 21.8 21.8 22.8 18.5C23.5 16.2 18.2 15.2 18.6 12.6C18.9 10.6 22.2 9.4 25.5 8.5" stroke="#F9F8F4" stroke-width="2.6" stroke-linecap="round"/>
+        </svg>
+      </span>
+      <span class="brand-wordmark">Haven</span>
+      <span id="clinician-badge" class="clinician-pill" hidden>Clinician</span>
     </a>
     <nav class="top-nav" aria-label="Main navigation" id="navigation"></nav>
-    <a id="account-access" class="button account-access" href="#welcome">Sign in / Sign up</a>
+    <div class="header-actions">
+      <a id="crisis-nav" class="crisis-link" href="#crisis">
+        <svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 5.8a4.8 4.8 0 0 0-6.8 0L12 7.9l-2-2.1a4.8 4.8 0 0 0-6.8 6.8L12 21l8.8-8.4a4.8 4.8 0 0 0 0-6.8Z"/></svg>
+        <span>Crisis Help</span>
+      </a>
+      <a id="account-access" class="button account-access" href="#welcome">Sign in / Sign up</a>
+    </div>
   </div>
 </header>
 <main id="content" class="layout" tabindex="-1"></main>

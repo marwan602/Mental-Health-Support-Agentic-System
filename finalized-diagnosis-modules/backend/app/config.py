@@ -45,7 +45,15 @@ if os.environ.get("GOOGLE_API_KEY") and not os.environ.get("GEMINI_API_KEY"):
 
 DATA_DIR = Path(os.environ.get("HAWEN_DATA", ROOT / "data"))
 DB_PATH = DATA_DIR / "hawen.sqlite3"
-ENGINE_STORAGE = DATA_DIR / "engine_sessions"
+_default_engine_storage = DATA_DIR / "engine_sessions"
+if (
+    os.name == "nt"
+    and not os.environ.get("ENGINE_SESSIONS_DIR")
+    and not os.environ.get("HAWEN_DATA")
+    and len(str(_default_engine_storage)) > 110
+):
+    _default_engine_storage = Path.home() / ".haven-data" / "engine_sessions"
+ENGINE_STORAGE = Path(os.environ.get("ENGINE_SESSIONS_DIR", _default_engine_storage))
 
 _default = os.environ.get("HAWEN_MODE", "fixture").lower()
 
