@@ -76,6 +76,14 @@ CREATE TABLE IF NOT EXISTS activity_logs(
   id TEXT PRIMARY KEY, patient_id TEXT NOT NULL REFERENCES users(id), activity_id TEXT NOT NULL, created_at TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS talk_messages(
   id INTEGER PRIMARY KEY AUTOINCREMENT, patient_id TEXT NOT NULL REFERENCES users(id), speaker TEXT NOT NULL, text TEXT NOT NULL, created_at TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS companion(
+  patient_id TEXT PRIMARY KEY REFERENCES users(id),
+  name TEXT NOT NULL DEFAULT 'Pip',
+  last_interaction TEXT,
+  last_action TEXT,
+  interactions_count INTEGER NOT NULL DEFAULT 0,
+  prefs_json TEXT NOT NULL DEFAULT '{}',
+  updated_at TEXT NOT NULL);
 DROP INDEX IF EXISTS one_open_assessment;
 CREATE UNIQUE INDEX IF NOT EXISTS one_open_assessment ON assessments(patient_id) WHERE state IN ('awaiting_reply','processing','paused');
 CREATE UNIQUE INDEX IF NOT EXISTS one_open_therapy_session ON therapy_sessions(patient_id) WHERE state IN ('preparing','awaiting_reply','processing');
@@ -110,6 +118,9 @@ def init() -> None:
     cols = {r["name"] for r in conn().execute("PRAGMA table_info(assessments)")}
     if "paused_at" not in cols:                           # added after the first release
         conn().execute("ALTER TABLE assessments ADD COLUMN paused_at TEXT")
+    ccols = {r["name"] for r in conn().execute("PRAGMA table_info(companion)")}
+    if "prefs_json" not in ccols:
+        conn().execute("ALTER TABLE companion ADD COLUMN prefs_json TEXT NOT NULL DEFAULT '{}'")
 
 
 def q(sql: str, *args) -> list[sqlite3.Row]:

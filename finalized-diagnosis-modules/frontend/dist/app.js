@@ -2,6 +2,7 @@ import { api, uid } from './api.js';
 import { createWorkspace } from './workspace.js';
 import { createJourney } from './journey.js';
 import { createHandoff } from './handoff.js';
+import { createCompanion } from './companion.js';
 
 const icons = {
   heart: '<path d="M20.8 5.8a4.8 4.8 0 0 0-6.8 0L12 7.9l-2-2.1a4.8 4.8 0 0 0-6.8 6.8L12 21l8.8-8.4a4.8 4.8 0 0 0 0-6.8Z"/>',
@@ -20,6 +21,7 @@ const icons = {
   progress: '<path d="M3 17l6-6 4 4 8-8"/><path d="M17 7h4v4"/>',
   compass: '<circle cx="12" cy="12" r="9"/><polygon points="16.2 7.8 14.1 14.1 7.8 16.2 9.9 9.9 16.2 7.8"/>',
   clipboard: '<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2M9 12l2 2 4-4"/>',
+  sanctuary: '<path d="M12 3l1.6 4.4L18 9l-4.4 1.6L12 15l-1.6-4.4L6 9l4.4-1.6L12 3Z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15Z"/>',
 };
 
 const patientTabs = [
@@ -27,6 +29,7 @@ const patientTabs = [
   ['assessment', 'Assessment', 'clipboard'],
   ['sessions', 'Therapy', 'sessions'],
   ['activities', 'Self-Care', 'activities'],
+  ['sanctuary', 'Sanctuary', 'sanctuary'],
   ['results', 'Progress', 'progress'],
 ];
 const clinicianTabs = [
@@ -564,6 +567,7 @@ async function onAuthenticated(user) {
   workspace.reset();
   journey.reset();
   handoff.reset();
+  companion.reset();
   if (user.role === 'clinician') {
     go('clinician');
   } else {
@@ -582,6 +586,7 @@ function onSignedOut() {
   workspace.reset();
   journey.reset();
   handoff.reset();
+  companion.reset();
   go('welcome');
 }
 
@@ -594,6 +599,10 @@ const workspace = createWorkspace({
   head, link, icon, escapeText, go, render, announce,
   getUser: () => currentUser, onSignedOut,
 });
+const companion = createCompanion({
+  head, link, escapeText, render, announce,
+  getUser: () => currentUser,
+});
 
 const pages = {
   home: homePage,
@@ -603,6 +612,7 @@ const pages = {
   ...workspace.pages,
   ...journey.pages,
   ...handoff.pages,
+  ...companion.pages,
 };
 
 function render({ focus = false } = {}) {
@@ -732,6 +742,7 @@ window.addEventListener('haven:data-changed', () => {
 workspace.attach();
 journey.attach();
 handoff.attach();
+companion.attach();
 
 (async function bootstrap() {
   try {

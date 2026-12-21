@@ -421,14 +421,15 @@ def export_data(patient: dict) -> dict:
             "checkins": rows("SELECT week, total, created_at FROM checkins WHERE patient_id=? ORDER BY week", pid),
             "session_feedback": rows("SELECT rating, note, created_at FROM session_feedback WHERE patient_id=?", pid),
             "journal": rows("SELECT title, body, tag, created_at FROM journal_entries WHERE patient_id=? ORDER BY created_at", pid),
-            "talk": rows("SELECT speaker, text, created_at FROM talk_messages WHERE patient_id=? ORDER BY id", pid)}
+            "talk": rows("SELECT speaker, text, created_at FROM talk_messages WHERE patient_id=? ORDER BY id", pid),
+            "companion": companion_view(patient)}
 
 
 DELETE_ORDER = [
     "DELETE FROM session_feedback WHERE patient_id=?", "DELETE FROM practices WHERE patient_id=?", "DELETE FROM checkins WHERE patient_id=?",
     "DELETE FROM safety_flags WHERE patient_id=?", "DELETE FROM journal_entries WHERE patient_id=?", "DELETE FROM user_prefs WHERE patient_id=?",
     "DELETE FROM trusted_contacts WHERE patient_id=?", "DELETE FROM progress_reviews WHERE patient_id=?", "DELETE FROM activity_logs WHERE patient_id=?",
-    "DELETE FROM talk_messages WHERE patient_id=?", "DELETE FROM therapy_state WHERE patient_id=?",
+    "DELETE FROM talk_messages WHERE patient_id=?", "DELETE FROM companion WHERE patient_id=?", "DELETE FROM therapy_state WHERE patient_id=?",
     "DELETE FROM therapy_messages WHERE session_id IN (SELECT id FROM therapy_sessions WHERE patient_id=?)",
     "DELETE FROM therapy_sessions WHERE patient_id=?", "DELETE FROM plans WHERE patient_id=?",
     "DELETE FROM assessment_replies WHERE assessment_id IN (SELECT id FROM assessments WHERE patient_id=?)",
@@ -547,3 +548,111 @@ def handle_flag(clinician_id: str, flag_id: str) -> dict:
     db.run("UPDATE safety_flags SET handled_by=?, handled_at=? WHERE id=?", clinician_id, db.now(), flag_id)
     db.audit(clinician_id, "safety.handled", flag_id)
     return {"handled": True}
+
+
+# ------------------------------------------------------------------ companion (Sanctuary sleepy fox) ---
+
+COMPANION_ACTIONS = {"pet", "tea", "play", "breathe", "rest", "visit"}
+COMPANION_AMBIANCES = {"morning", "sunset", "rain"}
+COMPANION_KEEPSAKE_IDS = {"fern", "lantern", "books", "fireflies", "sunbeam"}
+
+
+def _companion_keepsakes(patient_id: str, hidden: set[str]) -> list[dict]:
+    """Purely additive room keepsakes earned from the patient's real Haven records (toggleable once earned)."""
+    has_assessment = bool(db.one("SELECT 1 FROM assessments WHERE patient_id=? AND state='complete' LIMIT 1", patient_id))
+    has_journal = bool(db.one("SELECT 1 FROM journal_entries WHERE patient_id=? LIMIT 1", patient_id))
+    has_activity = bool(db.one("SELECT 1 FROM activity_logs WHERE patient_id=? LIMIT 1", patient_id))
+    has_therapy = bool(db.one("SELECT 1 FROM therapy_sessions WHERE patient_id=? AND state='complete' LIMIT 1", patient_id))
+    has_checkin = bool(db.one("SELECT 1 FROM checkins WHERE patient_id=? LIMIT 1", patient_id))
+    items = [
+        ("fern", "Windowsill fern", "Earned by writing your first journal entry.", has_journal),
+        ("lantern", "Warm paper lantern", "Earned by completing your first guided activity.", has_activity),
+        ("books", "Books & chamomile teapot", "Earned by completing your first therapy session.", has_therapy),
+        ("fireflies", "Evening fireflies", "Earned by completing your first CORE-10 check-in.", has_checkin),
+        ("sunbeam", "Golden sunbeam", "Earned by finishing your initial assessment.", has_assessment),
+    ]
+    return [
+        {
+            "id": kid,
+            "title": title,
+            "hint": hint,
+            "unlocked": unlocked,
+            "visible": unlocked and (kid not in hidden),
+        }
+        for kid, title, hint, unlocked in items
+    ]
+
+
+def companion_view(patient: dict) -> dict:
+    pid = patient["id"]
+    row = db.one("SELECT * FROM companion WHERE patient_id=?", pid)
+    if not row:
+        now = db.now()
+        db.run(
+            "INSERT OR IGNORE INTO companion(patient_id, name, last_interaction, last_action, interactions_count, prefs_json, updated_at) VALUES(?,?,?,?,?,?,?)",
+            pid, "Pip", None, None, 0, "{}", now,
+        )
+        row = db.one("SELECT * FROM companion WHERE patient_id=?", pid)
+    cprefs = db.jload(row["prefs_json"], {}) if "prefs_json" in row.keys() else {}
+    ambiance = cprefs.get("ambiance", "morning")
+    if ambiance not in COMPANION_AMBIANCES:
+        ambiance = "morning"
+    hidden = set(cprefs.get("hidden_keepsakes") or [])
+    keepsakes = _companion_keepsakes(pid, hidden)
+    return {
+        "name": row["name"],
+        "last_interaction": row["last_interaction"],
+        "last_action": row["last_action"],
+        "interactions_count": row["interactions_count"],
+        "ambiance": ambiance,
+        "keepsakes": keepsakes,
+        "unlocked_count": sum(1 for k in keepsakes if k["unlocked"]),
+    }
+
+
+def companion_update(
+    patient: dict,
+    name: str | None = None,
+    action: str | None = None,
+    ambiance: str | None = None,
+    toggle_keepsake: str | None = None,
+) -> dict:
+    pid = patient["id"]
+    cur = companion_view(patient)
+    now = db.now()
+    if name is not None:
+        clean = name.strip()
+        if not clean or len(clean) > 24:
+            raise EngineError("INVALID_INPUT", "Choose a name between 1 and 24 characters.")
+        db.run("UPDATE companion SET name=?, updated_at=? WHERE patient_id=?", clean, now, pid)
+    if action is not None:
+        act = action.strip().lower()
+        if act not in COMPANION_ACTIONS:
+            raise EngineError("INVALID_INPUT", "Unknown companion interaction.")
+        db.run(
+            "UPDATE companion SET last_interaction=?, last_action=?, interactions_count=interactions_count+1, updated_at=? WHERE patient_id=?",
+            now, act, now, pid,
+        )
+    if ambiance is not None or toggle_keepsake is not None:
+        row = db.one("SELECT prefs_json FROM companion WHERE patient_id=?", pid)
+        cprefs = db.jload(row["prefs_json"], {}) if row else {}
+        if ambiance is not None:
+            amb = ambiance.strip().lower()
+            if amb not in COMPANION_AMBIANCES:
+                raise EngineError("INVALID_INPUT", "Choose morning, sunset, or rain.")
+            cprefs["ambiance"] = amb
+        if toggle_keepsake is not None:
+            kid = toggle_keepsake.strip().lower()
+            if kid not in COMPANION_KEEPSAKE_IDS:
+                raise EngineError("INVALID_INPUT", "Unknown keepsake.")
+            earned = {k["id"] for k in cur["keepsakes"] if k["unlocked"]}
+            if kid not in earned:
+                raise EngineError("INVALID_INPUT", "Earn this keepsake before toggling it.")
+            hidden = set(cprefs.get("hidden_keepsakes") or [])
+            if kid in hidden:
+                hidden.remove(kid)
+            else:
+                hidden.add(kid)
+            cprefs["hidden_keepsakes"] = sorted(hidden)
+        db.run("UPDATE companion SET prefs_json=?, updated_at=? WHERE patient_id=?", db.jdump(cprefs), now, pid)
+    return companion_view(patient)

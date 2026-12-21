@@ -33,6 +33,13 @@ class DeleteIn(BaseModel):
     password: str = Field(max_length=200)
 
 
+class CompanionIn(BaseModel):
+    name: str | None = Field(default=None, max_length=24)
+    action: str | None = Field(default=None, max_length=20)
+    ambiance: str | None = Field(default=None, max_length=20)
+    toggle_keepsake: str | None = Field(default=None, max_length=20)
+
+
 @router.get("/api/home")
 def home(user: dict = Depends(patient_only)):
     pid = user["id"]
@@ -165,6 +172,22 @@ def trusted_contact_set(body: ContactIn, user: dict = Depends(patient_only)):
 @router.delete("/api/trusted-contact")
 def trusted_contact_clear(user: dict = Depends(patient_only)):
     return care_service.clear_contact(user)
+
+
+@router.get("/api/companion")
+def companion_get(user: dict = Depends(patient_only)):
+    return care_service.companion_view(user)
+
+
+@router.patch("/api/companion")
+def companion_patch(body: CompanionIn, user: dict = Depends(patient_only)):
+    return care_service.companion_update(
+        user,
+        name=body.name,
+        action=body.action,
+        ambiance=body.ambiance,
+        toggle_keepsake=body.toggle_keepsake,
+    )
 
 
 @router.post("/api/me/export")
