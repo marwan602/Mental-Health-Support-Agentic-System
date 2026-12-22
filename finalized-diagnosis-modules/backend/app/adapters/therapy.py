@@ -56,7 +56,7 @@ class FixtureTherapy:
         focus = (plan_week or {}).get("focus") or "How you have been feeling"
         greeting = (f"Hi {name}, I’m glad you’re here. How have you been feeling since we last spoke?" if number > 1 else
                     f"Hi {name}, welcome to your first session. Before we begin, how are you feeling right now?")
-        agenda = {"goal": f"Work on: {focus}", "objectives": [
+        agenda = {"goal": f"Work on: {focus}", "patient_summary": "Take one gentle step forward today", "patient_quote": "Small steady steps still move forward.", "objectives": [
             {"phase": "CHECK_IN", "title": "Check in on how you are", "task": "Hear how the week has been.", "intervention": "NONE"},
             {"phase": "EXPLAIN_AGENDA", "title": "Agree today's focus", "task": "Agree what to work on together.", "intervention": "NONE"},
             {"phase": "WORK", "title": focus, "task": (plan_week or {}).get("summary", ""), "intervention": "NONE"},
@@ -212,7 +212,7 @@ class EngineTherapy:
         ref = uuid.uuid4().hex
         self.sessions[ref] = session
         plan = res["session_plan"]
-        agenda = {"goal": plan.get("session_goal", ""), "objectives": [
+        agenda = {"goal": plan.get("session_goal", ""), "patient_summary": plan.get("patient_summary", ""), "patient_quote": plan.get("patient_quote", ""), "objectives": [
             {"phase": o.get("phase", "WORK"), "title": o.get("title", ""), "task": o.get("task", ""), "intervention": o.get("intervention", "NONE")}
             for o in plan.get("session_objectives", [])]}
         reasoning = {

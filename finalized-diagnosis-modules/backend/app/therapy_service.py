@@ -376,7 +376,7 @@ def _view(s) -> dict:
         serialized_messages.append(item)
     fb_row = db.one("SELECT rating, note FROM session_feedback WHERE session_id=?", s["id"]) if s["state"] == "complete" else None
     return {"session_id": s["id"], "number": s["number"], "state": s["state"], "reconnecting": bool(s["reconnecting"]),
-            "agenda": {"goal": agenda["goal"], "objectives": [{"phase": o["phase"], "title": o["title"]} for o in agenda["objectives"]]} if agenda else None,
+            "agenda": {"goal": agenda["goal"], "patient_summary": agenda.get("patient_summary", ""), "patient_quote": agenda.get("patient_quote", ""), "objectives": [{"phase": o["phase"], "title": o["title"]} for o in agenda["objectives"]]} if agenda else None,
             "phase": s["phase"] or "check_in", "messages": serialized_messages,
             "practice_card": {"title": s["practice_card"]} if s["practice_card"] else None,
             "summary": db.jload(s["summary_json"]), "error": s["error"] if s["state"] == "failed" else None,
@@ -397,7 +397,9 @@ def overview(patient: dict) -> dict:
     comp = sum(1 for x in sessions if x["state"] == "complete")
     info = next_session(pid, plan=plan, completed=comp, weeks=weeks)
     return {"sessions": [{"session_id": s["id"], "number": s["number"], "state": s["state"],
-                          "focus": weeks[s["number"] - 1]["focus"] if s["number"] <= len(weeks) else "", "completed_at": s["completed_at"]} for s in sessions],
+                          "focus": weeks[s["number"] - 1]["focus"] if s["number"] <= len(weeks) else "",
+                          "patient_summary": (db.jload(s["agenda_json"], {}) or {}).get("patient_summary", ""),
+                          "completed_at": s["completed_at"]} for s in sessions],
             "next_session": {k: info[k] for k in ("number", "focus", "can_start", "reason_blocked")},
             "active_session_id": info["active_session_id"],
             "total_sessions": len(weeks),

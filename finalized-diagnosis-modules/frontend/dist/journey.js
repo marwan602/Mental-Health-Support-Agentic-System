@@ -375,7 +375,7 @@ export function createJourney(ui) {
 
     const historyRows = pastSessions.length
       ? pastSessions.map(session => `<div class="row-link">
-          <span><strong>Session ${session.number}${session.focus ? ' · ' + escapeText(session.focus) : ''}</strong><small>${escapeText(session.state)}${session.completed_at ? ' · ' + formatDate(session.completed_at) : ''}</small></span>
+          <span><strong>Session ${session.number}${session.patient_summary ? ' · ' + escapeText(session.patient_summary) : session.focus ? ' · ' + escapeText(session.focus) : ''}</strong><small>${escapeText(session.state)}${session.completed_at ? ' · ' + formatDate(session.completed_at) : ''}</small></span>
           <div class="button-row">
             <button type="button" class="button secondary" data-journey="open-session" data-id="${escapeText(session.session_id)}">Open</button>
             ${session.state === 'complete' ? `<button type="button" class="button secondary" data-journey="open-feedback" data-id="${escapeText(session.session_id)}">Feedback</button>` : ''}

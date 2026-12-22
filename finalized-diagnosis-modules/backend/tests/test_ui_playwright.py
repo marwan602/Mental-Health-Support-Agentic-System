@@ -122,6 +122,8 @@ def test_patient_signup_assessment_and_therapy_e2e(live_server):
         # 4. Send a reply in the therapy session and verify therapist responds
         tbox = page.locator('form[data-conversation="session"] input[name="reply"]')
         tbox.wait_for(state="visible", timeout=15000)
+        page.get_by_text("Take one gentle step forward today", exact=True).wait_for(state="visible", timeout=15000)
+        page.get_by_text("Small steady steps still move forward.", exact=False).wait_for(state="visible", timeout=15000)
         tbox.fill("I am feeling a bit overwhelmed today.")
         page.locator('form[data-conversation="session"] button[type="submit"]').click()
         page.locator(".bubble").nth(2).wait_for(state="visible", timeout=15000)

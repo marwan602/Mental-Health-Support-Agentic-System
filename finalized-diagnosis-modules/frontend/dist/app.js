@@ -627,7 +627,7 @@ function sessionPage() {
   } else if (session.state === 'complete') {
     const summary = session.summary || {};
     controls = `<div class="stack">
-      <p class="note"><strong>Session complete.</strong> ${escapeText(summary.focus || summary.note || '')}</p>
+      <p class="note"><strong>Session complete.</strong>${summary.note ? ' ' + escapeText(summary.note) : ''}</p>
       ${Array.isArray(summary.homework) && summary.homework.length ? `<p><strong>Practice:</strong> ${escapeText(summary.homework.join('; '))}</p>` : ''}
       <div class="button-row">
         <button type="button" class="button" data-journey="open-feedback" data-id="${escapeText(sessionId)}">Leave session feedback</button>
@@ -641,7 +641,7 @@ function sessionPage() {
     </form>`;
   }
 
-  return head(`Session ${session.number}`, session.agenda?.goal ? escapeText(session.agenda.goal) : 'AI-guided therapy session') +
+  return head(`Session ${session.number}`, session.agenda?.patient_summary ? escapeText(session.agenda.patient_summary) : '') +
     `<div class="columns">
       <section class="surface">${clinicianBanner}<div class="chat-history" aria-label="Therapy conversation">${exchange}</div>${controls}</section>
       <aside class="stack">
@@ -651,9 +651,8 @@ function sessionPage() {
           switcherOpen: Boolean(window.__havenAvatarSwitcherOpen),
         })}
         <section class="surface stack">
-          <h2>Session focus</h2>
-          <p>${escapeText(session.agenda?.goal || 'Working through your session at your own pace.')}</p>
           ${session.safety_triggered ? `<p class="note">Crisis support is available at any time. ${link('Crisis Help', 'crisis', true)}</p>` : ''}
+          ${session.agenda?.patient_quote ? `<p style="font-style:italic;color:var(--muted);font-size:.92rem;margin:0">“${escapeText(session.agenda.patient_quote)}”</p>` : ''}
           ${session.state === 'awaiting_reply' ? action('End session', 'end-session', true) : ''}
           ${link('Back to Therapy', 'sessions', true)}
         </section>

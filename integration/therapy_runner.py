@@ -515,6 +515,8 @@ def make_session_plan_schema(candidate_ids: list[str]) -> type[BaseModel]:
 
     class DynamicSessionPlan(BaseModel):
         session_goal: str = Field(description="One concise, achievable therapeutic goal for this session.")
+        patient_summary: str = Field(default="", description="Simple, warm 5-8 word patient-facing session goal (no clinical terms).")
+        patient_quote: str = Field(default="", description="Personalized encouraging quote for the patient (5-6 words).")
         session_objectives: list[DynamicObjective] = Field(
             description="Session objectives across all phases as a flexible clinical roadmap."
         )
@@ -548,6 +550,11 @@ STRUCTURE (4-5 objectives total)
 OBJECTIVES
 - title: concise clinical title (max 8 words).
 - task: 1-2 clear sentences stating the clinical aim for this objective.
+
+TOP-LEVEL PATIENT-FACING FIELDS
+- patient_summary: simple 5-8 word patient-facing goal in everyday words (no clinical terms).
+- patient_quote: personalized encouraging quote (5-6 words) to help them push through.
+
 - Never mention or prescribe standardized questionnaires or screening instruments (PHQ-9, GAD-7, BDI).
 
 OUTPUT
@@ -588,6 +595,10 @@ def validate_plan_rules(plan: Any, has_active_homework: bool = False) -> list[st
     work_objs = [o for o in plan.session_objectives if o.phase == "WORK"]
     if work_objs and all(o.intervention == "NONE" for o in work_objs):
         problems.append("At least one WORK objective must select a candidate intervention ID (not 'NONE').")
+    if not (getattr(plan, "patient_summary", "") or "").strip():
+        problems.append("patient_summary must be a non-empty 5-8 word patient-facing goal.")
+    if not (getattr(plan, "patient_quote", "") or "").strip():
+        problems.append("patient_quote must be a non-empty 5-6 word personalized quote.")
     return problems
 
 

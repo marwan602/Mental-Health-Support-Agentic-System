@@ -73,7 +73,10 @@ def _fake_structured(plan_objective_ids):
             iv = typing.get_args(schema.model_fields["session_objectives"].annotation.__args__[0].model_fields["intervention"].annotation)
             cid = next(i for i in iv if i != "NONE")
             plan_objective_ids.append(cid)
-            return schema(session_goal="Practise noticing one unhelpful thought.", session_objectives=[
+            return schema(session_goal="Practise noticing one unhelpful thought.",
+                          patient_summary="Notice one thought with kindness",
+                          patient_quote="Small steps can change your day",
+                          session_objectives=[
                 {"phase": "CHECK_IN", "title": "Check in", "task": "Hear how the week went.", "intervention": "NONE"},
                 {"phase": "EXPLAIN_AGENDA", "title": "Agree focus", "task": "Agree the focus.", "intervention": "NONE"},
                 {"phase": "WORK", "title": "Notice a thought", "task": "Work through one example.", "intervention": cid},
@@ -108,6 +111,8 @@ def test_therapy_real_orchestration_with_providers_faked(monkeypatch):
 
     started = ad.start(rec, "", 1, None)
     assert started.greeting and started.agenda["goal"] and [o["phase"] for o in started.agenda["objectives"]] == ["CHECK_IN", "EXPLAIN_AGENDA", "WORK", "CLOSING"]
+    assert started.agenda["patient_summary"] == "Notice one thought with kindness"
+    assert started.agenda["patient_quote"] == "Small steps can change your day"
     assert ad.alive(started.ref)
     phases, state = [], None
     for text in ["I've been putting things off.", "Yes, that sounds right.", "I felt it was my fault.", "Okay, I'll try."]:
