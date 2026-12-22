@@ -10,12 +10,14 @@ export const AVATARS = {
     id: 'caitlyn',
     name: 'Caitlyn',
     idleSrc: './avatars/caitlyn_idle.png',
+    thinkSrc: './avatars/caitlyn_think.png',
     talkSrc: './avatars/caitlyn_talk.png',
   },
   barry: {
     id: 'barry',
     name: 'Barry',
     idleSrc: './avatars/barry_idle.png',
+    thinkSrc: './avatars/barry_think.png',
     talkSrc: './avatars/barry_talk.png',
   },
 };
@@ -58,11 +60,12 @@ export function setSelectedAvatarId(user, avatarId) {
 
 export function preloadAvatar(avatar) {
   if (!avatar) return;
-  for (const src of [avatar.idleSrc, avatar.talkSrc]) {
+  for (const src of [avatar.idleSrc, avatar.thinkSrc || avatar.idleSrc, avatar.talkSrc]) {
     if (!src || preloaded.has(src)) continue;
     preloaded.add(src);
     const img = new Image();
     img.src = src;
+    img.decode?.().catch(() => {});
   }
 }
 
@@ -91,118 +94,238 @@ export function renderAvatarPickerGrid(user, { compact = false } = {}) {
   </div>`;
 }
 
-// ------------------------------------------------------------------ Talking controller ---
+// ------------------------------------------------------------------ 3-state portrait + word-by-word reveal controller ---
 
-let talkIntervalId = null;
-let talkEndTimerId = null;
-let talkFrameOpen = false;
+let revealTimerId = null;
 let activeSpeakingContext = null;
+let activeReveal = null;
 let activeAvatar = null;
-const seenMessageByContext = new Map();
+const seenContexts = new Set();
+const revealedMessages = new Set();
 
-function applyPortraitVisuals(isSpeaking, isThinking = false) {
+function prefersReducedMotion() {
+  try {
+    return Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
+  } catch {
+    return false;
+  }
+}
+
+function findRevealEl(key) {
+  if (!key) return null;
+  const els = document.querySelectorAll('[data-reveal-key]');
+  for (const el of els) {
+    if (el.getAttribute('data-reveal-key') === key) return el;
+  }
+  return null;
+}
+
+function scrollChatIfNearBottom(el) {
+  const chat = el?.closest?.('.chat-history');
+  if (!chat) return;
+  const dist = chat.scrollHeight - chat.scrollTop - chat.clientHeight;
+  if (dist < 140) chat.scrollTop = chat.scrollHeight;
+}
+
+export function isMessageRevealed(key) {
+  return !key || revealedMessages.has(key);
+}
+
+export function hasSeenContext(contextKey) {
+  return seenContexts.has(contextKey);
+}
+
+function applyPortraitVisuals(state, overrideSrc = null) {
   const img = document.querySelector('[data-avatar-portrait]');
   const frame = document.querySelector('[data-avatar-frame]');
   const statusEl = document.querySelector('[data-avatar-status]');
   if (!img || !activeAvatar) return;
 
-  if (isSpeaking) {
-    const nextSrc = talkFrameOpen ? activeAvatar.talkSrc : activeAvatar.idleSrc;
-    if (img.getAttribute('src') !== nextSrc) img.setAttribute('src', nextSrc);
-    if (frame) frame.classList.add('is-speaking');
-    if (statusEl) {
-      statusEl.textContent = 'Speaking';
-      statusEl.dataset.state = 'speaking';
-    }
-  } else {
-    if (img.getAttribute('src') !== activeAvatar.idleSrc) img.setAttribute('src', activeAvatar.idleSrc);
-    if (frame) frame.classList.remove('is-speaking');
-    if (statusEl) {
-      statusEl.textContent = isThinking ? 'Thinking…' : 'Listening';
-      statusEl.dataset.state = isThinking ? 'thinking' : 'listening';
-    }
+  const thinkSrc = activeAvatar.thinkSrc || activeAvatar.idleSrc;
+  const defaultSrc = state === 'speaking' ? activeAvatar.talkSrc : state === 'thinking' ? thinkSrc : activeAvatar.idleSrc;
+  const nextSrc = overrideSrc || defaultSrc;
+  const statusText = state === 'speaking' ? 'Speaking' : state === 'thinking' ? 'Thinking…' : 'Listening';
+
+  if (img.getAttribute('src') !== nextSrc) img.setAttribute('src', nextSrc);
+  if (frame) frame.classList.toggle('is-speaking', state === 'speaking');
+  if (statusEl) {
+    statusEl.textContent = statusText;
+    statusEl.dataset.state = state;
   }
 }
 
-export function stopTalkingAnimation({ isThinking = false } = {}) {
-  if (talkIntervalId) {
-    clearInterval(talkIntervalId);
-    talkIntervalId = null;
+export function stopTalkingAnimation({ isThinking = false, flush = true } = {}) {
+  if (revealTimerId) {
+    clearTimeout(revealTimerId);
+    revealTimerId = null;
   }
-  if (talkEndTimerId) {
-    clearTimeout(talkEndTimerId);
-    talkEndTimerId = null;
+  if (activeReveal) {
+    if (flush) {
+      const el = findRevealEl(activeReveal.fullKey);
+      if (el) {
+        el.textContent = activeReveal.fullText;
+        scrollChatIfNearBottom(el);
+      }
+    }
+    revealedMessages.add(activeReveal.fullKey);
+    activeReveal = null;
   }
-  talkFrameOpen = false;
   activeSpeakingContext = null;
-  applyPortraitVisuals(false, isThinking);
+  applyPortraitVisuals(isThinking ? 'thinking' : 'listening');
 }
 
 export function isCurrentlySpeaking(contextKey) {
-  return Boolean(talkIntervalId && activeSpeakingContext === contextKey);
+  return Boolean(activeReveal && activeSpeakingContext === contextKey);
+}
+
+function tickReveal() {
+  if (!activeReveal) return;
+  const r = activeReveal;
+  const el = findRevealEl(r.fullKey);
+
+  if (r.index >= r.tokens.length) {
+    // Final word finished: immediately return to idleSrc / Listening
+    if (el) {
+      el.textContent = r.fullText;
+      scrollChatIfNearBottom(el);
+    }
+    revealedMessages.add(r.fullKey);
+    revealTimerId = null;
+    activeReveal = null;
+    activeSpeakingContext = null;
+    applyPortraitVisuals('listening', activeAvatar?.idleSrc);
+    return;
+  }
+
+  const tok = r.tokens[r.index++];
+  r.shown += tok;
+  if (el) {
+    el.textContent = r.shown;
+    scrollChatIfNearBottom(el);
+  }
+
+  const isPunctPause = /[.?!]\s*$|\n/.test(tok);
+  const isWord = /\S/.test(tok);
+  if (isWord) r.wordsShown += 1;
+
+  if (isPunctPause) {
+    // Hold idleSrc briefly on natural sentence punctuation pauses
+    applyPortraitVisuals('speaking', activeAvatar?.idleSrc);
+    revealTimerId = setTimeout(tickReveal, 160);
+  } else {
+    // Swap cleanly between talkSrc and idleSrc every 2 words
+    if (isWord && r.wordsShown % 2 === 1) r.mouthOpen = !r.mouthOpen;
+    const frameSrc = r.mouthOpen ? activeAvatar?.talkSrc : activeAvatar?.idleSrc;
+    applyPortraitVisuals('speaking', frameSrc);
+    revealTimerId = setTimeout(tickReveal, 45);
+  }
 }
 
 /**
- * Sync the talking animation after a render.
- * - First time a contextKey is observed, records the latest therapist message without animating old history.
- * - When a genuinely new therapist message arrives, runs a 2.2s–3.5s idle<->talk swap (170ms) + gentle bob.
- * - Polling re-renders while speaking keep the existing animation running smoothly without flicker/restart.
+ * Sync the 3 steady single-image avatar states + word-by-word reveal for newly arrived therapist replies:
+ * - First time a contextKey loads: mark all existing messages revealed (never re-type history).
+ * - While backend is preparing/processing: thinkSrc / Thinking…
+ * - When a genuinely new therapist reply arrives: reveal word-by-word while syncing talkSrc/idleSrc every 2 words.
+ * - Exact millisecond reveal finishes (or skipped/user types): idleSrc / Listening.
  */
-export function syncTalkingAnimation({ contextKey, messageKey, messageText = '', isThinking = false, user }) {
+export function syncTalkingAnimation({ contextKey, allTherapistKeys = [], messageKey, messageText = '', isThinking = false, user }) {
   activeAvatar = getSelectedAvatar(user);
 
+  if (!seenContexts.has(contextKey)) {
+    seenContexts.add(contextKey);
+    for (const k of allTherapistKeys) {
+      if (k) revealedMessages.add(k);
+    }
+    if (messageKey) revealedMessages.add(messageKey);
+    applyPortraitVisuals(isThinking ? 'thinking' : 'listening');
+    return;
+  }
+
   if (isThinking) {
-    stopTalkingAnimation({ isThinking: true });
+    stopTalkingAnimation({ isThinking: true, flush: true });
     return;
   }
 
   if (!messageKey) {
-    if (!isCurrentlySpeaking(contextKey)) applyPortraitVisuals(false, false);
+    if (!isCurrentlySpeaking(contextKey)) applyPortraitVisuals('listening');
     return;
   }
 
-  const prevKey = seenMessageByContext.get(contextKey);
-  if (prevKey === undefined) {
-    seenMessageByContext.set(contextKey, messageKey);
-    if (!isCurrentlySpeaking(contextKey)) applyPortraitVisuals(false, false);
+  if (activeReveal && activeReveal.fullKey === messageKey) {
+    const el = findRevealEl(messageKey);
+    if (el) el.textContent = activeReveal.shown;
+    const frameSrc = activeReveal.mouthOpen ? activeAvatar.talkSrc : activeAvatar.idleSrc;
+    applyPortraitVisuals('speaking', frameSrc);
     return;
   }
 
-  if (prevKey === messageKey) {
-    // Re-render (e.g. poll) while already speaking: immediately re-apply current frame so DOM stays in sync
-    applyPortraitVisuals(isCurrentlySpeaking(contextKey), false);
+  if (revealedMessages.has(messageKey)) {
+    if (!isCurrentlySpeaking(contextKey)) applyPortraitVisuals('listening');
     return;
   }
 
   // Brand-new therapist reply arrived!
-  seenMessageByContext.set(contextKey, messageKey);
-  stopTalkingAnimation({ isThinking: false });
+  if (prefersReducedMotion()) {
+    revealedMessages.add(messageKey);
+    const el = findRevealEl(messageKey);
+    if (el) el.textContent = messageText;
+    applyPortraitVisuals('listening');
+    return;
+  }
+
+  stopTalkingAnimation({ isThinking: false, flush: true });
+  const tokens = String(messageText || '').match(/\S+\s*|\s+/g) || [];
+  if (!tokens.length) {
+    revealedMessages.add(messageKey);
+    applyPortraitVisuals('listening');
+    return;
+  }
+
   activeSpeakingContext = contextKey;
-  talkFrameOpen = true;
-  applyPortraitVisuals(true, false);
-
-  const durationMs = Math.max(2200, Math.min(3500, 1900 + String(messageText || '').length * 9));
-  talkIntervalId = setInterval(() => {
-    talkFrameOpen = !talkFrameOpen;
-    applyPortraitVisuals(true, false);
-  }, 170);
-
-  talkEndTimerId = setTimeout(() => {
-    stopTalkingAnimation({ isThinking: false });
-  }, durationMs);
+  activeReveal = {
+    contextKey,
+    fullKey: messageKey,
+    fullText: String(messageText || ''),
+    tokens,
+    index: 0,
+    shown: '',
+    wordsShown: 0,
+    mouthOpen: true,
+  };
+  const el = findRevealEl(messageKey);
+  if (el) el.textContent = '';
+  applyPortraitVisuals('speaking', activeAvatar.talkSrc);
+  revealTimerId = setTimeout(tickReveal, 40);
 }
 
-export function primeConversationContext(contextKey, messageKey) {
-  if (contextKey && messageKey !== undefined) {
-    seenMessageByContext.set(contextKey, messageKey);
+// Immediately finish reveal + return to Listening when the user starts typing
+document.addEventListener('input', event => {
+  if (!activeReveal) return;
+  if (event.target?.matches?.('input[name="reply"], textarea[name="reply"], input[name="text"], textarea[name="text"]')) {
+    stopTalkingAnimation({ isThinking: false, flush: true });
   }
+});
+
+// Immediately finish reveal when the user clicks the revealing message bubble
+document.addEventListener('click', event => {
+  if (!activeReveal) return;
+  const bubble = event.target?.closest?.('.bubble');
+  if (bubble?.querySelector?.('[data-reveal-key]')) {
+    stopTalkingAnimation({ isThinking: false, flush: true });
+  }
+});
+
+export function primeConversationContext(contextKey, messageKey) {
+  if (contextKey) seenContexts.add(contextKey);
+  if (messageKey) revealedMessages.add(messageKey);
 }
 
 export function renderSessionPortraitCard(user, { contextKey = '', isThinking = false, switcherOpen = false } = {}) {
   const avatar = getSelectedAvatar(user);
   activeAvatar = avatar;
-  const speaking = isCurrentlySpeaking(contextKey);
-  const src = speaking && talkFrameOpen ? avatar.talkSrc : avatar.idleSrc;
+  const speaking = !isThinking && isCurrentlySpeaking(contextKey);
+  const thinkSrc = avatar.thinkSrc || avatar.idleSrc;
+  const src = speaking ? (activeReveal?.mouthOpen ? avatar.talkSrc : avatar.idleSrc) : isThinking ? thinkSrc : avatar.idleSrc;
   const statusText = speaking ? 'Speaking' : isThinking ? 'Thinking…' : 'Listening';
   const statusState = speaking ? 'speaking' : isThinking ? 'thinking' : 'listening';
 

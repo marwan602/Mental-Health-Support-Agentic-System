@@ -1,5 +1,5 @@
 import { api, formatDate } from './api.js';
-import { getSelectedAvatar, renderSessionPortraitCard, syncTalkingAnimation } from './avatars.js';
+import { getSelectedAvatar, renderSessionPortraitCard, syncTalkingAnimation, stopTalkingAnimation, hasSeenContext, isMessageRevealed } from './avatars.js';
 
 const choices = ['Not at all', 'Only occasionally', 'Sometimes', 'Often', 'Most or all of the time'];
 
@@ -611,14 +611,26 @@ export function createJourney(ui) {
       return head('Between-session support', 'Loading…');
     }
     const avatar = getSelectedAvatar(user);
-    const exchange = talkMessages.map(message =>
-      `<div class="bubble ${message.speaker === 'patient' ? 'user' : ''}"><strong>${message.speaker === 'patient' ? 'You' : escapeText(avatar.name)}</strong><p>${escapeText(message.text)}</p></div>`).join('');
+    const seenBefore = hasSeenContext('talk');
+    let tIdx = 0;
+    const allKeys = [];
+    const exchange = talkMessages.map(message => {
+      if (message.speaker === 'patient') {
+        return `<div class="bubble user"><strong>You</strong><p>${escapeText(message.text)}</p></div>`;
+      }
+      tIdx += 1;
+      const msgKey = `talk:t:${tIdx}:${String(message.text || '').slice(0, 32)}`;
+      allKeys.push(msgKey);
+      const hideInitially = seenBefore && !isMessageRevealed(msgKey);
+      return `<div class="bubble"><strong>${escapeText(avatar.name)}</strong><p data-reveal-key="${escapeText(msgKey)}">${hideInitially ? '' : escapeText(message.text)}</p></div>`;
+    }).join('');
     const tMsgs = talkMessages.filter(m => m.speaker !== 'patient');
     const lastT = tMsgs[tMsgs.length - 1];
     queueMicrotask(() => {
       syncTalkingAnimation({
         contextKey: 'talk',
-        messageKey: lastT ? `talk:${tMsgs.length}:${String(lastT.text || '').slice(0, 32)}` : '',
+        allTherapistKeys: allKeys,
+        messageKey: allKeys.length ? allKeys[allKeys.length - 1] : '',
         messageText: lastT?.text || '',
         isThinking: false,
         user,
@@ -746,6 +758,7 @@ export function createJourney(ui) {
           announce('Weekly check-in saved.');
           go('results');
         } else if (kind === 'talk') {
+          stopTalkingAnimation({ isThinking: true, flush: true });
           await api('/api/talk', { method: 'POST', body: { text: getFieldValue('text') } });
           talkMessages = (await api('/api/talk')).messages || [];
           form.reset();
