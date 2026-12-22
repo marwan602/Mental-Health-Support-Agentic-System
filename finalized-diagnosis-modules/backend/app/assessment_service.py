@@ -80,10 +80,21 @@ def qid() -> str:
     return "q_" + uuid.uuid4().hex[:14]
 
 
-def _add_message(aid: str, speaker: str, kind: str, text: str, question_id: str | None = None, engine_ref: str | None = None) -> None:
-    seq = (db.one("SELECT COALESCE(MAX(seq),0)+1 AS n FROM assessment_messages WHERE assessment_id=?", aid)["n"])
-    db.run("INSERT INTO assessment_messages(assessment_id, seq, speaker, kind, text, question_id, engine_ref, created_at) VALUES(?,?,?,?,?,?,?,?)",
-           aid, seq, speaker, kind, text, question_id, engine_ref, db.now())
+def _add_message(aid: str, speaker: str, kind: str, text: str, question_id: str | None = None,
+                 engine_ref: str | None = None, reasoning: dict | None = None) -> None:
+    db.run(
+        "INSERT INTO assessment_messages(assessment_id, seq, speaker, kind, text, question_id, engine_ref, reasoning_json, created_at) "
+        "VALUES(?, (SELECT COALESCE(MAX(seq),0)+1 FROM assessment_messages WHERE assessment_id=?), ?, ?, ?, ?, ?, ?, ?)",
+        aid,
+        aid,
+        speaker,
+        kind,
+        text,
+        question_id,
+        engine_ref,
+        db.jdump(reasoning) if reasoning is not None else None,
+        db.now(),
+    )
 
 
 _start_locks: dict[str, threading.Lock] = {}
@@ -113,7 +124,7 @@ def _start(patient: dict) -> dict:
     with db.tx():
         db.run("""INSERT INTO assessments(id, patient_id, engine_mode, engine_ref, state, accepted_replies, current_question_id, created_at)
                   VALUES(?,?,?,?,?,?,?,?)""", aid, patient["id"], ad.mode, ref, "awaiting_reply", 0, first_q, db.now())
-        _add_message(aid, "interviewer", "opening", turn.text, first_q, turn.engine_question_ref)
+        _add_message(aid, "interviewer", "opening", turn.text, first_q, turn.engine_question_ref, reasoning=turn.reasoning)
     db.audit(patient["id"], "assessment.start", aid)
     return view(aid)
 
@@ -124,19 +135,12 @@ def _engine_ref_for(aid: str, question_id: str) -> str:
 
 
 def submit(patient: dict, aid: str, question_id: str, text: str, key: str | None, kind: str = "answer") -> dict:
-    a = owned(patient, aid)
     text = (text or "").strip()
     if kind == "answer" and not text:
         raise EngineError("INVALID_INPUT", "Write a reply first.")
-    if a["state"] == "complete":
-        raise EngineError("SESSION_COMPLETE", "This assessment is already complete.")
-    if kind == "answer" and SCOPE_BLOCK.search(text):
-        db.audit(patient["id"], "safety.prescreen_triggered", aid)     # text is neither sent to the engine nor stored
-        from . import care_service
-        care_service.flag(patient["id"], "assessment")
-        raise EngineError("OUT_OF_SCOPE_CONTENT", "Input is outside this assessment's scope.")
     typed = kind == "answer"
-    if typed:
+    is_scope_blocked = typed and bool(SCOPE_BLOCK.search(text))
+    if typed and not is_scope_blocked:
         config.engine_paths()
         from assessment_component.participation import participation_action
         action = participation_action(text)
@@ -145,38 +149,68 @@ def submit(patient: dict, aid: str, question_id: str, text: str, key: str | None
         elif CAPABILITIES_QUESTION.search(text):
             kind = "capabilities"
     rid = db.new_id()
+    job_id = None
+    scope_blocked_reject = False
+    scope_blocked_intervening = False
+    return_view_early = False
     with db.tx():                                                       # check and insert as one step: two tabs cannot both win
         a = db.one("SELECT * FROM assessments WHERE id=?", aid)
-        if kind == "stop" and a["state"] == "paused" and a["paused_at"] is None:
-            question_id = _restore_question(aid, a["current_question_id"])
-            a = db.one("SELECT * FROM assessments WHERE id=?", aid)
-        existing = db.one("SELECT * FROM assessment_replies WHERE assessment_id=? AND question_id=?", aid, question_id)
-        if existing:
-            if existing["text"] != text and typed:
-                raise EngineError("REPLY_CONFLICT", "A different reply was already accepted for this question.")
-            if _replay_failed(a):
-                raise EngineError("ASSESSMENT_RETRY_REQUIRED", "Your reply is saved. Use Retry saved reply to continue.")
-            if (a["last_error"] or "").startswith("ASSESSMENT_REPLAY_UNRECOVERABLE:"):
-                raise EngineError("ASSESSMENT_REPLAY_UNRECOVERABLE", "Your reply is saved. This conversation could not be resumed. Return to Home.")
-            return view(aid)
+        if not a or a["patient_id"] != patient["id"]:
+            raise EngineError("SESSION_NOT_FOUND", "Assessment not found.")
         if a["state"] == "complete":
             raise EngineError("SESSION_COMPLETE", "This assessment is already complete.")
-        if a["state"] != "awaiting_reply" or question_id != a["current_question_id"]:
-            raise EngineError("QUESTION_MISMATCH", "Reply to the question currently shown.")
-        db.run("INSERT INTO assessment_replies(id, assessment_id, question_id, idempotency_key, kind, text, status, created_at) VALUES(?,?,?,?,?,?,?,?)",
-               rid, aid, question_id, key, kind, text if typed else STOP_PHRASE,
-               "done" if kind in ("pause", "capabilities") else "queued", db.now())
-        if typed:
-            _add_message(aid, "patient", "answer", text, question_id)
-        if kind == "pause":
-            _add_message(aid, "interviewer", "control", "We can pause here. Your answers are saved. Resume whenever you’re ready.")
-            db.run("UPDATE assessments SET state='paused', paused_at=NULL, last_error=NULL WHERE id=?", aid)
-        elif kind == "capabilities":
-            _restore_question(aid, question_id, explanation=CAPABILITIES)
+        if a["clinician_intervening"] and typed:
+            _add_message(aid, "patient", "clinician_chat", text, None, None)
+            db.run("UPDATE assessments SET state='awaiting_reply', reconnecting=0 WHERE id=?", aid)
+            scope_blocked_intervening = is_scope_blocked
+            return_view_early = True
+        elif is_scope_blocked:
+            scope_blocked_reject = True
         else:
-            db.run("UPDATE assessments SET state='processing', reconnecting=0 WHERE id=?", aid)
-    if kind not in ("pause", "capabilities"):
-        core.enqueue("assessment_turn", rid)
+            if kind == "stop" and a["clinician_intervening"]:
+                db.run("UPDATE assessments SET clinician_intervening=0, intervening_clinician_id=NULL WHERE id=?", aid)
+                a = db.one("SELECT * FROM assessments WHERE id=?", aid)
+            if kind == "stop" and a["state"] == "paused" and a["paused_at"] is None:
+                question_id = _restore_question(aid, a["current_question_id"])
+                a = db.one("SELECT * FROM assessments WHERE id=?", aid)
+            existing = db.one("SELECT * FROM assessment_replies WHERE assessment_id=? AND question_id=?", aid, question_id)
+            if existing:
+                if existing["text"] != text and typed:
+                    raise EngineError("REPLY_CONFLICT", "A different reply was already accepted for this question.")
+                if _replay_failed(a):
+                    raise EngineError("ASSESSMENT_RETRY_REQUIRED", "Your reply is saved. Use Retry saved reply to continue.")
+                if (a["last_error"] or "").startswith("ASSESSMENT_REPLAY_UNRECOVERABLE:"):
+                    raise EngineError("ASSESSMENT_REPLAY_UNRECOVERABLE", "Your reply is saved. This conversation could not be resumed. Return to Home.")
+                return_view_early = True
+            else:
+                if a["state"] != "awaiting_reply" or question_id != a["current_question_id"]:
+                    raise EngineError("QUESTION_MISMATCH", "Reply to the question currently shown.")
+                db.run("INSERT INTO assessment_replies(id, assessment_id, question_id, idempotency_key, kind, text, status, created_at) VALUES(?,?,?,?,?,?,?,?)",
+                       rid, aid, question_id, key, kind, text if typed else STOP_PHRASE,
+                       "done" if kind in ("pause", "capabilities") else "queued", db.now())
+                if typed:
+                    _add_message(aid, "patient", "answer", text, question_id)
+                if kind == "pause":
+                    _add_message(aid, "interviewer", "control", "We can pause here. Your answers are saved. Resume whenever you’re ready.")
+                    db.run("UPDATE assessments SET state='paused', paused_at=NULL, last_error=NULL WHERE id=?", aid)
+                elif kind == "capabilities":
+                    _restore_question(aid, question_id, explanation=CAPABILITIES)
+                else:
+                    db.run("UPDATE assessments SET state='processing', reconnecting=0 WHERE id=?", aid)
+                    job_id = core.create_job("assessment_turn", rid)
+    if scope_blocked_reject:
+        db.audit(patient["id"], "safety.prescreen_triggered", aid)     # text is neither sent to the engine nor stored
+        from . import care_service
+        care_service.flag(patient["id"], "assessment")
+        raise EngineError("OUT_OF_SCOPE_CONTENT", "Input is outside this assessment's scope.")
+    if scope_blocked_intervening:
+        db.audit(patient["id"], "safety.prescreen_triggered", aid)
+        from . import care_service
+        care_service.flag(patient["id"], "assessment", "during clinician intervention")
+    if return_view_early:
+        return view(aid)
+    if job_id:
+        core.dispatch_job(job_id)
     return view(aid)
 
 
@@ -295,6 +329,9 @@ def run_turn(reply_id: str) -> None:
     if not r or r["status"] == "done":
         return
     a = db.one("SELECT * FROM assessments WHERE id=?", r["assessment_id"])
+    if a["clinician_intervening"]:
+        db.run("UPDATE assessment_replies SET status='done' WHERE id=?", reply_id)
+        return
     ad = core.adapter_for_assessment(a["engine_mode"])
     qref = _engine_ref_for(a["id"], r["question_id"])
 
@@ -336,12 +373,15 @@ def run_turn(reply_id: str) -> None:
         db.run("UPDATE assessment_replies SET status='failed' WHERE id=?", reply_id)
         return
     with db.tx():
+        current = db.one("SELECT clinician_intervening FROM assessments WHERE id=?", a["id"])
         db.run("UPDATE assessment_replies SET status='done' WHERE id=?", reply_id)
+        if current and current["clinician_intervening"]:
+            return
         if result.state == "complete":
             _complete(a, result)
         else:
             nq = qid()
-            _add_message(a["id"], "interviewer", "question", result.text, nq, result.engine_question_ref)
+            _add_message(a["id"], "interviewer", "question", result.text, nq, result.engine_question_ref, reasoning=result.reasoning)
             db.run("UPDATE assessments SET state='awaiting_reply', accepted_replies=?, current_question_id=?, reconnecting=0 WHERE id=?",
                    result.accepted_replies, nq, a["id"])
     if result.state == "complete":
@@ -365,7 +405,7 @@ def _stop_without_review(a) -> TurnResult:
 
 def _complete(a, result: TurnResult) -> None:
     mapped = END_REASON_MAP.get(result.end_reason or "", result.end_reason or "completed")
-    _add_message(a["id"], "interviewer", "closing", result.text)
+    _add_message(a["id"], "interviewer", "closing", result.text, reasoning=result.reasoning)
     db.run("""UPDATE assessments SET state='complete', end_reason=?, engine_end_reason=?, accepted_replies=?, current_question_id=NULL,
               reconnecting=0, closing_text=?, handoff_json=?, stopped_early=?, completed_at=? WHERE id=?""",
            mapped, result.end_reason, result.accepted_replies, result.text, db.jdump(result.handoff),
@@ -376,8 +416,12 @@ def after_complete(aid: str) -> None:
     """Hand-off to module 2: if the clinical gate allows, start the plan automatically."""
     a = db.one("SELECT * FROM assessments WHERE id=?", aid)
     handoff = db.jload(a["handoff_json"], {})
-    db.run("INSERT OR IGNORE INTO therapy_state(patient_id, state_json, sessions_json) VALUES(?,?,?)",
-           a["patient_id"], db.jdump(_empty_state()), "[]")
+    db.run(
+        "INSERT INTO therapy_state(patient_id, state_json, sessions_json) VALUES(?,?,?) ON CONFLICT(patient_id) DO NOTHING",
+        a["patient_id"],
+        db.jdump(_empty_state()),
+        "[]",
+    )
     db.audit(a["patient_id"], "assessment.complete", aid)
     if core.clinical_gate(handoff):
         return
@@ -394,24 +438,32 @@ def _empty_state() -> dict:
 RESUME_AFTER_SECONDS = 300
 
 
-def _maybe_resume(aid: str) -> None:
+def _maybe_resume(a) -> bool:
     """A paused assessment (provider's daily limit) is retried when the patient comes back after a few minutes."""
     from datetime import datetime, timezone
-    a = db.one("SELECT * FROM assessments WHERE id=?", aid)
     if not a or a["state"] != "paused" or not a["paused_at"]:
-        return
+        return False
     if (datetime.now(timezone.utc) - datetime.fromisoformat(a["paused_at"])).total_seconds() < RESUME_AFTER_SECONDS:
-        return
+        return False
+    aid = a["id"]
     reply = db.one("SELECT id FROM assessment_replies WHERE assessment_id=? AND status='queued' ORDER BY created_at DESC LIMIT 1", aid)
+    job_id = None
+    resumed = False
     with db.tx():
         cur = db.run("UPDATE assessments SET state='processing', paused_at=NULL WHERE id=? AND state='paused'", aid)
-    if cur.rowcount and reply:
-        core.enqueue("assessment_turn", reply["id"])
+        if cur.rowcount:
+            resumed = True
+            if reply:
+                job_id = core.create_job("assessment_turn", reply["id"])
+    if job_id:
+        core.dispatch_job(job_id)
+    return resumed
 
 
 def view(aid: str) -> dict:
-    _maybe_resume(aid)
     a = db.one("SELECT * FROM assessments WHERE id=?", aid)
+    if a and a["state"] == "paused" and a["paused_at"] and _maybe_resume(a):
+        a = db.one("SELECT * FROM assessments WHERE id=?", aid)
     msgs = db.q("SELECT * FROM assessment_messages WHERE assessment_id=? ORDER BY seq", aid)
     question = None
     if a["state"] in ("awaiting_reply", "processing") and a["current_question_id"]:
@@ -431,11 +483,27 @@ def view(aid: str) -> dict:
     paused = a["state"] == "paused"
     provider_paused = paused and a["paused_at"] is not None
     can_retry = bool(_replay_failed(a) or _pending_retryable_reply(a))
+    clinician_name = None
+    if a["intervening_clinician_id"]:
+        clinician_row = db.one("SELECT name FROM users WHERE id=?", a["intervening_clinician_id"])
+        clinician_name = clinician_row["name"] if clinician_row else None
+    serialized_messages = []
+    for m in msgs:
+        if m["kind"] == "closing":
+            continue
+        item = {"speaker": m["speaker"], "text": m["text"], "question_id": m["question_id"]}
+        if m["speaker"] == "clinician":
+            clinician_meta = db.jload(m["reasoning_json"], {}) or {}
+            if clinician_meta.get("clinician_name"):
+                item["clinician_name"] = clinician_meta["clinician_name"]
+        serialized_messages.append(item)
     return {"assessment_id": aid, "state": "failed" if provider_paused else a["state"], "reconnecting": bool(a["reconnecting"]), "question": question,
-            "messages": [{"speaker": m["speaker"], "text": m["text"], "question_id": m["question_id"]} for m in msgs if m["kind"] != "closing"],
+            "messages": serialized_messages,
             "accepted_replies": a["accepted_replies"], "end_reason": a["end_reason"],
             "closing_text": patient_closing(a["closing_text"]), "result": result,
             "info_request": a["info_request"],
+            "clinician_intervening": bool(a["clinician_intervening"]),
+            "intervening_clinician_name": clinician_name,
             "error": a["last_error"] if a["state"] in ("failed", "paused") else None, "paused": paused,
             "can_retry": can_retry,
             "replay_action": ("retry" if can_retry else "home"

@@ -70,10 +70,10 @@ def map_exception(exc: Exception) -> EngineError:
     return EngineError("ENGINE_FAILED", f"{name}: {text}")
 
 
-def _turn(result: dict) -> TurnResult:
+def _turn(result: dict, reasoning: dict | None = None) -> TurnResult:
     return TurnResult(state=result["state"], text=result["text"], engine_question_ref=result.get("question_id"),
                       accepted_replies=result.get("accepted_replies", 0), end_reason=result.get("end_reason"),
-                      handoff=result.get("handoff"))
+                      handoff=result.get("handoff"), reasoning=reasoning)
 
 
 class EngineAssessment:
@@ -116,9 +116,86 @@ class EngineAssessment:
             return self._relaxed
         return self.service
 
+    def _read_reasoning(self, ref: str, result: dict) -> dict:
+        if result.get("accepted_replies", 0) == 0 and result.get("state") == "awaiting_reply":
+            return {
+                "stage": "opening",
+                "mode": self.mode,
+                "action": "ask",
+                "topic": "main_concern",
+                "information_goal": "Hear the patient's primary concern in their own words.",
+                "reason": "Opening the adaptive clinical assessment interview.",
+            }
+        folder = self._storage / ref
+        decisions = []
+        evidence = []
+        coverage = {}
+        synthesis = {}
+        try:
+            decisions_path = folder / "planner_decisions.json"
+            if decisions_path.is_file():
+                decisions = json.loads(decisions_path.read_text(encoding="utf8")) or []
+        except (OSError, ValueError):
+            decisions = []
+        try:
+            evidence_path = folder / "evidence.json"
+            if evidence_path.is_file():
+                evidence = json.loads(evidence_path.read_text(encoding="utf8")) or []
+        except (OSError, ValueError):
+            evidence = []
+        try:
+            coverage_path = folder / "coverage.json"
+            if coverage_path.is_file():
+                coverage = json.loads(coverage_path.read_text(encoding="utf8")) or {}
+        except (OSError, ValueError):
+            coverage = {}
+        last_decision = decisions[-1] if decisions else {}
+        if result.get("state") == "complete":
+            try:
+                synthesis_path = folder / "synthesis.json"
+                if synthesis_path.is_file():
+                    synthesis = json.loads(synthesis_path.read_text(encoding="utf8")) or {}
+            except (OSError, ValueError):
+                synthesis = {}
+            return {
+                "stage": "closing",
+                "mode": self.mode,
+                "action": "finish",
+                "reason": last_decision.get("reason") or synthesis.get("rationale") or "Assessment concluded.",
+                "provisional_label": synthesis.get("provisional_label"),
+                "rationale": synthesis.get("rationale") or "",
+                "evidence_count": len(evidence),
+                "missing_information": synthesis.get("missing_information") or [],
+            }
+        after_turn = last_decision.get("after_turn")
+        new_findings = [
+            {"topic": item.get("topic"), "status": item.get("status"), "quote": item.get("quote")}
+            for item in evidence
+            if after_turn and item.get("message_id") == after_turn
+        ]
+        covered_topics = sum(
+            1 for entry in coverage.values()
+            if isinstance(entry, dict) and entry.get("status") in ("answered", "partial", "declined", "unknown")
+        )
+        return {
+            "stage": "follow_up",
+            "mode": self.mode,
+            "action": last_decision.get("action") or "ask",
+            "topic": last_decision.get("topic"),
+            "information_goal": last_decision.get("information_goal"),
+            "reason": last_decision.get("reason") or "",
+            "evidence_ids": last_decision.get("evidence_ids") or [],
+            "listening_quote": last_decision.get("listening_quote"),
+            "delivery": last_decision.get("delivery"),
+            "after_turn": after_turn,
+            "new_findings": new_findings,
+            "covered_topics": covered_topics,
+        }
+
     def _call(self, ref: str, method: str, *a, **kw) -> TurnResult:
         try:
-            result = _turn(getattr(self._service_for(ref), method)(*a, **kw))
+            raw = getattr(self._service_for(ref), method)(*a, **kw)
+            result = _turn(raw, reasoning=self._read_reasoning(ref, raw))
         except Exception as exc:  # noqa: BLE001 - mapped to stable codes
             err = map_exception(exc)
             if err.code in ("ENGINE_FAILED", "PROVIDER_QUOTA"):
@@ -161,7 +238,7 @@ class EngineAssessment:
             raw = self.service.start_session(fictional_name=name, age=age)
         except Exception as exc:  # noqa: BLE001
             raise map_exception(exc) from exc
-        return raw["session_id"], _turn(raw)
+        return raw["session_id"], _turn(raw, reasoning=self._read_reasoning(raw["session_id"], raw))
 
     def reply(self, ref, question_ref, text):
         return self._call(ref, "submit_reply", ref, question_id=question_ref, text=text)
@@ -217,7 +294,8 @@ class FixtureAssessment:
 
     def _view(self, data):
         return TurnResult(state=data["state"], text=data["text"], engine_question_ref=data["qref"],
-                          accepted_replies=len(data["replies"]), end_reason=data.get("end_reason"), handoff=data.get("handoff"))
+                          accepted_replies=len(data["replies"]), end_reason=data.get("end_reason"),
+                          handoff=data.get("handoff"), reasoning=data.get("last_reasoning"))
 
     def start(self, name, age):
         import uuid
@@ -226,8 +304,16 @@ class FixtureAssessment:
         ref = uuid.uuid4().hex
         first = name.split()[0]
         text = f"Hi {first}, it’s nice to see you. I’m an AI assessment assistant. How have you been feeling lately?"
+        opening_reasoning = {
+            "stage": "opening",
+            "mode": "fixture",
+            "action": "ask",
+            "topic": "main_concern",
+            "information_goal": "Establish presenting concern",
+            "reason": "Opening the structured intake conversation to explore how the patient has been feeling.",
+        }
         data = {"name": name, "age": age, "replies": [], "history": [{"id": "m0001", "speaker": "interviewer", "text": text}],
-                "state": "awaiting_reply", "text": text, "qref": "m0001"}
+                "state": "awaiting_reply", "text": text, "qref": "m0001", "last_reasoning": opening_reasoning}
         self._path(ref).write_text(json.dumps(data), encoding="utf8")
         return ref, self._view(data)
 
@@ -257,9 +343,20 @@ class FixtureAssessment:
                 self._complete(data, stopped=bool(stop))
             else:
                 topic, question = _SCRIPT[idx - 1]
+                topic_label = _TOPIC_NAMES.get(topic, topic)
                 data["text"] = question
                 data["qref"] = f"m{len(data['history']) + 1:04d}"
                 data["history"].append({"id": data["qref"], "speaker": "interviewer", "text": question})
+                data["last_reasoning"] = {
+                    "stage": "follow_up",
+                    "mode": "fixture",
+                    "action": "ask",
+                    "topic": topic,
+                    "topic_label": topic_label,
+                    "information_goal": f"Explore {topic_label}",
+                    "reason": f"Patient shared initial details; next exploring {topic_label} to assess symptom breadth and impact.",
+                    "new_findings": [{"topic": topic_label, "status": "reported_present", "quote": text[:200]}],
+                }
             path.write_text(json.dumps(data), encoding="utf8")
             return self._view(data)
 
@@ -313,7 +410,24 @@ class FixtureAssessment:
         errors = list(VALIDATOR.iter_errors(handoff))
         if errors:
             raise EngineError("HANDOFF_INVALID", errors[0].message)
-        data.update(state="complete", end_reason=end, text=closing, qref=None, handoff=handoff)
+        data.update(
+            state="complete",
+            end_reason=end,
+            text=closing,
+            qref=None,
+            handoff=handoff,
+            last_reasoning={
+                "stage": "closing",
+                "mode": "fixture",
+                "action": "finish",
+                "provisional_label": label,
+                "reason": "Stopped by patient request." if stopped else (
+                    "Collected sufficient symptom coverage across mood, impact, sleep, interest, and timing."
+                    if enough else "Insufficient symptom coverage to form a provisional pattern."
+                ),
+                "evidence_count": len(findings),
+            },
+        )
         data["history"].append({"id": f"m{len(data['history']) + 1:04d}", "speaker": "interviewer", "text": closing})
 
 

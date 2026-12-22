@@ -4,19 +4,19 @@
  */
 export async function api(path, { method = 'GET', body } = {}) {
   const headers = { 'X-Requested-With': 'hawen' };
-  const opts = { method, credentials: 'same-origin', headers };
+  const requestOptions = { method, credentials: 'same-origin', headers };
   if (body !== undefined) {
     headers['Content-Type'] = 'application/json';
-    opts.body = JSON.stringify(body);
+    requestOptions.body = JSON.stringify(body);
   }
-  const res = await fetch(path, opts);
-  if (res.status === 204) return null;
-  const data = await res.json().catch(() => null);
-  if (!res.ok) {
-    const err = new Error(data?.error?.message || `Request failed (${res.status})`);
-    err.code = data?.error?.code || 'HTTP_ERROR';
-    err.status = res.status;
-    throw err;
+  const response = await fetch(path, requestOptions);
+  if (response.status === 204) return null;
+  const data = await response.json().catch(() => null);
+  if (!response.ok) {
+    const error = new Error(data?.error?.message || `Request failed (${response.status})`);
+    error.code = data?.error?.code || 'HTTP_ERROR';
+    error.status = response.status;
+    throw error;
   }
   return data;
 }
@@ -27,7 +27,7 @@ export function uid() {
 
 export function formatDate(value) {
   if (!value) return '';
-  const d = new Date(value);
-  if (!Number.isFinite(d.getTime())) return String(value);
-  return new Intl.DateTimeFormat('en', { dateStyle: 'medium', timeStyle: 'short' }).format(d);
+  const parsedDate = new Date(value);
+  if (!Number.isFinite(parsedDate.getTime())) return String(value);
+  return new Intl.DateTimeFormat('en', { dateStyle: 'medium', timeStyle: 'short' }).format(parsedDate);
 }

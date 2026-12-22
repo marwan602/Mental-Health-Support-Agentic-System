@@ -2,7 +2,7 @@
 from fastapi import APIRouter, Depends
 from pydantic import BaseModel, Field
 
-from .. import care_service, review_service
+from .. import care_service, monitoring_service, review_service
 from .deps import clinician_only
 
 router = APIRouter()
@@ -25,6 +25,14 @@ class Decision(BaseModel):
 class ProgressDecision(BaseModel):
     decision: str = Field(max_length=40)
     note: str = Field(default="", max_length=1000)
+
+
+class InterveneBody(BaseModel):
+    message: str = Field(default="", max_length=4000)
+
+
+class InterventionMessage(BaseModel):
+    text: str = Field(max_length=4000)
 
 
 @router.get("/api/review/queue")
@@ -85,3 +93,53 @@ def r_flag_handled(flag_id: str, user: dict = Depends(clinician_only)):
 @router.get("/api/review/sessions/{sid}")
 def r_session(sid: str, user: dict = Depends(clinician_only)):
     return review_service.session(user["id"], sid)
+
+
+@router.get("/api/review/monitoring")
+def r_monitoring(user: dict = Depends(clinician_only)):
+    return review_service.monitoring_overview(user["id"])
+
+
+@router.get("/api/review/monitoring/sessions/{kind}/{session_id}")
+def r_monitoring_session(kind: str, session_id: str, user: dict = Depends(clinician_only)):
+    return review_service.monitoring_session(user["id"], kind, session_id)
+
+
+@router.post("/api/review/monitoring/sessions/{kind}/{session_id}/intervene")
+def r_monitoring_intervene(kind: str, session_id: str, body: InterveneBody, user: dict = Depends(clinician_only)):
+    return review_service.intervene_session(user["id"], kind, session_id, body.message)
+
+
+@router.post("/api/review/monitoring/sessions/{kind}/{session_id}/message")
+def r_monitoring_message(kind: str, session_id: str, body: InterventionMessage, user: dict = Depends(clinician_only)):
+    return review_service.send_intervention_message(user["id"], kind, session_id, body.text)
+
+
+@router.post("/api/review/monitoring/sessions/{kind}/{session_id}/release")
+def r_monitoring_release(kind: str, session_id: str, user: dict = Depends(clinician_only)):
+    return review_service.release_session(user["id"], kind, session_id)
+
+
+@router.post("/api/review/monitoring/sessions/{kind}/{session_id}/end")
+def r_monitoring_end(kind: str, session_id: str, user: dict = Depends(clinician_only)):
+    return review_service.end_monitored_session(user["id"], kind, session_id)
+
+
+@router.get("/api/clinician/model-monitoring")
+def r_rubric_monitoring(modality: str = "all", user: dict = Depends(clinician_only)):
+    return monitoring_service.get_monitoring(user["id"], modality)
+
+
+@router.post("/api/clinician/model-monitoring/run-batch")
+def r_rubric_monitoring_run_batch(user: dict = Depends(clinician_only)):
+    return monitoring_service.run_batch_now(user["id"])
+
+
+@router.post("/api/clinician/model-monitoring/poll")
+def r_rubric_monitoring_poll(user: dict = Depends(clinician_only)):
+    return monitoring_service.poll_pending_batches()
+
+
+@router.get("/api/clinician/model-monitoring/sessions/{sid}")
+def r_rubric_monitoring_session(sid: str, user: dict = Depends(clinician_only)):
+    return monitoring_service.get_session_evaluation(user["id"], sid)

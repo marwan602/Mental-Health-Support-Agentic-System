@@ -1,11 +1,19 @@
 """P1 care features: CORE-10 check-ins, session feedback, progress roadmap data, activities, journal, profile, safety flags, talk-it-through."""
 import ast
 import json
+import os
 import re
+from datetime import datetime, timedelta, timezone
 from functools import lru_cache
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from . import config, db, plan_service, plan_text
 from .ports import EngineError
+
+try:
+    CAIRO_TZ = ZoneInfo(os.environ.get("APP_TIMEZONE", "Africa/Cairo"))
+except ZoneInfoNotFoundError:
+    CAIRO_TZ = timezone(timedelta(hours=2))
 
 # ------------------------------------------------------------------ safety flags ---
 
@@ -132,8 +140,7 @@ def phases(n: int) -> list[dict]:
 
 def toggle_daily_goal(patient: dict, goal_id: str) -> dict:
     """Toggle a daily everyday goal in activity_logs for today so Your quiet rhythm updates live."""
-    from datetime import datetime, timezone
-    today = datetime.now(timezone.utc).date().isoformat()
+    today = datetime.now(CAIRO_TZ).date().isoformat()
     aid = f"daily:{today}:{goal_id[:40]}"
     existing = db.one("SELECT id FROM activity_logs WHERE patient_id=? AND activity_id=?", patient["id"], aid)
     if existing:
@@ -147,18 +154,17 @@ def toggle_daily_goal(patient: dict, goal_id: str) -> dict:
 
 
 def today_daily_goals(pid: str) -> list[str]:
-    from datetime import datetime, timezone
-    prefix = f"daily:{datetime.now(timezone.utc).date().isoformat()}:"
+    prefix = f"daily:{datetime.now(CAIRO_TZ).date().isoformat()}:"
     rows = db.q("SELECT activity_id FROM activity_logs WHERE patient_id=? AND activity_id LIKE ?", pid, prefix + "%")
     return [r["activity_id"][len(prefix):] for r in rows]
 
 
 def weekly_rhythm(pid: str) -> dict:
-    """Count real logged moments of care per weekday (Mon=0..Sun=6) for the current week."""
-    from datetime import datetime, timedelta, timezone
-    now = datetime.now(timezone.utc)
-    monday = (now - timedelta(days=now.weekday())).replace(hour=0, minute=0, second=0, microsecond=0)
-    since = monday.isoformat()
+    """Count real logged moments of care per weekday (Sun=0..Sat=6) anchored to Sunday 00:00 Africa/Cairo."""
+    local_now = datetime.now(CAIRO_TZ)
+    days_since_sunday = (local_now.weekday() + 1) % 7
+    sunday_local = (local_now - timedelta(days=days_since_sunday)).replace(hour=0, minute=0, second=0, microsecond=0)
+    since = sunday_local.astimezone(timezone.utc).isoformat()
     counts = [0, 0, 0, 0, 0, 0, 0]
     queries = [
         ("SELECT created_at FROM activity_logs WHERE patient_id=? AND created_at>=?", (pid, since)),
@@ -171,7 +177,11 @@ def weekly_rhythm(pid: str) -> dict:
         for r in db.q(sql, *params):
             try:
                 dt = datetime.fromisoformat(r["created_at"].replace("Z", "+00:00"))
-                counts[dt.weekday()] += 1
+                if dt.tzinfo is None:
+                    dt = dt.replace(tzinfo=timezone.utc)
+                local_dt = dt.astimezone(CAIRO_TZ)
+                if local_dt >= sunday_local:
+                    counts[(local_dt.weekday() + 1) % 7] += 1
             except Exception:
                 pass
     return {"days": counts, "total": sum(counts)}
@@ -430,6 +440,7 @@ DELETE_ORDER = [
     "DELETE FROM safety_flags WHERE patient_id=?", "DELETE FROM journal_entries WHERE patient_id=?", "DELETE FROM user_prefs WHERE patient_id=?",
     "DELETE FROM trusted_contacts WHERE patient_id=?", "DELETE FROM progress_reviews WHERE patient_id=?", "DELETE FROM activity_logs WHERE patient_id=?",
     "DELETE FROM talk_messages WHERE patient_id=?", "DELETE FROM companion WHERE patient_id=?", "DELETE FROM therapy_state WHERE patient_id=?",
+    "DELETE FROM monitoring_evaluations WHERE patient_id=?",
     "DELETE FROM therapy_messages WHERE session_id IN (SELECT id FROM therapy_sessions WHERE patient_id=?)",
     "DELETE FROM therapy_sessions WHERE patient_id=?", "DELETE FROM plans WHERE patient_id=?",
     "DELETE FROM assessment_replies WHERE assessment_id IN (SELECT id FROM assessments WHERE patient_id=?)",
@@ -589,7 +600,7 @@ def companion_view(patient: dict) -> dict:
     if not row:
         now = db.now()
         db.run(
-            "INSERT OR IGNORE INTO companion(patient_id, name, last_interaction, last_action, interactions_count, prefs_json, updated_at) VALUES(?,?,?,?,?,?,?)",
+            "INSERT INTO companion(patient_id, name, last_interaction, last_action, interactions_count, prefs_json, updated_at) VALUES(?,?,?,?,?,?,?) ON CONFLICT(patient_id) DO NOTHING",
             pid, "Pip", None, None, 0, "{}", now,
         )
         row = db.one("SELECT * FROM companion WHERE patient_id=?", pid)

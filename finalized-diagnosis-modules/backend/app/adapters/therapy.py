@@ -61,7 +61,18 @@ class FixtureTherapy:
             {"phase": "EXPLAIN_AGENDA", "title": "Agree today's focus", "task": "Agree what to work on together.", "intervention": "NONE"},
             {"phase": "WORK", "title": focus, "task": (plan_week or {}).get("summary", ""), "intervention": "NONE"},
             {"phase": "CLOSING", "title": "Agree a practice for the week", "task": "Settle one small practice.", "intervention": "NONE"}]}
-        return TherapyStart(ref=uuid.uuid4().hex, greeting=greeting, agenda=agenda)
+        reasoning = {
+            "stage": "session_start",
+            "mode": "fixture",
+            "phase": "check_in",
+            "session_control": "CONTINUE",
+            "next_action": f"Open Session {number} warmly and check in before introducing '{focus}'.",
+            "effective_goal": agenda["goal"],
+            "intervention_id": None,
+            "intervention_status": "none",
+            "events": [],
+        }
+        return TherapyStart(ref=uuid.uuid4().hex, greeting=greeting, agenda=agenda, reasoning=reasoning)
 
     def reply(self, ref, text, history) -> TherapyTurn:
         from .. import faults
@@ -74,21 +85,71 @@ class FixtureTherapy:
         homework = next((m["meta"]["homework"] for m in history if m.get("meta", {}).get("homework")), "one small step")
         from ..safety import is_crisis
         if is_crisis(text):
-            return TherapyTurn(state="awaiting_reply", phase="check_in" if n <= 1 else "agenda", session_control="CONTINUE",
-                               text="I’m really glad you told me. What you’re feeling matters, and you don’t have to carry it alone. Please reach out to someone now: Crisis Help is at the top of your screen, and you can call 123 or 16328. I’ve also let your clinician know. Are you safe right now?")
+            phase = "check_in" if n <= 1 else "agenda"
+            return TherapyTurn(
+                state="awaiting_reply",
+                phase=phase,
+                session_control="CONTINUE",
+                safety_triggered=True,
+                text="I’m really glad you told me. What you’re feeling matters, and you don’t have to carry it alone. Please reach out to someone now: Crisis Help is at the top of your screen, and you can call 123 or 16328. I’ve also let your clinician know. Are you safe right now?",
+                reasoning={
+                    "stage": "therapy_turn",
+                    "mode": "fixture",
+                    "phase": phase,
+                    "session_control": "CONTINUE",
+                    "intervention_id": None,
+                    "intervention_status": "paused",
+                    "safety_triggered": True,
+                    "next_action": "Crisis wording detected — acknowledge distress calmly, provide immediate emergency resources, and alert clinician.",
+                    "events": [{"event": "CRISIS_HELP_SHOWN", "turn": n}],
+                },
+            )
         snippet = text.strip().split(".")[0][:80]
         script = {
-            1: ("Thank you for telling me that. It sounds like it has not been easy. What stood out most for you this week?", "check_in", "CONTINUE", "NONE"),
-            2: (f"That helps me see where you are. Today I would suggest we spend our time on {focus.lower()}. Does that feel like the right focus for you?", "agenda", "CONTINUE", "NONE"),
-            3: (f"Good, let’s begin. Think of a recent moment that fits what you just said, “{snippet}”. What was going through your mind, and what did you feel?", "practice", "CONTINUE", "guided_exercise"),
-            4: ("Let’s look at that together. What evidence do you notice for that thought, and what might a kinder, more balanced view be?", "practice", "CONTINUE", "guided_exercise"),
-            5: (f"You did real work today. For this week, would you be willing to try this: {homework.lower()}?", "wrap_up", "WRAP_UP", "NONE"),
+            1: ("Thank you for telling me that. It sounds like it has not been easy. What stood out most for you this week?", "check_in", "CONTINUE", "NONE",
+                "Reflect what the patient shared during check-in and invite one concrete highlight from the week."),
+            2: (f"That helps me see where you are. Today I would suggest we spend our time on {focus.lower()}. Does that feel like the right focus for you?", "agenda", "CONTINUE", "NONE",
+                f"Transition from check-in to collaborative agenda setting around '{focus}'."),
+            3: (f"Good, let’s begin. Think of a recent moment that fits what you just said, “{snippet}”. What was going through your mind, and what did you feel?", "practice", "CONTINUE", "guided_exercise",
+                "Anchor therapeutic work in a concrete recent episode to identify thoughts and feelings."),
+            4: ("Let’s look at that together. What evidence do you notice for that thought, and what might a kinder, more balanced view be?", "practice", "CONTINUE", "guided_exercise",
+                "Guide cognitive restructuring by examining supporting evidence and exploring a balanced alternative."),
+            5: (f"You did real work today. For this week, would you be willing to try this: {homework.lower()}?", "wrap_up", "WRAP_UP", "NONE",
+                f"Begin wrapping up the session and confirm a concrete between-session practice: '{homework}'."),
         }
         if n in script:
-            reply, phase, ctl, itv = script[n]
-            return TherapyTurn(state="awaiting_reply", text=reply, phase=phase, session_control=ctl, intervention=itv)
-        return TherapyTurn(state="complete", text="Thank you for today. We will start next time with how the practice went. Take care of yourself until then.",
-                           phase="wrap_up", session_control="END_SESSION")
+            reply, phase, ctl, itv, next_action = script[n]
+            reasoning = {
+                "stage": "therapy_turn",
+                "mode": "fixture",
+                "phase": phase,
+                "session_control": ctl,
+                "intervention_id": itv if itv != "NONE" else None,
+                "intervention_status": "ongoing" if itv != "NONE" else "none",
+                "safety_triggered": False,
+                "next_action": next_action,
+                "effective_goal": f"Work on: {focus}",
+                "events": [{"event": "ACTIVE", "intervention": itv, "turn": n}] if itv != "NONE" else [],
+            }
+            return TherapyTurn(state="awaiting_reply", text=reply, phase=phase, session_control=ctl, intervention=itv, reasoning=reasoning)
+        return TherapyTurn(
+            state="complete",
+            text="Thank you for today. We will start next time with how the practice went. Take care of yourself until then.",
+            phase="wrap_up",
+            session_control="END_SESSION",
+            reasoning={
+                "stage": "therapy_turn",
+                "mode": "fixture",
+                "phase": "wrap_up",
+                "session_control": "END_SESSION",
+                "intervention_id": None,
+                "intervention_status": "completed",
+                "safety_triggered": False,
+                "next_action": "Conclude the session warmly and reinforce continuity into the next session.",
+                "effective_goal": f"Work on: {focus}",
+                "events": [],
+            },
+        )
 
     def finish(self, ref, record, history, number) -> TherapyFinish:
         meta = {}
@@ -154,12 +215,35 @@ class EngineTherapy:
         agenda = {"goal": plan.get("session_goal", ""), "objectives": [
             {"phase": o.get("phase", "WORK"), "title": o.get("title", ""), "task": o.get("task", ""), "intervention": o.get("intervention", "NONE")}
             for o in plan.get("session_objectives", [])]}
-        return TherapyStart(ref=ref, greeting=res["text"], agenda=agenda)
+        reasoning = {
+            "stage": "session_start",
+            "mode": "live",
+            "phase": "check_in",
+            "session_control": "CONTINUE",
+            "next_action": "Built individualized session plan from treatment plan and patient history.",
+            "effective_goal": agenda["goal"],
+            "planned_objectives": [o["title"] for o in agenda["objectives"] if o.get("title")],
+        }
+        return TherapyStart(ref=ref, greeting=res["text"], agenda=agenda, reasoning=reasoning)
 
     def reply(self, ref, text, history) -> TherapyTurn:
         session = self.sessions.get(ref)
         if session is None:
             raise EngineError("SESSION_LOST", "The live session is no longer in memory.")
+        prior_history = history[:-1] if history else []
+        dialogue_history = getattr(session, "dialogue_history", None)
+        if isinstance(dialogue_history, list) and len(prior_history) > len(dialogue_history):
+            for message in prior_history[len(dialogue_history):]:
+                speaker = message.get("speaker")
+                content = (message.get("text") or "").strip()
+                if not content:
+                    continue
+                if speaker == "clinician":
+                    dialogue_history.append({"role": "therapist", "content": f"[Clinician intervened]: {content}"})
+                elif speaker == "therapist":
+                    dialogue_history.append({"role": "therapist", "content": content})
+                else:
+                    dialogue_history.append({"role": "patient", "content": content})
         try:
             res = session.submit_reply(text)
         except Exception as exc:  # noqa: BLE001
@@ -170,7 +254,22 @@ class EngineTherapy:
         events = getattr(session, "session_state", {}).get("intervention_events", [])
         safety_triggered = any(e.get("event") == "CRISIS_HELP_SHOWN" and e.get("turn") == turn for e in events)
         phase = "wrap_up" if control in ("WRAP_UP", "END_SESSION") else "practice" if intervention != "NONE" else "check_in" if turn <= 1 else "agenda"
-        return TherapyTurn(state=res["state"], text=res["text"], phase=phase, session_control=control, intervention=intervention, safety_triggered=safety_triggered)
+        decision = res.get("decision") or {}
+        reasoning = {
+            "stage": "therapy_turn",
+            "mode": "live",
+            "phase": phase,
+            "session_control": control,
+            "next_action": decision.get("next_action") or "",
+            "intervention_id": decision.get("intervention_id"),
+            "intervention_status": decision.get("intervention_status") or "none",
+            "safety_triggered": safety_triggered,
+            "effective_goal": res.get("effective_goal") or "",
+            "events": res.get("events") or [],
+            "model_thinking": res.get("reasoning_trace") or "",
+        }
+        return TherapyTurn(state=res["state"], text=res["text"], phase=phase, session_control=control, intervention=intervention,
+                           safety_triggered=safety_triggered, reasoning=reasoning)
 
     def finish(self, ref, record, history, number) -> TherapyFinish:
         session = self.sessions.pop(ref, None)

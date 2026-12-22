@@ -138,6 +138,30 @@ def strip_think(content: Any) -> str:
     return re.sub(r"^.*?</think>", "", s, flags=re.DOTALL).strip()
 
 
+def _extract_think(res: Any) -> str:
+    """Extract raw reasoning/thinking content for clinician monitoring (never shown to patients)."""
+    parts: list[str] = []
+    add_kw = getattr(res, "additional_kwargs", {}) or {}
+    reasoning_content = add_kw.get("reasoning_content")
+    if isinstance(reasoning_content, str) and reasoning_content.strip():
+        parts.append(reasoning_content.strip())
+    content = getattr(res, "content", "")
+    if isinstance(content, list):
+        for block in content:
+            if isinstance(block, dict) and (
+                block.get("type") in ("thinking", "reasoning") or block.get("thought") is True
+            ):
+                thought_text = str(block.get("thinking") or block.get("reasoning") or block.get("text") or "").strip()
+                if thought_text:
+                    parts.append(thought_text)
+    raw = str(content or "")
+    for match in re.findall(r"<think>(.*?)</think>", raw, flags=re.DOTALL):
+        cleaned_match = match.strip()
+        if cleaned_match:
+            parts.append(cleaned_match)
+    return "\n\n".join(parts).strip()
+
+
 def _empty_content_note(res: Any) -> str:
     meta = getattr(res, "response_metadata", {}) or {}
     add_kw = getattr(res, "additional_kwargs", {}) or {}
@@ -170,6 +194,7 @@ def _invoke_nvidia_structured(
     *,
     role: str,
     use_json_schema: bool,
+    reasoning_out: Optional[list[str]] = None,
 ) -> tuple[BaseModel, bool]:
     """Invoke NVIDIA NIM structured output cleanly (json_schema first, json_object fallback, never guided_json)."""
     json_schema = schema.model_json_schema()
@@ -181,6 +206,10 @@ def _invoke_nvidia_structured(
                     "json_schema": {"name": schema.__name__, "schema": json_schema, "strict": False},
                 }
             ).invoke([SystemMessage(content=system_prompt), HumanMessage(content=user_prompt)])
+            if reasoning_out is not None:
+                trace = _extract_think(res)
+                if trace:
+                    reasoning_out.append(trace)
             if not strip_think(res.content).strip():
                 raise ValueError(f"Empty json_schema content ({_empty_content_note(res)})")
             return _parse_structured_json(res.content, schema), True
@@ -195,6 +224,10 @@ def _invoke_nvidia_structured(
     res = client.bind(response_format={"type": "json_object"}).invoke(
         [SystemMessage(content=system_prompt), HumanMessage(content=schema_user_prompt)]
     )
+    if reasoning_out is not None:
+        trace = _extract_think(res)
+        if trace:
+            reasoning_out.append(trace)
     if not strip_think(res.content).strip():
         raise ValueError(f"Empty json_object content ({_empty_content_note(res)})")
     return _parse_structured_json(res.content, schema), False
@@ -211,6 +244,7 @@ def call_structured(
     *,
     nvidia_model: str = NVIDIA_MODEL,
     gemma_model: str = GEMMA_MODEL,
+    reasoning_out: Optional[list[str]] = None,
 ) -> Any:
     client = _get_therapist_client(gemma_model) if role == "therapist" else _get_nvidia_client(role, nvidia_model)
     structured_runnable = client.with_structured_output(schema) if role == "therapist" else None
@@ -232,6 +266,7 @@ def call_structured(
                     active_user_prompt,
                     role=role,
                     use_json_schema=use_json_schema,
+                    reasoning_out=reasoning_out,
                 )
 
             if parsed is not None:
@@ -1619,6 +1654,10 @@ RETRIEVED CANDIDATES:
         snap_events_len = len(state["intervention_events"])
         snap_replans_len = len(state["replan_calls"])
 
+        reasoning_out: list[str] = []
+        turn_events: list[dict[str, Any]] = []
+        effective_goal = state.get("effective_session_goal") or state["plan"].session_goal
+
         try:
             state["turn"] += 1
             turn_no = state["turn"]
@@ -1631,8 +1670,10 @@ RETRIEVED CANDIDATES:
                 user_prompt=build_reasoning_prompt(state),
                 fallback=TherapyDecision(next_action="Follow up warmly and concretely on what the patient just shared."),
                 nvidia_model=self.reasoning_model,
+                reasoning_out=reasoning_out,
             )
             decision = apply_decision(state, decision)
+            turn_events = list(state["intervention_events"][snap_events_len:])
 
             if decision.session_control == "END_SESSION":
                 session_note = "SESSION ENDING (FINAL TURN) -> Give a warm 1-2 sentence closing statement and goodbye. Do NOT ask any questions."
@@ -1711,6 +1752,10 @@ RETRIEVED CANDIDATES:
             "session_control": decision.session_control,
             "intervention": decision.intervention_id or "NONE",
             "decision": decision.model_dump(),
+            "reasoning_trace": "\n\n".join(reasoning_out).strip(),
+            "events": turn_events,
+            "effective_goal": effective_goal,
+            "rolling_summary": state.get("summary") or "",
         }
 
     def finish(self) -> dict[str, Any]:

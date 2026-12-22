@@ -33,7 +33,7 @@ RULE_CHECKS = {
     "assessment message numbers run 1,2,3 with no gaps": "SELECT assessment_id FROM assessment_messages GROUP BY assessment_id HAVING max(seq)<>count(*) OR min(seq)<>1",
     "therapy message numbers run 1,2,3 with no gaps": "SELECT session_id FROM therapy_messages GROUP BY session_id HAVING max(seq)<>count(*) OR min(seq)<>1",
     "a completed assessment has a handoff and a completion time": "SELECT id FROM assessments WHERE state='complete' AND (handoff_json IS NULL OR completed_at IS NULL)",
-    "accepted_replies equals the saved patient messages": "SELECT a.id FROM assessments a WHERE a.accepted_replies <> (SELECT count(*) FROM assessment_messages m WHERE m.assessment_id=a.id AND m.speaker='patient')",
+    "accepted_replies equals the saved patient messages": "SELECT a.id FROM assessments a WHERE a.accepted_replies <> (SELECT count(*) FROM assessment_messages m WHERE m.assessment_id=a.id AND m.speaker='patient' AND m.kind <> 'clinician_chat')",
     "a completed therapy session has a summary and a completion time": "SELECT id FROM therapy_sessions WHERE state='complete' AND (summary_json IS NULL OR completed_at IS NULL)",
     "therapy session numbers are unique per patient": "SELECT patient_id FROM therapy_sessions GROUP BY patient_id, number HAVING count(*)>1",
     "check-in levels are within 0 to 100": "SELECT id FROM checkins WHERE level NOT BETWEEN 0 AND 100",

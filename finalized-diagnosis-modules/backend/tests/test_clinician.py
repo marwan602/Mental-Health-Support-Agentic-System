@@ -344,3 +344,211 @@ def test_next_steps_plan_parses_saves_ready_and_blocks_sessions(monkeypatch):
     row_empty = db.one("SELECT status, error FROM plans WHERE id=?", plan_id)
     assert row_empty["status"] == "failed"
     assert row_empty["error"] == "The plan had no weekly timeline or next-steps plan."
+
+
+def test_monitoring_overview_and_session_reasoning():
+    p = journey_patient(app, "Monitor Maya")
+    sid = run_session(p)["session_id"]
+    cl = clinician(app)
+    pid = p.user["id"]
+
+    overview = cl.get("/api/review/monitoring")
+    assert overview.status_code == 200
+    body = overview.json()
+    assert body["summary"]["total_patients"] >= 1
+    patient_entry = next(item for item in body["patients"] if item["id"] == pid)
+    labels = [s["label"] for s in patient_entry["sessions"]]
+    assert "Assessment" in labels
+    assert "Therapy Session 1" in labels
+
+    assessment_session = next(s for s in patient_entry["sessions"] if s["kind"] == "assessment")
+    therapy_session = next(s for s in patient_entry["sessions"] if s["kind"] == "therapy" and s["id"] == sid)
+
+    assessment_detail = cl.get(f"/api/review/monitoring/sessions/assessment/{assessment_session['id']}").json()
+    ai_assessment_msgs = [m for m in assessment_detail["messages"] if m["speaker"] == "interviewer"]
+    assert len(ai_assessment_msgs) >= 2
+    assert ai_assessment_msgs[0]["reasoning"]["stage"] == "opening"
+    assert ai_assessment_msgs[0]["reasoning"]["reason"]
+
+    therapy_detail = cl.get(f"/api/review/monitoring/sessions/therapy/{therapy_session['id']}").json()
+    ai_therapy_msgs = [m for m in therapy_detail["messages"] if m["speaker"] == "therapist"]
+    assert len(ai_therapy_msgs) >= 2
+    assert ai_therapy_msgs[0]["reasoning"]["stage"] == "session_start"
+    assert ai_therapy_msgs[1]["reasoning"]["next_action"]
+
+    # Patient-facing endpoints must never leak AI reasoning traces.
+    patient_assessment = p.get(f"/api/assessments/{assessment_session['id']}").json()
+    assert "reasoning" not in str(patient_assessment).lower()
+    patient_therapy = p.get(f"/api/therapy/sessions/{sid}").json()
+    assert "reasoning" not in str(patient_therapy).lower()
+
+
+def test_clinician_therapy_intervention_live_chat_and_release():
+    from conftest import settle_session
+    p = journey_patient(app, "Intervene Ian")
+    started = p.post("/api/therapy/sessions", headers=H).json()
+    sid = started["session_id"]
+    settle_session(p, sid, states=("awaiting_reply",))
+
+    cl = clinician(app)
+    # Sending a message before intervening must be rejected.
+    assert cl.post(
+        f"/api/review/monitoring/sessions/therapy/{sid}/message",
+        json={"text": "Hello"},
+        headers=H,
+    ).status_code in (400, 409, 422)
+
+    # Clinician intervenes and sends a direct message.
+    taken = cl.post(
+        f"/api/review/monitoring/sessions/therapy/{sid}/intervene",
+        json={"message": "Hi Ian, Dr. Wells stepping in directly."},
+        headers=H,
+    )
+    assert taken.status_code == 200
+    assert taken.json()["clinician_intervening"] is True
+
+    # Patient sees clinician takeover banner & message immediately.
+    patient_view = p.get(f"/api/therapy/sessions/{sid}").json()
+    assert patient_view["clinician_intervening"] is True
+    assert patient_view["intervening_clinician_name"]
+    assert patient_view["messages"][-1]["speaker"] == "clinician"
+    assert "stepping in directly" in patient_view["messages"][-1]["text"]
+
+    # While clinician is active, patient reply is saved directly without triggering AI.
+    replied = p.post(
+        f"/api/therapy/sessions/{sid}/replies",
+        json={"text": "Thank you doctor, I appreciate it.", "turn_id": "turn_int_1"},
+        headers=H,
+    )
+    assert replied.status_code == 202
+    assert replied.json()["state"] == "awaiting_reply"
+    assert replied.json()["messages"][-1]["speaker"] == "patient"
+
+    # Clinician sends follow-up message.
+    sent = cl.post(
+        f"/api/review/monitoring/sessions/therapy/{sid}/message",
+        json={"text": "Let us pause and make a quick safety plan together."},
+        headers=H,
+    )
+    assert sent.status_code == 200
+    assert sent.json()["messages"][-1]["speaker"] == "clinician"
+
+    # Hand session back to AI; patient reply should trigger AI therapist normally again.
+    released = cl.post(f"/api/review/monitoring/sessions/therapy/{sid}/release", headers=H)
+    assert released.status_code == 200
+    assert released.json()["clinician_intervening"] is False
+
+    resumed = p.post(
+        f"/api/therapy/sessions/{sid}/replies",
+        json={"text": "I feel a bit calmer now and want to continue.", "turn_id": "turn_after_rel"},
+        headers=H,
+    )
+    assert resumed.status_code == 202
+    after_ai = settle_session(p, sid, states=("awaiting_reply",))
+    assert after_ai["messages"][-1]["speaker"] == "therapist"
+
+
+def test_clinician_assessment_intervention_handles_severe_case_and_release():
+    p = new_patient(app, "Severe Sam")
+    started = p.post("/api/assessments", headers=H).json()
+    aid = started["assessment_id"]
+    cl = clinician(app)
+
+    taken = cl.post(
+        f"/api/review/monitoring/sessions/assessment/{aid}/intervene",
+        json={"message": "I'm a clinician joining live to check in on you."},
+        headers=H,
+    )
+    assert taken.status_code == 200
+    assert taken.json()["clinician_intervening"] is True
+
+    # Even crisis wording should be flagged (not blocked with OUT_OF_SCOPE_CONTENT) while clinician is talking directly.
+    replied = p.post(
+        f"/api/assessments/{aid}/replies",
+        json={"question_id": "clinician_chat", "text": "I feel like I want to die today.", "idempotency_key": "sev1"},
+        headers=H,
+    )
+    assert replied.status_code == 202
+    assert replied.json()["clinician_intervening"] is True
+    assert replied.json()["messages"][-1]["speaker"] == "patient"
+
+    overview = cl.get("/api/review/monitoring").json()
+    sam_entry = next(item for item in overview["patients"] if item["id"] == p.user["id"])
+    assert sam_entry["severity"] == "severe"
+    assert len(sam_entry["open_safety_flags"]) >= 1
+
+    released = cl.post(f"/api/review/monitoring/sessions/assessment/{aid}/release", headers=H)
+    assert released.status_code == 200
+    assert released.json()["clinician_intervening"] is False
+
+
+def test_monitoring_access_control():
+    p = new_patient(app, "Private Pete")
+    started = p.post("/api/assessments", headers=H).json()
+    aid = started["assessment_id"]
+
+    # Patients cannot access monitoring endpoints.
+    assert p.get("/api/review/monitoring").status_code == 403
+    assert p.get(f"/api/review/monitoring/sessions/assessment/{aid}").status_code == 403
+
+    # Unassigned clinician cannot view or intervene in another clinician's patient.
+    other_email = "other.monitor.clinician@hawen.demo"
+    if not db.one("SELECT 1 FROM users WHERE email=?", other_email):
+        db.run(
+            "INSERT INTO users(id, name, email, password_hash, role, age, created_at) VALUES(?,?,?,?,?,?,?)",
+            db.new_id(), "Other Clinician", other_email, security.hash_password(STRONG), "clinician", None, db.now(),
+        )
+    other_client = TestClient(app)
+    assert other_client.post("/api/auth/login", json={"email": other_email, "password": STRONG}, headers=H).status_code == 200
+    assert other_client.get(f"/api/review/monitoring/sessions/assessment/{aid}").status_code == 404
+    assert other_client.post(f"/api/review/monitoring/sessions/assessment/{aid}/intervene", json={"message": ""}, headers=H).status_code == 404
+
+
+def test_clinician_can_end_monitored_assessment_and_therapy_session():
+    from conftest import settle_session
+
+    cl = clinician(app)
+
+    # End an active therapy session from Model Monitoring.
+    therapy_patient = journey_patient(app, "End Therapy Tessa")
+    started_therapy = therapy_patient.post("/api/therapy/sessions", headers=H).json()
+    sid = started_therapy["session_id"]
+    settle_session(therapy_patient, sid, states=("awaiting_reply",))
+    assert cl.post(
+        f"/api/review/monitoring/sessions/therapy/{sid}/intervene",
+        json={"message": "Checking in before closing."},
+        headers=H,
+    ).status_code == 200
+
+    ended_therapy = cl.post(f"/api/review/monitoring/sessions/therapy/{sid}/end", headers=H)
+    assert ended_therapy.status_code == 200
+    assert ended_therapy.json()["state"] == "complete"
+    assert ended_therapy.json()["is_live"] is False
+    assert ended_therapy.json()["clinician_intervening"] is False
+
+    patient_therapy = therapy_patient.get(f"/api/therapy/sessions/{sid}").json()
+    assert patient_therapy["state"] == "complete"
+    assert "ended by your clinician" in (patient_therapy["summary"].get("note") or "")
+    assert cl.post(f"/api/review/monitoring/sessions/therapy/{sid}/end", headers=H).status_code == 409
+
+    # End an active assessment session from Model Monitoring.
+    assess_patient = new_patient(app, "End Assess Alex")
+    started_assess = assess_patient.post("/api/assessments", headers=H).json()
+    aid = started_assess["assessment_id"]
+    assert cl.post(
+        f"/api/review/monitoring/sessions/assessment/{aid}/intervene",
+        json={"message": "Ending intake early for direct follow-up."},
+        headers=H,
+    ).status_code == 200
+
+    ended_assess = cl.post(f"/api/review/monitoring/sessions/assessment/{aid}/end", headers=H)
+    assert ended_assess.status_code == 200
+    assert ended_assess.json()["state"] == "complete"
+    assert ended_assess.json()["is_live"] is False
+    assert ended_assess.json()["clinician_intervening"] is False
+
+    assess_row = db.one("SELECT state, end_reason, clinician_intervening FROM assessments WHERE id=?", aid)
+    assert assess_row["state"] == "complete"
+    assert assess_row["end_reason"] == "clinician_ended"
+    assert assess_row["clinician_intervening"] == 0
+    assert cl.post(f"/api/review/monitoring/sessions/assessment/{aid}/end", headers=H).status_code == 409

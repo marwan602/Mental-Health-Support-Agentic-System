@@ -5,6 +5,7 @@ from pathlib import Path
 
 _tmp = tempfile.mkdtemp(prefix="hawen-test-")
 os.environ["HAWEN_DATA"] = _tmp
+os.environ["DATABASE_URL"] = os.environ.get("HAWEN_TEST_DATABASE_URL", "")
 os.environ.setdefault("HAWEN_MODE", "fixture")
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 

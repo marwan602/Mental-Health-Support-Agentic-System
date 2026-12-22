@@ -9,7 +9,7 @@ from .harness.providers import GeminiNativeClient
 from .service import AssessmentService
 
 INTERVIEW_MODEL = "gemini-3.5-flash-lite"
-REVIEW_MODEL = "gemini-3.8-flash"
+REVIEW_MODEL = "gemini-3.5-flash-lite"
 BASE = "https://generativelanguage.googleapis.com/v1beta"
 PROVIDER = {"base_url": BASE, "api_key_env": "GEMINI_API_KEY", "api_style": "gemini_native"}
 

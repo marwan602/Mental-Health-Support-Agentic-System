@@ -164,3 +164,24 @@ def test_the_checker_really_detects_damage(tmp_path):
     assert "every plan comes from an existing assessment" in found
     assert "passwords are stored hashed, never as plain text" in found
     dst.close()
+
+
+def test_postgres_sql_translation_and_health_backend(client):
+    from app import db as app_db
+
+    # Question marks outside quotes become %s; inside quotes stay literal; % is doubled for psycopg2.
+    sql = "SELECT * FROM users WHERE email=? AND bio LIKE ? AND note='what? 100% ok' AND label='it''s ?%'"
+    translated = app_db._translate_sql(sql)
+    assert translated == "SELECT * FROM users WHERE email=%s AND bio LIKE %s AND note='what? 100%% ok' AND label='it''s ?%%'"
+
+    # URL normalization upgrades postgres:// and adds sslmode=require for remote hosts.
+    assert app_db._normalize_database_url("postgres://u:p@db.example.supabase.co:5432/postgres") == (
+        "postgresql://u:p@db.example.supabase.co:5432/postgres?sslmode=require"
+    )
+    assert app_db._normalize_database_url("postgresql://u:p@localhost:5432/haven") == (
+        "postgresql://u:p@localhost:5432/haven"
+    )
+
+    health = client.get("/api/health").json()
+    assert health["ok"] is True
+    assert health["database"] in ("sqlite", "postgres")

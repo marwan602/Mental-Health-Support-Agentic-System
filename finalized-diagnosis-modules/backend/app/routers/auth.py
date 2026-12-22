@@ -1,6 +1,5 @@
 """Authentication, crisis info, and upgraded /api/health preflight checks."""
 import re
-import sqlite3
 import time
 from collections import defaultdict, deque
 
@@ -65,7 +64,7 @@ def signup(body: Signup, response: Response):
             clinician = db.one("SELECT id FROM users WHERE role='clinician' ORDER BY created_at LIMIT 1")
             if clinician:
                 db.run("INSERT INTO assignments(patient_id, clinician_id) VALUES(?,?)", uid, clinician["id"])
-    except sqlite3.IntegrityError:
+    except db.IntegrityError:
         raise EngineError("EMAIL_TAKEN", "That email already has an account.")
     start_session(response, uid)
     db.audit(uid, "auth.signup")
@@ -139,6 +138,7 @@ def health():
     return {
         "ok": True,
         "ready": ready,
+        "database": config.DB_BACKEND,
         "modes": modes,
         "missing_keys": missing,
         "nice_index": nice,
