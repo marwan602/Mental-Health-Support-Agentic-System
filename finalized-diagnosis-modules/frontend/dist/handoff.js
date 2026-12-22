@@ -121,10 +121,12 @@ export function createHandoff(ui) {
       ? section('Recent activity', `<ol class="version-list">${recent.map(recentItem => `<li><strong>${escapeText(recentItem.text)}</strong> · ${formatDate(recentItem.at)}</li>`).join('')}</ol>`)
       : '';
     return head('Review queue', `Signed in as ${escapeText(getUser().name)}`) +
+      `<div class="stack" style="gap:1.25rem">` +
       flagCards +
       section('Pending reviews', rows) +
       recentCard +
-      `<div class="button-row">${link('All assigned patients', 'clinician-patients', true)}</div>`;
+      `<div class="button-row">${link('All assigned patients', 'clinician-patients', true)}</div>` +
+      `</div>`;
   }
 
   function clinicianPatientsPage() {
@@ -535,23 +537,73 @@ export function createHandoff(ui) {
     return `<svg viewBox="0 0 360 300" width="100%" style="max-width:380px" role="img" aria-label="Universal Profile Radar Chart">${gridRings}${spokeLines}${priorPolygon}${currentPolygon}${axisLabels}</svg>`;
   }
 
+  function formatTurns(val) {
+    if (val === null || val === undefined || Number.isNaN(Number(val))) return '—';
+    const num = Number(val);
+    const label = Number.isInteger(num) ? String(num) : num.toFixed(1).replace(/\.0$/, '');
+    return `${label} ${Math.abs(num) === 1 ? 'turn' : 'turns'}`;
+  }
+
+  function formatTurnsDeltaPill(delta) {
+    if (delta === null || delta === undefined || Number.isNaN(Number(delta))) return '';
+    const num = Number(delta);
+    const absLabel = Number.isInteger(num) ? String(Math.abs(num)) : Math.abs(num).toFixed(1).replace(/\.0$/, '');
+    const sign = num > 0 ? '+' : num < 0 ? '−' : '';
+    const unit = Math.abs(num) === 1 ? 'turn' : 'turns';
+    const cls = num > 0 ? 'up' : num < 0 ? 'down' : 'flat';
+    return `<span class="mon-delta ${cls}">${sign}${absLabel} ${unit}</span>`;
+  }
+
   function renderTrendSparkSvg(trendItems) {
-    if (!trendItems || !trendItems.length) return '';
-    const width = 140;
-    const height = 56;
-    const paddingX = 14;
-    const paddingY = 10;
-    const pointCount = trendItems.length;
-    const points = trendItems.map((trendPoint, index) => {
-      const pointX = pointCount === 1 ? width / 2 : paddingX + (index / (pointCount - 1)) * (width - paddingX * 2);
-      const clampedScore = Math.max(1, Math.min(5, trendPoint.avg_score || 3));
-      const pointY = height - paddingY - ((clampedScore - 1) / 4) * (height - paddingY * 2);
-      return [pointX, pointY, trendPoint.week_label];
+    const items = Array.isArray(trendItems) && trendItems.length === 4
+      ? trendItems
+      : [1, 2, 3, 4].map(i => ({ week_key: '', week_label: `W${i}`, avg_score: null, included_scales: [], session_count: 0 }));
+    const width = 200;
+    const height = 74;
+    const padLeft = 22;
+    const padRight = 22;
+    const padTop = 18;
+    const padBottom = 18;
+    const plotW = width - padLeft - padRight;
+    const plotH = height - padTop - padBottom;
+    const baselineY = height - padBottom;
+
+    const slots = items.map((item, idx) => {
+      const x = padLeft + (idx / 3) * plotW;
+      const hasScore = item.avg_score !== null && item.avg_score !== undefined && !Number.isNaN(Number(item.avg_score));
+      const clamped = hasScore ? Math.max(1, Math.min(5, Number(item.avg_score))) : null;
+      const y = hasScore ? (baselineY - ((clamped - 1) / 4) * plotH) : baselineY;
+      return { ...item, idx, x, y, hasScore, score: clamped };
     });
-    const pathData = points.map(([pointX, pointY], index) => `${index === 0 ? 'M' : 'L'}${pointX.toFixed(1)},${pointY.toFixed(1)}`).join(' ');
-    return `<svg viewBox="0 0 ${width} ${height}" width="140" height="56" aria-label="4-week trend">
-      <path d="${pathData}" fill="none" stroke="#4A6355" stroke-width="2" stroke-linecap="round"/>
-      ${points.map(([pointX, pointY, weekLabel]) => `<circle cx="${pointX.toFixed(1)}" cy="${pointY.toFixed(1)}" r="3" fill="#4A6355"/><text x="${pointX.toFixed(1)}" y="${height - 1}" text-anchor="middle" fill="#4B5650" font-size="9">${escapeText(weekLabel)}</text>`).join('')}
+
+    const populated = slots.filter(s => s.hasScore);
+    const segments = [];
+    for (let i = 1; i < populated.length; i += 1) {
+      const prev = populated[i - 1];
+      const curr = populated[i];
+      const skipped = (curr.idx - prev.idx) > 1;
+      segments.push(
+        `<line x1="${prev.x.toFixed(1)}" y1="${prev.y.toFixed(1)}" x2="${curr.x.toFixed(1)}" y2="${curr.y.toFixed(1)}" stroke="#4A6355" stroke-width="${skipped ? '1.5' : '2'}" ${skipped ? 'stroke-dasharray="3 3" stroke-opacity="0.65"' : ''} stroke-linecap="round"/>`
+      );
+    }
+
+    const nodes = slots.map(s => {
+      const labelHtml = `<text x="${s.x.toFixed(1)}" y="${height - 3}" text-anchor="middle" fill="#4B5650" font-size="9.5" font-weight="500">${escapeText(s.week_label || `W${s.idx + 1}`)}</text>`;
+      if (!s.hasScore) {
+        const emptyTip = s.week_key ? `Week of ${s.week_key}: No evaluated sessions` : 'No evaluated sessions';
+        return `<g><title>${escapeText(emptyTip)}</title><line x1="${s.x.toFixed(1)}" y1="${(baselineY - 2).toFixed(1)}" x2="${s.x.toFixed(1)}" y2="${(baselineY + 2).toFixed(1)}" stroke="#8FA197" stroke-width="1.2" opacity="0.65"/><circle cx="${s.x.toFixed(1)}" cy="${baselineY.toFixed(1)}" r="2" fill="#B5C4BC"/>${labelHtml}</g>`;
+      }
+      const scalesTxt = Array.isArray(s.included_scales) && s.included_scales.length ? s.included_scales.join(', ') : 'Intervention scales';
+      const tip = `${s.week_key ? `Week of ${s.week_key} · ` : ''}Intervention avg ${s.score.toFixed(2)} / 5.0 · ${scalesTxt} · ${s.session_count || 0} session${s.session_count === 1 ? '' : 's'}`;
+      const valY = Math.max(10, s.y - 7);
+      return `<g><title>${escapeText(tip)}</title><circle cx="${s.x.toFixed(1)}" cy="${s.y.toFixed(1)}" r="3.6" fill="#4A6355" stroke="#F9F8F4" stroke-width="1.2"/><text x="${s.x.toFixed(1)}" y="${valY.toFixed(1)}" text-anchor="middle" fill="#2E3F35" font-size="9.5" font-weight="600">${s.score.toFixed(1)}</text>${labelHtml}</g>`;
+    }).join('');
+
+    return `<svg viewBox="0 0 ${width} ${height}" width="100%" style="max-width:210px;height:74px;display:block" role="img" aria-label="4-week intervention trend">
+      <line x1="${padLeft}" y1="${baselineY.toFixed(1)}" x2="${width - padRight}" y2="${baselineY.toFixed(1)}" stroke="#C8D4CD" stroke-width="1"/>
+      <line x1="${padLeft}" y1="${(padTop + plotH / 2).toFixed(1)}" x2="${width - padRight}" y2="${(padTop + plotH / 2).toFixed(1)}" stroke="#DCE5DF" stroke-width="0.75" stroke-dasharray="2 3"/>
+      ${segments.join('')}
+      ${nodes}
     </svg>`;
   }
 
@@ -564,10 +616,9 @@ export function createHandoff(ui) {
       if (rubricMonitoringData?.batch_running && location.hash.startsWith('#clinician-monitoring') && activeMonitoringView === 'rubrics') {
         rubricPollTimer = setTimeout(async () => {
           if (location.hash.startsWith('#clinician-monitoring') && activeMonitoringView === 'rubrics') {
-            await api('/api/clinician/model-monitoring/poll', { method: 'POST' }).catch(() => {});
             await loadRubricMonitoring();
           }
-        }, 5000);
+        }, 4000);
       }
     } catch (error) {
       announce(error.message);
@@ -606,17 +657,14 @@ export function createHandoff(ui) {
             <small>${hasPriorWeek ? 'Gemini 3.5 Flash-Lite · Weekly batch' : 'Baseline week · Comparison starts next week'}</small>
           </div>
           <div class="mon-band-cell">
-            <p class="eyebrow-caps">Modality Adherence</p>
-            <div class="mon-big-row"><strong class="mon-big">${monitoring.adherence_avg ?? '—'}%</strong>${hasPriorWeek ? formatDeltaPill(monitoring.adherence_delta, '', true) : ''}</div>
+            <p class="eyebrow-caps">Avg Session Length</p>
+            <div class="mon-big-row"><strong class="mon-big">${escapeText(formatTurns(monitoring.avg_session_turns))}</strong>${hasPriorWeek ? formatTurnsDeltaPill(monitoring.avg_session_turns_delta) : ''}</div>
             <small>Last run ${escapeText(monitoring.last_run_label || 'Today')} · Next run ${escapeText(monitoring.next_run_label || 'Sun')}</small>
           </div>
-          <div class="mon-band-cell mon-trend-cell">
-            <div>
-              <p class="eyebrow-caps">4-Week Trend</p>
-              <div class="mon-big-row"><strong class="mon-big">${sessionCounts.total || 0}</strong></div>
-              <small>${sessionCounts.total || 0} session${sessionCounts.total === 1 ? '' : 's'} this wk · ${sessionCounts.cbt_ba || 0} CBT/BA · ${sessionCounts.ipt || 0} IPT</small>
-            </div>
+          <div class="mon-band-cell mon-trend-cell" style="flex-direction:column;align-items:flex-start;gap:.35rem">
+            <p class="eyebrow-caps" style="margin:0">4-Week Trend</p>
             ${renderTrendSparkSvg(monitoring.weekly_trend)}
+            <small>${sessionCounts.total || 0} session${sessionCounts.total === 1 ? '' : 's'} this wk · ${sessionCounts.cbt_ba || 0} CBT/BA · ${sessionCounts.ipt || 0} IPT</small>
           </div>
         </div>`
       : `<div class="mon-band mon-band-empty">
@@ -626,8 +674,8 @@ export function createHandoff(ui) {
           </div>
           <div class="mon-empty-stats">
             <div><strong>0</strong><small>sessions</small></div>
-            <div><strong>—</strong><small>Adherence</small></div>
-            <div><strong>Weekly</strong><small>Sunday Cairo</small></div>
+            <div><strong>—</strong><small>Avg length</small></div>
+            <div>${renderTrendSparkSvg(monitoring.weekly_trend)}<small>4-week trend</small></div>
           </div>
         </div>`;
 
@@ -649,7 +697,7 @@ export function createHandoff(ui) {
 
     const sessionsTableHtml = evaluatedSessions.length
       ? `<table class="mon-table">
-          <thead><tr><th>Session</th><th>Modality</th><th>Universal</th><th>Modality Scores</th><th>Date</th><th></th></tr></thead>
+          <thead><tr><th>Session</th><th>Modality</th><th>Universal</th><th>Modality Scores</th><th>Length</th><th>Date</th><th></th></tr></thead>
           <tbody>
             ${evaluatedSessions.map(sessionRow => {
               const modalityScoreText = Object.entries(sessionRow.modality_scores || {})
@@ -660,6 +708,7 @@ export function createHandoff(ui) {
                 <td><span class="mon-mod-tag">${escapeText(sessionRow.modality)}</span></td>
                 <td>${Number(sessionRow.universal_avg).toFixed(1)} / 5 ${hasPriorWeek ? formatDeltaPill(sessionRow.universal_delta) : ''}</td>
                 <td>${escapeText(modalityScoreText)}</td>
+                <td>${escapeText(formatTurns(sessionRow.turn_count))}</td>
                 <td>${formatDate(sessionRow.date)}</td>
                 <td style="text-align:right"><button type="button" class="mon-inspect-btn" data-handoff="inspect-eval" data-id="${escapeText(sessionRow.session_id)}">Inspect →</button></td>
               </tr>`;
@@ -675,7 +724,7 @@ export function createHandoff(ui) {
               <h2>${escapeText(rubricInspectEvaluation.patient_name)} · Session ${escapeText(rubricInspectEvaluation.session_number)}</h2>
               <button type="button" class="button secondary" data-handoff="close-inspect">Close</button>
             </div>
-            <p class="mon-sub">Modality: <strong>${escapeText(rubricInspectEvaluation.modality)}</strong> · Adherence: <strong>${escapeText(rubricInspectEvaluation.adherence_pct)}%</strong> · Week: ${escapeText(rubricInspectEvaluation.week_key)}</p>
+            <p class="mon-sub">Modality: <strong>${escapeText(rubricInspectEvaluation.modality)}</strong> · Length: <strong>${escapeText(formatTurns(rubricInspectEvaluation.turn_count))}</strong> · Week: ${escapeText(rubricInspectEvaluation.week_key)}</p>
             <div style="margin-top:1rem">
               ${Object.entries(rubricInspectEvaluation.scores || {}).map(([scaleName, normalizedScore]) => {
                 const scaleDetail = rubricInspectEvaluation.details?.[scaleName] || null;
@@ -697,7 +746,7 @@ export function createHandoff(ui) {
                       ${items.map(item => `<div class="mon-evidence-row${item.excluded ? ' excluded' : ''}">
                         <div class="mon-evidence-head">
                           <span>${escapeText(item.item || 'Item')}</span>
-                          <span>${item.score !== null && item.score !== undefined ? escapeText(item.score) : '—'}${item.flag ? ` · ${escapeText(item.flag)}` : ''}</span>
+                          <span>${item.score !== null && item.score !== undefined ? escapeText(item.score) : '—'}${item.reversed && item.raw_score !== undefined ? ` (R, raw ${escapeText(item.raw_score)})` : ''}${item.flag ? ` · ${escapeText(item.flag)}` : ''}</span>
                         </div>
                         ${item.evidence ? `<div class="mon-evidence-quote">“${escapeText(item.evidence)}”</div>` : ''}
                         ${item.rationale ? `<p>${escapeText(item.rationale)}</p>` : ''}
@@ -714,14 +763,14 @@ export function createHandoff(ui) {
     return `<div class="mon-header">
         <div>
           <h2 style="margin:0;font-size:1.45rem">Clinical Rubric Evaluation</h2>
-          <p class="mon-sub">Weekly batched Gemini 3.5 Flash-Lite verbatim rubric evaluations · Anchored Sunday 00:00 Cairo.</p>
+          <p class="mon-sub">Weekly batched Gemini 3.5 Flash-Lite</p>
         </div>
         <div class="mon-controls">
           <div class="mon-seg" role="tablist" aria-label="Modality filter">
             ${[['all', 'All'], ['cbt_ba', 'CBT / BA'], ['ipt', 'IPT']].map(([filterKey, filterLabel]) =>
               `<button type="button" class="mon-seg-btn${rubricModalityFilter === filterKey ? ' active' : ''}" data-handoff="mon-filter" data-val="${filterKey}">${filterLabel}</button>`).join('')}
           </div>
-          <button type="button" class="button secondary" data-handoff="run-batch"${monitoring.batch_running ? ' disabled' : ''}>${monitoring.batch_running ? 'Batch running…' : '↻ Run batch now'}</button>
+          <button type="button" class="button secondary" data-handoff="run-batch"${monitoring.batch_running ? ' disabled' : ''}>${monitoring.batch_running ? 'Evaluating sessions…' : '↻ Run batch now'}</button>
         </div>
       </div>
       ${errorBannerHtml}

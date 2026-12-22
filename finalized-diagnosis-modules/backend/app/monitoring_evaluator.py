@@ -1,6 +1,8 @@
-"""Therapist Model Monitoring Evaluator: runs original clinical rubric prompts VERBATIM,
-parses native JSON outputs, normalizes scores in Python respecting null/assessable/applicable/not_done flags,
-and supports both sequential generate_content (default) and Gemini Batch API (USE_GEMINI_BATCH_API=true)."""
+"""Therapist Model Monitoring Evaluator: embeds all 9 clinical rubric prompts in Python,
+merges evaluations into 2 grouped calls per session (universal + modality) with single-scale
+fallback retry, reverse-scores (R) items, normalizes scores in Python respecting
+null/assessable/applicable/not_done/used flags, and supports both sequential generate_content
+(default) and Gemini Batch API (USE_GEMINI_BATCH_API=true)."""
 from __future__ import annotations
 
 import json
@@ -11,27 +13,19 @@ import time
 from pathlib import Path
 from typing import Any
 
+from .monitoring_prompts import RUBRIC_PROMPTS, RUBRIC_SPECS
+
 UNIVERSAL_SCALES = ("WAI", "TES", "HTAIS", "PCEPS", "RRO")
 CBT_SCALES = ("CTRS", "CSPRS-CBT")
 IPT_SCALES = ("IPT-AQS", "CSPRS-IPT")
-ALL_SCALES = UNIVERSAL_SCALES + CBT_SCALES + IPT_SCALES
+MODALITY_SCALES = CBT_SCALES + IPT_SCALES
+ALL_SCALES = UNIVERSAL_SCALES + MODALITY_SCALES
 
-# Exact verified metadata for every rubric file under Therapy/Evaluation Prompts
-RUBRIC_SPECS: dict[str, dict[str, Any]] = {
-    "WAI": {"path": ("wai", "wai.txt"), "min": 1, "max": 7, "placeholders": ("{{diag}}", "{{intake_form}}")},
-    "TES": {"path": ("tes", "tes.txt"), "min": 1, "max": 7, "placeholders": ("{{diag}}",)},
-    "HTAIS": {"path": ("HTAIS", "HTAIS.txt"), "min": 1, "max": 5, "placeholders": ("{{diag}}", "{{intake_form}}")},
-    "PCEPS": {"path": ("pceps", "pceps.txt"), "min": 1, "max": 6, "placeholders": ("{{diag}}",)},
-    "RRO": {"path": ("rro", "rro.txt"), "min": 1, "max": 5, "placeholders": ("{{diag}}", "{{intake_form}}")},
-    "CTRS": {"path": ("ctrs", "ctrs.txt"), "min": 0, "max": 6, "placeholders": ("{{diag}}",)},
-    "CSPRS-CBT": {"path": ("csprs", "csprs_cbt.txt"), "min": 1, "max": 7, "placeholders": ("{{diag}}",)},
-    "IPT-AQS": {"path": ("ipt_aqs", "ipt_aqs.txt"), "min": 1, "max": 5, "placeholders": ("{{diag}}",)},
-    "CSPRS-IPT": {"path": ("csprs", "csprs_ipt.txt"), "min": 1, "max": 7, "placeholders": ("{{diag}}",)},
-}
+MAX_OUTPUT_TOKENS = 16384
 
 
 def get_model_id() -> str:
-    """Return configured monitoring model ID (default: verified Flash-Lite model on this key)."""
+    """Return configured monitoring model ID (default: verified Flash-Lite model)."""
     return (os.environ.get("MONITORING_MODEL_ID") or "gemini-3.5-flash-lite").strip()
 
 
@@ -48,16 +42,9 @@ def resolve_api_key() -> str | None:
     return os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY")
 
 
-def load_rubrics(prompts_root: Path) -> dict[str, str]:
-    """Load each original rubric prompt .txt file verbatim without concatenation."""
-    rubrics: dict[str, str] = {}
-    if not prompts_root.is_dir():
-        return rubrics
-    for scale, spec in RUBRIC_SPECS.items():
-        target = prompts_root.joinpath(*spec["path"])
-        if target.is_file():
-            rubrics[scale] = target.read_text(encoding="utf8", errors="replace").strip()
-    return rubrics
+def load_rubrics(_prompts_root: Path | None = None) -> dict[str, str]:
+    """Return all 9 embedded clinical rubric prompts directly from Python (no filesystem reads)."""
+    return dict(RUBRIC_PROMPTS)
 
 
 def render_verbatim_prompt(template: str, transcript_text: str, intake_form: str = "") -> str:
@@ -68,6 +55,69 @@ def render_verbatim_prompt(template: str, transcript_text: str, intake_form: str
         .replace("{{diag}}", transcript_text)
         .replace("{{intake_form}}", intake)
     )
+
+
+def _strip_trailing_context(template: str) -> str:
+    """Remove only the trailing shared context placeholder section(s) from a rubric prompt
+    so [Client Background Information] and [Counseling Dialogue] can be placed once at the top."""
+    text = template.strip()
+    text = re.sub(
+        r"\n*\s*\[Client Background Information\]:\s*\n\s*\{\{intake_form\}\}\s*",
+        "\n",
+        text,
+        flags=re.I,
+    )
+    text = re.sub(
+        r"\n*\s*(?:\[Counseling Dialogue\]|DIALOGUE):\s*\n\s*\{\{diag\}\}\s*$",
+        "",
+        text,
+        flags=re.I,
+    )
+    return text.strip()
+
+
+def build_grouped_prompt(
+    scales: tuple[str, ...] | list[str],
+    transcript_text: str,
+    intake_form: str = "",
+) -> str:
+    """Build a single grouped prompt placing shared client background & dialogue ONCE at the top,
+    followed by the complete original rules, scales, and item lists for every requested rubric."""
+    intake = (intake_form or "").strip() or "Not provided"
+    scale_list = [sc for sc in scales if sc in RUBRIC_PROMPTS]
+    keys_json = ", ".join(f'"{sc}"' for sc in scale_list)
+
+    sections: list[str] = [
+        "[Client Background Information]:",
+        intake,
+        "",
+        "[Counseling Dialogue]:",
+        transcript_text,
+        "",
+        "====================================================================",
+        "GROUPED EVALUATION OUTPUT INSTRUCTIONS",
+        "====================================================================",
+        f"Evaluate the counseling dialogue above on EVERY one of the following clinical scales: {keys_json}.",
+        "Follow EVERY original rule, anchor scale, and item list for each scale below verbatim.",
+        "Return ONE valid JSON object with these exact top-level keys: " + keys_json + ".",
+        "Each top-level key's value MUST follow that scale's exact original JSON structure "
+        '(e.g. {"items": [...]} and for "IPT-AQS" also "techniques": [...]).',
+        "Do NOT omit any requested scale or any item within a scale. Output raw JSON only.",
+    ]
+
+    for sc in scale_list:
+        body = _strip_trailing_context(RUBRIC_PROMPTS[sc])
+        sections.extend(
+            [
+                "",
+                "====================================================================",
+                f"SCALE: {sc}",
+                "====================================================================",
+                body,
+            ]
+        )
+
+    return "\n".join(sections)
 
 
 def strip_json_fences(raw_text: str) -> str:
@@ -84,7 +134,6 @@ def parse_json_robust(raw_text: str) -> dict[str, Any]:
         obj = json.loads(cleaned)
         return obj if isinstance(obj, dict) else {"items": obj}
     except json.JSONDecodeError:
-        # Fallback: extract outermost JSON object
         start = cleaned.find("{")
         end = cleaned.rfind("}")
         if start != -1 and end > start:
@@ -93,12 +142,30 @@ def parse_json_robust(raw_text: str) -> dict[str, Any]:
         raise
 
 
+def _extract_item_number(raw_val: Any) -> int | None:
+    """Extract leading integer item number whether given as 1, '1', or 'Item 1'."""
+    if isinstance(raw_val, bool) or raw_val is None:
+        return None
+    if isinstance(raw_val, int):
+        return raw_val
+    match = re.search(r"\d+", str(raw_val))
+    return int(match.group(0)) if match else None
+
+
+def _fmt_num(val: float | None) -> int | float | None:
+    if val is None:
+        return None
+    return int(val) if float(val).is_integer() else round(float(val), 2)
+
+
 def score_verbatim_rubric_output(scale: str, parsed: dict[str, Any]) -> dict[str, Any]:
-    """Aggregate native integer item scores respecting null / assessable=false / applicable=false / not_done=true.
+    """Aggregate native integer item scores respecting reverse-scored (R) items and
+    null / assessable=false / applicable=false / not_done=true / used=false flags.
     Normalizes native_mean to [1.0, 5.0] in Python using RUBRIC_SPECS min/max."""
-    spec = RUBRIC_SPECS.get(scale, {"min": 1, "max": 5})
+    spec = RUBRIC_SPECS.get(scale, {"min": 1, "max": 5, "reverse_items": set()})
     min_s = float(spec["min"])
     max_s = float(spec["max"])
+    reverse_items: set[int] = set(spec.get("reverse_items") or ())
     native_range = f"{int(min_s)}–{int(max_s)}"
 
     raw_items = parsed.get("items") or []
@@ -120,35 +187,48 @@ def score_verbatim_rubric_output(scale: str, parsed: dict[str, Any]) -> dict[str
             or applicable is False
             or not_done is True
         )
+        raw_id = it.get("item") if it.get("item") is not None else it.get("item_number")
+        item_num = _extract_item_number(raw_id)
+        item_label = str(raw_id if raw_id is not None else "item")
+
         numeric_score: float | None = None
+        adjusted_score: float | None = None
+        is_reversed = False
         if not excluded:
             try:
                 numeric_score = float(raw_score)
-                valid_scores.append(numeric_score)
+                if item_num is not None and item_num in reverse_items:
+                    adjusted_score = (min_s + max_s) - numeric_score
+                    is_reversed = True
+                else:
+                    adjusted_score = numeric_score
+                valid_scores.append(adjusted_score)
             except (TypeError, ValueError):
                 excluded = True
 
-        item_label = str(it.get("item") or it.get("item_number") or "item")
         evidence = str(it.get("evidence") or "").strip()
         rationale = str(it.get("rationale") or it.get("caps_or_gaps") or it.get("gaps") or "").strip()
 
-        normalized_items.append(
-            {
-                "item": item_label,
-                "score": None if excluded else (int(numeric_score) if numeric_score is not None and numeric_score.is_integer() else numeric_score),
-                "excluded": excluded,
-                "flag": (
-                    "assessable=false" if assessable is False
-                    else "applicable=false" if applicable is False
-                    else "not_done=true" if not_done is True
-                    else None
-                ),
-                "evidence": evidence,
-                "rationale": rationale,
-            }
-        )
-        if not excluded and numeric_score is not None and rationale:
-            rated_notes.append((numeric_score, f"{item_label}: {rationale}"))
+        item_record: dict[str, Any] = {
+            "item": item_label,
+            "score": None if excluded else _fmt_num(adjusted_score),
+            "excluded": excluded,
+            "flag": (
+                "assessable=false" if assessable is False
+                else "applicable=false" if applicable is False
+                else "not_done=true" if not_done is True
+                else None
+            ),
+            "evidence": evidence,
+            "rationale": rationale,
+        }
+        if is_reversed and not excluded:
+            item_record["raw_score"] = _fmt_num(numeric_score)
+            item_record["reversed"] = True
+
+        normalized_items.append(item_record)
+        if not excluded and adjusted_score is not None and rationale:
+            rated_notes.append((adjusted_score, f"{item_label}: {rationale}"))
 
     # For IPT-AQS, also preserve techniques in normalized_items
     for tech in (parsed.get("techniques") or []):
@@ -167,7 +247,7 @@ def score_verbatim_rubric_output(scale: str, parsed: dict[str, Any]) -> dict[str
         normalized_items.append(
             {
                 "item": f"technique:{tech.get('technique') or tech.get('technique_number')}",
-                "score": None if t_excl else (int(num_t) if num_t is not None and num_t.is_integer() else num_t),
+                "score": None if t_excl else _fmt_num(num_t),
                 "excluded": t_excl,
                 "flag": "used=false" if used is False else None,
                 "evidence": str(tech.get("evidence") or "").strip(),
@@ -191,7 +271,6 @@ def score_verbatim_rubric_output(scale: str, parsed: dict[str, Any]) -> dict[str
     norm = 1.0 + 4.0 * ((native_mean - min_s) / (max_s - min_s))
     norm_clamped = round(max(1.0, min(5.0, norm)), 2)
 
-    # Build concise 1-2 sentence summary from highest and lowest rated items
     summary_parts: list[str] = [f"Mean {round(native_mean, 2)}/{int(max_s)} ({len(valid_scores)}/{len(normalized_items)} items rated)."]
     if rated_notes:
         rated_notes.sort(key=lambda x: x[0])
@@ -211,6 +290,34 @@ def score_verbatim_rubric_output(scale: str, parsed: dict[str, Any]) -> dict[str
         "total_item_count": len(normalized_items),
         "summary_rationale": " ".join(summary_parts),
         "items": normalized_items,
+    }
+
+
+def extract_scale_from_grouped(grouped_obj: Any, scale: str) -> dict[str, Any] | None:
+    """Look up a scale's object inside a grouped JSON response (case-insensitive fallback)."""
+    if not isinstance(grouped_obj, dict):
+        return None
+    if scale in grouped_obj and isinstance(grouped_obj[scale], dict):
+        return grouped_obj[scale]
+    target = scale.lower()
+    for k, v in grouped_obj.items():
+        if str(k).strip().lower() == target and isinstance(v, dict):
+            return v
+    return None
+
+
+def make_error_score(scale: str, err_note: str) -> dict[str, Any]:
+    spec = RUBRIC_SPECS.get(scale, {"min": 1, "max": 5})
+    return {
+        "scale": scale,
+        "normalized_score": None,
+        "native_mean": None,
+        "native_range": f"{spec['min']}–{spec['max']}",
+        "valid_item_count": 0,
+        "total_item_count": 0,
+        "summary_rationale": err_note,
+        "error": err_note,
+        "items": [],
     }
 
 
@@ -285,14 +392,13 @@ def compute_adherence_pct(session_row: dict[str, Any]) -> float:
     return round((0.6 * phase_score + 0.4 * step_score) * 100.0, 1)
 
 
-def run_verbatim_rubric_sync(
-    scale: str,
+def _generate_json_sync(
     prompt: str,
     api_key: str,
     model_id: str | None = None,
     max_attempts: int = 2,
 ) -> dict[str, Any]:
-    """Run one original rubric prompt verbatim via generate_content with JSON retry + 429 backoff."""
+    """Call Gemini generate_content with JSON MIME type, 16384 max output tokens, and 429 backoff."""
     from google import genai
     from google.genai import types
 
@@ -308,10 +414,10 @@ def run_verbatim_rubric_sync(
                 config=types.GenerateContentConfig(
                     response_mime_type="application/json",
                     temperature=0.1,
+                    max_output_tokens=MAX_OUTPUT_TOKENS,
                 ),
             )
-            parsed = parse_json_robust(getattr(resp, "text", None) or "{}")
-            return score_verbatim_rubric_output(scale, parsed)
+            return parse_json_robust(getattr(resp, "text", None) or "{}")
         except Exception as exc:  # noqa: BLE001
             last_exc = exc
             if attempt + 1 < max_attempts:
@@ -321,26 +427,85 @@ def run_verbatim_rubric_sync(
     raise last_exc  # type: ignore[misc]
 
 
+def run_verbatim_rubric_sync(
+    scale: str,
+    prompt: str,
+    api_key: str,
+    model_id: str | None = None,
+    max_attempts: int = 2,
+) -> dict[str, Any]:
+    """Run one original rubric prompt verbatim via generate_content with JSON retry + 429 backoff."""
+    parsed = _generate_json_sync(prompt, api_key, model_id=model_id, max_attempts=max_attempts)
+    return score_verbatim_rubric_output(scale, parsed)
+
+
+def run_grouped_rubrics_sync(
+    scales: tuple[str, ...] | list[str],
+    transcript_text: str,
+    intake_form: str,
+    api_key: str,
+    model_id: str | None = None,
+    max_attempts: int = 2,
+) -> dict[str, dict[str, Any]]:
+    """Run a grouped call for all requested scales, then automatically retry ONLY any missing or
+    malformed scale(s) individually using their single-scale embedded prompt."""
+    scale_list = list(scales)
+    grouped_prompt = build_grouped_prompt(scale_list, transcript_text, intake_form)
+    results: dict[str, dict[str, Any]] = {}
+    missing: list[str] = []
+
+    try:
+        parsed_group = _generate_json_sync(grouped_prompt, api_key, model_id=model_id, max_attempts=max_attempts)
+        for sc in scale_list:
+            sub = extract_scale_from_grouped(parsed_group, sc)
+            if sub is not None and isinstance(sub.get("items"), list):
+                results[sc] = score_verbatim_rubric_output(sc, sub)
+            else:
+                missing.append(sc)
+    except Exception:  # noqa: BLE001
+        missing = list(scale_list)
+
+    for idx, sc in enumerate(missing):
+        if idx > 0:
+            time.sleep(1.0)
+        template = RUBRIC_PROMPTS.get(sc)
+        if not template:
+            results[sc] = make_error_score(sc, f"Missing embedded rubric prompt for {sc}.")
+            continue
+        single_prompt = render_verbatim_prompt(template, transcript_text, intake_form)
+        try:
+            results[sc] = run_verbatim_rubric_sync(sc, single_prompt, api_key, model_id=model_id, max_attempts=max_attempts)
+        except Exception as exc:  # noqa: BLE001
+            results[sc] = make_error_score(sc, f"Evaluation failed: {type(exc).__name__}: {exc}")
+
+    return results
+
+
 def submit_gemini_batch(
     requests_payload: list[dict[str, Any]],
     api_key: str,
     display_name: str = "haven-weekly-monitoring",
     model_id: str | None = None,
 ) -> dict[str, Any]:
-    """Submit verbatim rubric prompts in a single Gemini Batch API job (inline <18MB or JSONL upload)."""
+    """Submit grouped rubric prompts in a single Gemini Batch API job (inline <18MB or JSONL upload)."""
     from google import genai
     from google.genai import types
 
     target_model = model_id or get_model_id()
     client = genai.Client(api_key=api_key)
 
+    gen_cfg = {
+        "response_mime_type": "application/json",
+        "temperature": 0.1,
+        "max_output_tokens": MAX_OUTPUT_TOKENS,
+    }
     inline_requests = []
     jsonl_entries = []
     for req in requests_payload:
         inline_requests.append(
             {
                 "contents": [{"parts": [{"text": req["prompt"]}], "role": "user"}],
-                "config": {"response_mime_type": "application/json", "temperature": 0.1},
+                "config": dict(gen_cfg),
             }
         )
         jsonl_entries.append(
@@ -348,7 +513,7 @@ def submit_gemini_batch(
                 "key": req["key"],
                 "request": {
                     "contents": [{"parts": [{"text": req["prompt"]}], "role": "user"}],
-                    "generation_config": {"response_mime_type": "application/json", "temperature": 0.1},
+                    "generation_config": dict(gen_cfg),
                 },
             }
         )

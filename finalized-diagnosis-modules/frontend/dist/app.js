@@ -1,4 +1,11 @@
 import { api, uid } from './api.js';
+import {
+  getSelectedAvatar,
+  setSelectedAvatarId,
+  renderSessionPortraitCard,
+  syncTalkingAnimation,
+  stopTalkingAnimation,
+} from './avatars.js';
 import { createWorkspace } from './workspace.js';
 import { createJourney } from './journey.js';
 import { createHandoff } from './handoff.js';
@@ -572,6 +579,7 @@ function sessionPage() {
     return head('Therapy session', 'Loading session…');
   }
   const session = currentSession;
+  const avatar = getSelectedAvatar(currentUser);
   lastSessionSnapshot = getConversationSnapshot(session);
   if (session.state === 'preparing' || session.state === 'processing' || session.state === 'awaiting_reply' || session.clinician_intervening) {
     scheduleSessionPoll(sessionId);
@@ -585,7 +593,7 @@ function sessionPage() {
       </div>`;
     }
     return `<div class="bubble ${message.speaker === 'patient' ? 'user' : ''}">
-      <strong>${message.speaker === 'patient' ? 'You' : 'Haven'}</strong>
+      <strong>${message.speaker === 'patient' ? 'You' : escapeText(avatar.name)}</strong>
       <p>${escapeText(message.text)}</p>
     </div>`;
   }).join('');
@@ -622,12 +630,19 @@ function sessionPage() {
   return head(`Session ${session.number}`, session.agenda?.goal ? escapeText(session.agenda.goal) : 'AI-guided therapy session') +
     `<div class="columns">
       <section class="surface">${clinicianBanner}<div class="chat-history" aria-label="Therapy conversation">${exchange}</div>${controls}</section>
-      <aside class="surface stack">
-        <h2>Session focus</h2>
-        <p>${escapeText(session.agenda?.goal || 'Working through your session at your own pace.')}</p>
-        ${session.safety_triggered ? `<p class="note">Crisis support is available at any time. ${link('Crisis Help', 'crisis', true)}</p>` : ''}
-        ${session.state === 'awaiting_reply' ? action('End session', 'end-session', true) : ''}
-        ${link('Back to Therapy', 'sessions', true)}
+      <aside class="stack">
+        ${renderSessionPortraitCard(currentUser, {
+          contextKey: `session:${sessionId}`,
+          isThinking: session.state === 'preparing' || session.state === 'processing',
+          switcherOpen: Boolean(window.__havenAvatarSwitcherOpen),
+        })}
+        <section class="surface stack">
+          <h2>Session focus</h2>
+          <p>${escapeText(session.agenda?.goal || 'Working through your session at your own pace.')}</p>
+          ${session.safety_triggered ? `<p class="note">Crisis support is available at any time. ${link('Crisis Help', 'crisis', true)}</p>` : ''}
+          ${session.state === 'awaiting_reply' ? action('End session', 'end-session', true) : ''}
+          ${link('Back to Therapy', 'sessions', true)}
+        </section>
       </aside>
     </div>`;
 }
@@ -725,13 +740,68 @@ function render({ focus = false } = {}) {
   navigationElement.innerHTML = navigation.map(([path, label, name]) =>
     `<a href="#${path}"${currentTab === path ? ' aria-current="page"' : ''}>${icon(name)}${label}</a>`).join('');
 
+  const prevChat = route === lastRoute ? mainElement.querySelector('.chat-history') : null;
+  const prevChatState = prevChat
+    ? {
+        scrollTop: prevChat.scrollTop,
+        wasNearBottom: (prevChat.scrollHeight - prevChat.scrollTop - prevChat.clientHeight) < 48,
+        bubbleCount: prevChat.querySelectorAll('.bubble').length,
+      }
+    : null;
+
   mainElement.innerHTML = `<div class="${route === lastRoute ? '' : 'page-enter'}">${workspace.renderMessage}${pages[route]()}</div>`;
+
+  const nextChat = mainElement.querySelector('.chat-history');
+  if (nextChat) {
+    const nextBubbleCount = nextChat.querySelectorAll('.bubble').length;
+    if (!prevChatState || prevChatState.wasNearBottom || nextBubbleCount > prevChatState.bubbleCount) {
+      nextChat.scrollTop = nextChat.scrollHeight;
+    } else {
+      nextChat.scrollTop = prevChatState.scrollTop;
+    }
+  }
+  if (route === 'session' && currentSession) {
+    const tMsgs = (currentSession.messages || []).filter(m => m.speaker === 'therapist');
+    const lastT = tMsgs[tMsgs.length - 1];
+    syncTalkingAnimation({
+      contextKey: `session:${currentSession.session_id}`,
+      messageKey: lastT ? `${currentSession.session_id}:${tMsgs.length}:${lastT.text.slice(0, 32)}` : '',
+      messageText: lastT?.text || '',
+      isThinking: currentSession.state === 'preparing' || currentSession.state === 'processing',
+      user: currentUser,
+    });
+  } else if (route !== 'between') {
+    stopTalkingAnimation();
+    if (route !== lastRoute) window.__havenAvatarSwitcherOpen = false;
+  }
   if (focus && route !== lastRoute) {
     mainElement.focus({ preventScroll: true });
     window.scrollTo(0, 0);
   }
   lastRoute = route;
 }
+
+document.addEventListener('click', event => {
+  const pickBtn = event.target.closest('[data-avatar-pick]');
+  if (pickBtn) {
+    const nextAvatar = setSelectedAvatarId(currentUser, pickBtn.dataset.avatarPick);
+    window.__havenAvatarSwitcherOpen = false;
+    announce(`Therapist avatar set to ${nextAvatar.name}.`);
+    render();
+    return;
+  }
+  const toggleSwitchBtn = event.target.closest('[data-avatar-toggle-switch]');
+  if (toggleSwitchBtn) {
+    window.__havenAvatarSwitcherOpen = !window.__havenAvatarSwitcherOpen;
+    render();
+  }
+});
+
+mainElement.addEventListener('input', event => {
+  if (event.target.matches('[data-conversation="session"] input[name="reply"], [data-journey-form="talk"] input[name="text"]')) {
+    stopTalkingAnimation();
+  }
+});
 
 document.addEventListener('click', async event => {
   const actionElement = event.target.closest('[data-action]');

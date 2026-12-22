@@ -1,4 +1,5 @@
 import { api, formatDate } from './api.js';
+import { renderAvatarPickerGrid } from './avatars.js';
 
 const selfCareIcons = {
   mindfulness: '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 20h10m-5 0v-8m0 1C6 13 4 10 4 5c5 0 8 2 8 8Zm0-2c0-5 3-7 8-7 0 5-3 7-8 7Z"/></svg>',
@@ -590,6 +591,8 @@ export function createWorkspace(ui) {
               <p data-work-error role="alert" hidden></p>
               ${submit('Delete my account', 'secondary')}
             </form>`) : ''}
+          ${user.role === 'patient' ? section('Your therapist',
+            `<p>Pick whoever feels most comfortable to talk with — you can switch anytime.</p>${renderAvatarPickerGrid(user)}`) : ''}
         </div>
       </div>`;
   }

@@ -1,4 +1,5 @@
 import { api, formatDate } from './api.js';
+import { getSelectedAvatar, renderSessionPortraitCard, syncTalkingAnimation } from './avatars.js';
 
 const choices = ['Not at all', 'Only occasionally', 'Sometimes', 'Often', 'Most or all of the time'];
 
@@ -16,6 +17,7 @@ export function createJourney(ui) {
   let planTab = 'focus';
   let showAllWeeks = false;
   let preparationStep = 1;
+  let roadmapOffset = null;
 
   const field = (title, name, { type = 'text', value = '', attributes = '' } = {}) =>
     `<label class="field"><span>${title}</span><input name="${name}" type="${type}" value="${escapeText(value)}" ${attributes}></label>`;
@@ -246,17 +248,17 @@ export function createJourney(ui) {
           { label: `Sessions ${phaseTwoEnd + 1}–${totalSessions}`, focus: 'Consolidation & Staying Well', summary: 'Strengthening habits and planning for lasting steadiness.' },
         ];
 
-    // Parse start/end bounds for each phase so active phase and mini progress bar are computed dynamically
-    const phasesWithBounds = rawGroupedPhases.slice(0, 3).map((group, index) => {
+    // Parse start/end bounds for ALL phases so >12-session plans (4+ phases) are never truncated
+    const phasesWithBounds = rawGroupedPhases.map((group, index) => {
       const numbers = String(group.label || '').match(/\d+/g);
-      const start = numbers ? Number(numbers[0]) : (index === 0 ? 1 : index === 1 ? phaseOneEnd + 1 : phaseTwoEnd + 1);
-      const end = numbers && numbers[1] ? Number(numbers[1]) : (numbers ? Number(numbers[0]) : (index === 0 ? phaseOneEnd : index === 1 ? phaseTwoEnd : totalSessions));
+      const start = group.start != null ? Number(group.start) : (numbers ? Number(numbers[0]) : (index === 0 ? 1 : index === 1 ? phaseOneEnd + 1 : phaseTwoEnd + 1));
+      const end = group.end != null ? Number(group.end) : (numbers && numbers[1] ? Number(numbers[1]) : (numbers ? Number(numbers[0]) : (index === 0 ? phaseOneEnd : index === 1 ? phaseTwoEnd : totalSessions)));
       const span = Math.max(1, end - start + 1);
       const inPhaseDone = Math.max(0, Math.min(span, doneSessions - (start - 1)));
       const isDone = doneSessions >= end;
       const isCurrent = !isDone && doneSessions >= start - 1;
       const isNext = !isDone && !isCurrent && index > 0 && doneSessions < start - 1;
-      return { ...group, start, end, span, inPhaseDone, isDone, isCurrent, isNext };
+      return { ...group, phaseNumber: index + 1, start, end, span, inPhaseDone, isDone, isCurrent, isNext };
     });
     // Ensure at least one phase is marked current if not all sessions are done
     if (!phasesWithBounds.some(phase => phase.isCurrent) && doneSessions < totalSessions && phasesWithBounds.length) {
@@ -264,18 +266,45 @@ export function createJourney(ui) {
       firstUndone.isCurrent = true;
     }
 
+    const currentPhaseIdx = phasesWithBounds.findIndex(item => item.isCurrent);
+    const pageSize = 3;
+    const totalPages = Math.max(1, Math.ceil(phasesWithBounds.length / pageSize));
+    if (roadmapOffset === null) {
+      roadmapOffset = currentPhaseIdx >= 0 ? Math.floor(currentPhaseIdx / pageSize) : 0;
+    }
+    const pageIndex = Math.max(0, Math.min(totalPages - 1, roadmapOffset));
+    roadmapOffset = pageIndex;
+    const startIdx = pageIndex * pageSize;
+    const visiblePhases = phasesWithBounds.slice(startIdx, startIdx + pageSize);
+    const hasPrev = pageIndex > 0;
+    const hasNext = pageIndex < totalPages - 1;
+    const rangeLabel = visiblePhases.length === 1
+      ? `Phase ${startIdx + 1} of ${phasesWithBounds.length}`
+      : `Phases ${startIdx + 1}–${startIdx + visiblePhases.length} of ${phasesWithBounds.length}`;
+    const navHtml = totalPages > 1
+      ? `<div class="h-rm-nav" aria-label="Roadmap pages">
+          <button type="button" class="h-rm-nav-btn" data-journey="roadmap-prev" aria-label="Previous phases"${hasPrev ? '' : ' disabled'}>‹</button>
+          <span class="h-rm-nav-label">${rangeLabel}</span>
+          <button type="button" class="h-rm-nav-btn" data-journey="roadmap-next" aria-label="Next phases"${hasNext ? '' : ' disabled'}>›</button>
+        </div>`
+      : '';
+
     const roadmapHtml = `<section class="surface stack" style="margin-top:1.25rem;padding:1.75rem">
-      <div>
-        <h2>Session Roadmap</h2>
-        <p style="font-size:.9rem;margin-top:.2rem">Your ${totalSessions}-session journey, broken into ${phasesWithBounds.length} steady phases.</p>
+      <div class="h-rm-head">
+        <div>
+          <h2>Session Roadmap</h2>
+          <p style="font-size:.9rem;margin-top:.2rem">Your ${totalSessions}-session journey, broken into ${phasesWithBounds.length} steady phase${phasesWithBounds.length === 1 ? '' : 's'}.</p>
+        </div>
+        ${navHtml}
       </div>
-      <div class="h-roadmap">
-        ${phasesWithBounds.map((phase, index) => {
-          const statusLabel = phase.isDone ? 'Completed' : phase.isCurrent ? 'Current phase' : (index === phasesWithBounds.findIndex(item => item.isCurrent) + 1 ? 'Up next' : 'Ahead');
+      <div class="h-roadmap${hasPrev ? ' has-prev' : ''}${hasNext ? ' has-next' : ''}${visiblePhases.length === 1 ? ' is-single' : visiblePhases.length === 2 ? ' is-pair' : ''}"${totalPages === 1 && visiblePhases.length < 3 ? ` style="--rm-cols:${visiblePhases.length}"` : ''}>
+        ${visiblePhases.map(phase => {
+          const globalIdx = phase.phaseNumber - 1;
+          const statusLabel = phase.isDone ? 'Completed' : phase.isCurrent ? 'Current phase' : (currentPhaseIdx >= 0 && globalIdx === currentPhaseIdx + 1 ? 'Up next' : 'Ahead');
           const phasePercentage = Math.min(100, Math.round((phase.inPhaseDone / phase.span) * 100));
           return `<div class="h-rm-col">
             <div class="h-rm-node-wrap">
-              <span class="h-rm-node${phase.isCurrent || phase.isDone ? ' active' : ''}">${String(index + 1).padStart(2, '0')}</span>
+              <span class="h-rm-node${phase.isCurrent || phase.isDone ? ' active' : ''}">${String(phase.phaseNumber).padStart(2, '0')}</span>
             </div>
             <article class="h-rm-card${phase.isCurrent ? ' active' : ''}">
               <div class="h-rm-pills">
@@ -575,22 +604,44 @@ export function createJourney(ui) {
   }
 
   function betweenPage() {
-    if (!getUser()) return head('Between-session support', 'Sign in first.') + link('Sign in', 'signin');
+    const user = getUser();
+    if (!user) return head('Between-session support', 'Sign in first.') + link('Sign in', 'signin');
     if (!talkMessages) {
       ensure('talk', async () => { talkMessages = (await api('/api/talk')).messages || []; });
       return head('Between-session support', 'Loading…');
     }
+    const avatar = getSelectedAvatar(user);
     const exchange = talkMessages.map(message =>
-      `<div class="bubble ${message.speaker === 'patient' ? 'user' : ''}"><strong>${message.speaker === 'patient' ? 'You' : 'Haven'}</strong><p>${escapeText(message.text)}</p></div>`).join('');
+      `<div class="bubble ${message.speaker === 'patient' ? 'user' : ''}"><strong>${message.speaker === 'patient' ? 'You' : escapeText(avatar.name)}</strong><p>${escapeText(message.text)}</p></div>`).join('');
+    const tMsgs = talkMessages.filter(m => m.speaker !== 'patient');
+    const lastT = tMsgs[tMsgs.length - 1];
+    queueMicrotask(() => {
+      syncTalkingAnimation({
+        contextKey: 'talk',
+        messageKey: lastT ? `talk:${tMsgs.length}:${String(lastT.text || '').slice(0, 32)}` : '',
+        messageText: lastT?.text || '',
+        isThinking: false,
+        user,
+      });
+    });
     return head('Between-session support', 'A quick space to check in between planned sessions.') +
-      `<section class="surface stack">
-        <div class="chat-history">${exchange || '<p>Send a message to start.</p>'}</div>
-        <form class="composer" data-journey-form="talk">
-          <label><span>Your message</span><input name="text" type="text" maxlength="2000" required placeholder="What’s on your mind?"></label>
-          <button class="button" type="submit">Send</button>
-        </form>
-        ${errorBox}
-      </section>`;
+      `<div class="columns">
+        <section class="surface stack">
+          <div class="chat-history">${exchange || '<p>Send a message to start.</p>'}</div>
+          <form class="composer" data-journey-form="talk">
+            <label><span>Your message</span><input name="text" type="text" maxlength="2000" required placeholder="What’s on your mind?"></label>
+            <button class="button" type="submit">Send</button>
+          </form>
+          ${errorBox}
+        </section>
+        <aside class="stack">
+          ${renderSessionPortraitCard(user, {
+            contextKey: 'talk',
+            isThinking: false,
+            switcherOpen: Boolean(window.__havenAvatarSwitcherOpen),
+          })}
+        </aside>
+      </div>`;
   }
 
   function attach() {
@@ -641,6 +692,12 @@ export function createJourney(ui) {
         render();
       } else if (kind === 'toggle-weeks') {
         showAllWeeks = !showAllWeeks;
+        render();
+      } else if (kind === 'roadmap-prev') {
+        roadmapOffset = Math.max(0, (roadmapOffset || 0) - 1);
+        render();
+      } else if (kind === 'roadmap-next') {
+        roadmapOffset = (roadmapOffset || 0) + 1;
         render();
       }
     });
@@ -715,7 +772,7 @@ export function createJourney(ui) {
 
   return {
     attach,
-    reset() { planData = null; therapyOverview = null; progressData = null; talkMessages = null; coreAnswers = {}; planTab = 'focus'; showAllWeeks = false; preparationStep = 1; },
+    reset() { planData = null; therapyOverview = null; progressData = null; talkMessages = null; coreAnswers = {}; planTab = 'focus'; showAllWeeks = false; preparationStep = 1; roadmapOffset = null; },
     pages: {
       welcome: welcomePage,
       signin: signinPage,

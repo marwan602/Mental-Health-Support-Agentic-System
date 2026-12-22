@@ -113,6 +113,8 @@ CREATE TABLE IF NOT EXISTS monitoring_batches(
   week_key TEXT NOT NULL,
   batch_job_name TEXT,
   state TEXT NOT NULL,
+  trigger_type TEXT NOT NULL DEFAULT 'manual',
+  clinician_id TEXT,
   session_count INTEGER NOT NULL DEFAULT 0,
   request_keys_json TEXT,
   error TEXT,
@@ -260,6 +262,8 @@ CREATE TABLE IF NOT EXISTS public.monitoring_batches (
   week_key TEXT NOT NULL,
   batch_job_name TEXT,
   state TEXT NOT NULL,
+  trigger_type TEXT NOT NULL DEFAULT 'manual',
+  clinician_id TEXT,
   session_count INTEGER NOT NULL DEFAULT 0,
   request_keys_json TEXT,
   error TEXT,
@@ -471,6 +475,8 @@ def init() -> None:
                 cur.execute("ALTER TABLE public.therapy_sessions ADD COLUMN IF NOT EXISTS intervening_clinician_id TEXT")
                 cur.execute("ALTER TABLE public.therapy_sessions ADD COLUMN IF NOT EXISTS intervened_at TEXT")
                 cur.execute("ALTER TABLE public.companion ADD COLUMN IF NOT EXISTS prefs_json TEXT NOT NULL DEFAULT '{}'")
+                cur.execute("ALTER TABLE public.monitoring_batches ADD COLUMN IF NOT EXISTS trigger_type TEXT NOT NULL DEFAULT 'manual'")
+                cur.execute("ALTER TABLE public.monitoring_batches ADD COLUMN IF NOT EXISTS clinician_id TEXT")
         finally:
             pool.putconn(pg_conn)
         return
@@ -499,6 +505,11 @@ def init() -> None:
     ccols = {r["name"] for r in c.execute("PRAGMA table_info(companion)")}
     if "prefs_json" not in ccols:
         c.execute("ALTER TABLE companion ADD COLUMN prefs_json TEXT NOT NULL DEFAULT '{}'")
+    mbcols = {r["name"] for r in c.execute("PRAGMA table_info(monitoring_batches)")}
+    if "trigger_type" not in mbcols:
+        c.execute("ALTER TABLE monitoring_batches ADD COLUMN trigger_type TEXT NOT NULL DEFAULT 'manual'")
+    if "clinician_id" not in mbcols:
+        c.execute("ALTER TABLE monitoring_batches ADD COLUMN clinician_id TEXT")
 
 
 def _pg_exec(sql: str, args: tuple, fetch: str):

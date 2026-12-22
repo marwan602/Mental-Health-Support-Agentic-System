@@ -22,8 +22,8 @@ def _completed(patient_id: str) -> int:
     return sum(1 for row in rows if not (db.jload(row["summary_json"], {}) or {}).get("empty"))
 
 
-def _weeks(patient_id: str) -> list[dict]:
-    p = plan_service.latest(patient_id)
+def _weeks(patient_id: str, plan=None) -> list[dict]:
+    p = plan if plan is not None else plan_service.latest(patient_id)
     if not p or not p["raw_text"]:
         return []
     pv = plan_text.patient_view(plan_text.parse(p["raw_text"]))
@@ -37,16 +37,17 @@ def _weeks(patient_id: str) -> list[dict]:
     return []
 
 
-def total_sessions(patient_id: str) -> int:
-    weeks = _weeks(patient_id)
+def total_sessions(patient_id: str, plan=None) -> int:
+    weeks = _weeks(patient_id, plan=plan)
     return len(weeks) if weeks else 0
 
 
-def next_session(patient_id: str) -> dict:
-    number = _completed(patient_id) + 1
-    weeks = _weeks(patient_id)
-    week = weeks[number - 1] if number <= len(weeks) else None
-    p = plan_service.latest(patient_id)
+def next_session(patient_id: str, plan=None, completed: int | None = None, weeks: list[dict] | None = None) -> dict:
+    p = plan if plan is not None else plan_service.latest(patient_id)
+    comp = completed if completed is not None else _completed(patient_id)
+    number = comp + 1
+    wk_list = weeks if weeks is not None else _weeks(patient_id, plan=p)
+    week = wk_list[number - 1] if number <= len(wk_list) else None
     status = plan_service.api_status(p)
     active = db.one("SELECT id FROM therapy_sessions WHERE patient_id=? AND state!='complete' AND state!='failed'", patient_id)
     blocked = None
@@ -54,7 +55,7 @@ def next_session(patient_id: str) -> dict:
         blocked = "Your plan is not ready yet."
     elif status == "returned":
         blocked = "Your clinician is revising your plan."
-    elif not weeks:
+    elif not wk_list:
         blocked = "Your clinician needs to review your next-steps plan before therapy sessions can begin."
     elif week is None:
         blocked = "You have completed every planned session."
@@ -373,6 +374,7 @@ def _view(s) -> dict:
             if clinician_meta.get("clinician_name"):
                 item["clinician_name"] = clinician_meta["clinician_name"]
         serialized_messages.append(item)
+    fb_row = db.one("SELECT rating, note FROM session_feedback WHERE session_id=?", s["id"]) if s["state"] == "complete" else None
     return {"session_id": s["id"], "number": s["number"], "state": s["state"], "reconnecting": bool(s["reconnecting"]),
             "agenda": {"goal": agenda["goal"], "objectives": [{"phase": o["phase"], "title": o["title"]} for o in agenda["objectives"]]} if agenda else None,
             "phase": s["phase"] or "check_in", "messages": serialized_messages,
@@ -382,7 +384,7 @@ def _view(s) -> dict:
             "clinician_intervening": bool(s["clinician_intervening"]),
             "intervening_clinician_name": clinician_name,
             "safety_triggered": any(db.jload(m["meta_json"], {}).get("safety") for m in latest_turn),
-            "feedback": (lambda r: {"rating": r["rating"], "note": r["note"]} if r else None)(db.one("SELECT rating, note FROM session_feedback WHERE session_id=?", s["id"]))}
+            "feedback": {"rating": fb_row["rating"], "note": fb_row["note"]} if fb_row else None}
 
 
 def overview(patient: dict) -> dict:
@@ -390,12 +392,14 @@ def overview(patient: dict) -> dict:
     pid = patient["id"]
     sessions = [x for x in db.q("SELECT * FROM therapy_sessions WHERE patient_id=? ORDER BY number, created_at", pid)
                 if not (db.jload(x["summary_json"], {}) or {}).get("empty")]
-    weeks = _weeks(pid)
-    info = next_session(pid)
+    plan = plan_service.latest(pid)
+    weeks = _weeks(pid, plan=plan)
+    comp = sum(1 for x in sessions if x["state"] == "complete")
+    info = next_session(pid, plan=plan, completed=comp, weeks=weeks)
     return {"sessions": [{"session_id": s["id"], "number": s["number"], "state": s["state"],
                           "focus": weeks[s["number"] - 1]["focus"] if s["number"] <= len(weeks) else "", "completed_at": s["completed_at"]} for s in sessions],
             "next_session": {k: info[k] for k in ("number", "focus", "can_start", "reason_blocked")},
             "active_session_id": info["active_session_id"],
-            "total_sessions": total_sessions(pid),
-            "completed_sessions": _completed(pid),
+            "total_sessions": len(weeks),
+            "completed_sessions": comp,
             "checkin_completed_this_week": care_service.checkin_completed_this_week(pid)}

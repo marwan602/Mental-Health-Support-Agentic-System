@@ -8,7 +8,7 @@ from pydantic import BaseModel, Field, StrictInt
 
 from .. import care_service, config, db, security
 from ..ports import EngineError
-from .deps import current_user, err_response, public, start_session
+from .deps import current_user, err_response, invalidate_session, public, start_session
 
 router = APIRouter()
 
@@ -89,7 +89,9 @@ def login(body: Login, response: Response):
 def logout(request: Request, response: Response):
     token = request.cookies.get(config.COOKIE_NAME)
     if token:
-        db.run("DELETE FROM auth_sessions WHERE token_hash=?", security.token_hash(token))
+        th = security.token_hash(token)
+        db.run("DELETE FROM auth_sessions WHERE token_hash=?", th)
+        invalidate_session(th)
     response.delete_cookie(config.COOKIE_NAME, path="/")
     return Response(status_code=204)
 

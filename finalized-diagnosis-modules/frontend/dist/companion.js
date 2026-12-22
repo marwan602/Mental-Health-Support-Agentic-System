@@ -238,20 +238,16 @@ export function createCompanion(ui) {
     context.clip();
   }
 
-  function drawWindowRain(backgroundContext, canvasWidth, canvasHeight, windowName, devicePixelRatio, reducedMotion) {
-    const mist = backgroundContext.createLinearGradient(0, canvasHeight * 0.14, 0, canvasHeight * 0.66);
-    mist.addColorStop(0, 'rgba(198, 214, 224, 0.14)');
-    mist.addColorStop(1, 'rgba(198, 214, 224, 0.02)');
-    backgroundContext.fillStyle = mist;
+  function drawWindowRain(backgroundContext, canvasWidth, canvasHeight, windowName, devicePixelRatio) {
+    backgroundContext.fillStyle = 'rgba(198, 214, 224, 0.08)';
     backgroundContext.fillRect(0, 0, canvasWidth, canvasHeight);
 
-    const drift = reducedMotion ? 0.15 : 1;
     const isLeft = windowName === 'left';
-    backgroundContext.lineCap = 'round';
+    const layerBuckets = [[], [], []];
     for (const raindrop of raindrops) {
       if (raindrop.windowName !== windowName) continue;
-      raindrop.y += raindrop.velocityY * drift;
-      raindrop.x -= raindrop.velocityY * (isLeft ? 0.19 : 0.23) * drift;
+      raindrop.y += raindrop.velocityY;
+      raindrop.x -= raindrop.velocityY * (isLeft ? 0.19 : 0.23);
       if (isLeft) {
         if (raindrop.y > 0.68 || raindrop.x < 0.035) {
           raindrop.y = 0.12 + Math.random() * 0.07;
@@ -261,19 +257,29 @@ export function createCompanion(ui) {
         raindrop.y = 0.13 + Math.random() * 0.08;
         raindrop.x = 0.31 + Math.random() * 0.41;
       }
-      const startX = raindrop.x * canvasWidth;
-      const startY = raindrop.y * canvasHeight;
-      const endX = (raindrop.x - raindrop.slant) * canvasWidth;
-      const endY = startY + raindrop.length * devicePixelRatio;
-      const gradient = backgroundContext.createLinearGradient(startX, startY, endX, endY);
-      gradient.addColorStop(0, 'rgba(110, 142, 165, 0)');
-      gradient.addColorStop(0.65, `rgba(88, 122, 146, ${(raindrop.alpha * 0.92).toFixed(3)})`);
-      gradient.addColorStop(1, `rgba(226, 240, 248, ${(raindrop.alpha * 1.15).toFixed(3)})`);
-      backgroundContext.strokeStyle = gradient;
-      backgroundContext.lineWidth = raindrop.lineWidth * devicePixelRatio;
+      layerBuckets[raindrop.layer || 0].push(raindrop);
+    }
+
+    const tierStyles = [
+      { color: 'rgba(118, 148, 170, 0.22)', width: 0.85 * devicePixelRatio },
+      { color: 'rgba(104, 138, 162, 0.36)', width: 1.2 * devicePixelRatio },
+      { color: 'rgba(216, 234, 245, 0.50)', width: 1.55 * devicePixelRatio },
+    ];
+    backgroundContext.lineCap = 'round';
+    for (let layer = 0; layer < 3; layer++) {
+      const drops = layerBuckets[layer];
+      if (!drops.length) continue;
+      backgroundContext.strokeStyle = tierStyles[layer].color;
+      backgroundContext.lineWidth = tierStyles[layer].width;
       backgroundContext.beginPath();
-      backgroundContext.moveTo(startX, startY);
-      backgroundContext.lineTo(endX, endY);
+      for (const raindrop of drops) {
+        const startX = raindrop.x * canvasWidth;
+        const startY = raindrop.y * canvasHeight;
+        const endX = (raindrop.x - raindrop.slant) * canvasWidth;
+        const endY = startY + raindrop.length * devicePixelRatio;
+        backgroundContext.moveTo(startX, startY);
+        backgroundContext.lineTo(endX, endY);
+      }
       backgroundContext.stroke();
     }
   }

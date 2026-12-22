@@ -59,6 +59,7 @@ async def _validation(_: Request, exc: RequestValidationError):
 async def csrf_guard(request: Request, call_next):
     if (
         request.url.path.startswith("/api")
+        and request.url.path != "/api/internal/monitoring/weekly"
         and request.method in ("POST", "PUT", "PATCH", "DELETE")
         and request.headers.get("x-requested-with") != "hawen"
     ):

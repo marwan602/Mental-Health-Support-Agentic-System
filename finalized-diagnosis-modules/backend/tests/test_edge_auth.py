@@ -125,7 +125,7 @@ def protected_routes():
     out = []
     for r in _walk(app.routes):
         path = getattr(r, "path", "")
-        if path.startswith("/api/") and not path.startswith(("/api/docs", "/api/openapi")):
+        if path.startswith("/api/") and not path.startswith(("/api/docs", "/api/openapi", "/api/internal/")):
             for m in getattr(r, "methods", set()) - {"HEAD", "OPTIONS"}:
                 out.append((m, path))
     return sorted(out)

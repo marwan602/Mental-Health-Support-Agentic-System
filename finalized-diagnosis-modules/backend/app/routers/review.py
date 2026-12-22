@@ -1,8 +1,12 @@
 """Clinician review routes (Developer B)."""
-from fastapi import APIRouter, Depends
+import hmac
+import os
+
+from fastapi import APIRouter, Depends, Header
 from pydantic import BaseModel, Field
 
 from .. import care_service, monitoring_service, review_service
+from ..ports import EngineError
 from .deps import clinician_only
 
 router = APIRouter()
@@ -143,3 +147,12 @@ def r_rubric_monitoring_poll(user: dict = Depends(clinician_only)):
 @router.get("/api/clinician/model-monitoring/sessions/{sid}")
 def r_rubric_monitoring_session(sid: str, user: dict = Depends(clinician_only)):
     return monitoring_service.get_session_evaluation(user["id"], sid)
+
+
+@router.post("/api/internal/monitoring/weekly")
+def r_internal_weekly_monitoring(x_cron_secret: str | None = Header(default=None, alias="X-Cron-Secret")):
+    expected = (os.environ.get("CRON_SECRET") or "").strip()
+    provided = (x_cron_secret or "").strip()
+    if not expected or not provided or not hmac.compare_digest(provided, expected):
+        raise EngineError("FORBIDDEN", "Invalid or missing cron secret.")
+    return monitoring_service.run_weekly_scheduled_batch()

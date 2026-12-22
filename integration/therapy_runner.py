@@ -1160,7 +1160,7 @@ class SymptomUpdate(BaseModel):
 
 class HomeworkUpdate(BaseModel):
     task: str = Field(
-        description="Concrete between-session action, scheduled activity, timer, or practice the patient agreed to try before next session."
+        description="Concrete between-session action, scheduled activity, timer, or practice the patient agreed to try before next session. Write as a clear, plain-English, patient-facing sentence with concrete details — never a snake_case slug or identifier."
     )
     status: Literal["assigned", "in_progress", "completed", "incomplete"] = Field(
         description="'assigned' for newly agreed tasks; updated status for prior homework."
@@ -1505,16 +1505,17 @@ RETRIEVED CANDIDATES:
         candidates = retrieve_candidates(treatment_plan, goals, limit=9, libs=self.libs) if treatment_plan else []
         candidate_ids = [r["intervention_id"] for r in candidates]
 
+        def _make_restored_objective(o: dict[str, Any]) -> Any:
+            data = {
+                "phase": o.get("phase", "WORK"),
+                "title": o.get("title", ""),
+                "task": o.get("task", ""),
+                "intervention": o.get("intervention", "NONE"),
+            }
+            return SimpleNamespace(**data, model_dump=lambda d=data: dict(d))
+
         raw_objs = (agenda or {}).get("objectives") or []
-        objectives = [
-            SimpleNamespace(
-                phase=o.get("phase", "WORK"),
-                title=o.get("title", ""),
-                task=o.get("task", ""),
-                intervention=o.get("intervention", "NONE"),
-            )
-            for o in raw_objs
-        ]
+        objectives = [_make_restored_objective(o) for o in raw_objs]
         goal = (agenda or {}).get("goal") or (agenda or {}).get("session_goal") or "Continue therapeutic work"
         self.session_plan = SimpleNamespace(
             session_goal=goal,
@@ -1812,7 +1813,15 @@ COMPLETED SESSION TRANSCRIPT:
         effective_goal = state.get("effective_session_goal") or self.session_plan.session_goal
         effective_plan = {
             "session_goal": effective_goal,
-            "session_objectives": [o.model_dump() for o in state["objectives"]],
+            "session_objectives": [
+                o.model_dump() if hasattr(o, "model_dump") else {
+                    "phase": getattr(o, "phase", "WORK"),
+                    "title": getattr(o, "title", ""),
+                    "task": getattr(o, "task", ""),
+                    "intervention": getattr(o, "intervention", "NONE"),
+                }
+                for o in state["objectives"]
+            ],
         }
         initial_plan = self.session_plan.model_dump()
 

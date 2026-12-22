@@ -1,4 +1,6 @@
 """Shared HTTP helpers and auth/RBAC dependencies used across routers."""
+import threading
+import time
 from datetime import datetime, timedelta, timezone
 
 from fastapi import Depends, Request, Response
@@ -6,6 +8,27 @@ from fastapi.responses import JSONResponse
 
 from .. import config, db, security
 from ..ports import EngineError
+
+_SESSION_CACHE_TTL = 30.0
+_SESSION_CACHE: dict[tuple[str, str, str], tuple[float, dict]] = {}
+_SESSION_CACHE_LOCK = threading.Lock()
+
+
+def _cache_scope() -> tuple[str, str]:
+    return (config.DB_BACKEND, config.DATABASE_URL if db.is_postgres() else str(config.DB_PATH))
+
+
+def invalidate_session(token_hash: str) -> None:
+    scope = _cache_scope()
+    with _SESSION_CACHE_LOCK:
+        _SESSION_CACHE.pop((scope[0], scope[1], token_hash), None)
+
+
+def invalidate_user_sessions(user_id: str) -> None:
+    with _SESSION_CACHE_LOCK:
+        stale = [k for k, (_, u) in _SESSION_CACHE.items() if u.get("id") == user_id]
+        for k in stale:
+            _SESSION_CACHE.pop(k, None)
 
 STATUS = {
     "INVALID_INPUT": 422,
@@ -45,14 +68,28 @@ def current_user(request: Request) -> dict:
     token = request.cookies.get(config.COOKIE_NAME)
     if not token:
         raise EngineError("UNAUTHENTICATED", "Please sign in.")
+    th = security.token_hash(token)
+    cache_key = (*_cache_scope(), th)
+    now_mono = time.monotonic()
+    with _SESSION_CACHE_LOCK:
+        cached = _SESSION_CACHE.get(cache_key)
+        if cached and cached[0] > now_mono:
+            return dict(cached[1])
     row = db.one(
         """SELECT u.* FROM auth_sessions s JOIN users u ON u.id=s.user_id WHERE s.token_hash=? AND s.expires_at>?""",
-        security.token_hash(token),
+        th,
         db.now(),
     )
     if not row:
+        with _SESSION_CACHE_LOCK:
+            _SESSION_CACHE.pop(cache_key, None)
         raise EngineError("UNAUTHENTICATED", "Please sign in.")
-    return dict(row)
+    user = dict(row)
+    with _SESSION_CACHE_LOCK:
+        if len(_SESSION_CACHE) > 256:
+            _SESSION_CACHE.clear()
+        _SESSION_CACHE[cache_key] = (now_mono + _SESSION_CACHE_TTL, user)
+    return dict(user)
 
 
 def patient_only(user: dict = Depends(current_user)) -> dict:
