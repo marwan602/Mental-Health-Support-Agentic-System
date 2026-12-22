@@ -160,8 +160,8 @@ def test_every_state_changing_route_requires_the_csrf_header(client):
 @pytest.mark.smoke
 def test_roles_cannot_cross(client):
     pat, cl = new_patient(app), clinician(app)
-    review = [(m, p) for m, p in protected_routes() if "/review/" in p]
-    patient_only = [(m, p) for m, p in protected_routes() if "/review/" not in p and (m, p) not in PUBLIC
+    review = [(m, p) for m, p in protected_routes() if "/review/" in p or "/clinician/" in p]
+    patient_only = [(m, p) for m, p in protected_routes() if "/review/" not in p and "/clinician/" not in p and (m, p) not in PUBLIC
                     and p not in ("/api/me", "/api/profile")]
     assert review and patient_only
     for m, p in review:

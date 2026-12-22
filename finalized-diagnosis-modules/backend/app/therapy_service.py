@@ -18,8 +18,8 @@ def _lock(key: str) -> threading.Lock:
 
 def _completed(patient_id: str) -> int:
     """Sessions that really happened: a session ended before the patient said anything does not use up a planned session."""
-    return db.one("""SELECT COUNT(*) AS n FROM therapy_sessions WHERE patient_id=? AND state='complete'
-                     AND COALESCE(json_extract(summary_json, '$.empty'), 0) = 0""", patient_id)["n"]
+    rows = db.q("SELECT summary_json FROM therapy_sessions WHERE patient_id=? AND state='complete'", patient_id)
+    return sum(1 for row in rows if not (db.jload(row["summary_json"], {}) or {}).get("empty"))
 
 
 def _weeks(patient_id: str) -> list[dict]:
@@ -75,9 +75,11 @@ def _start(patient: dict) -> dict:
         raise EngineError("PLAN_NOT_READY", info["reason_blocked"] or "No session available.")
     sid = db.new_id()
     plan = plan_service.latest(patient["id"])
-    db.run("INSERT INTO therapy_sessions(id, patient_id, plan_id, number, mode, state, created_at) VALUES(?,?,?,?,?,?,?)",
-           sid, patient["id"], plan["id"], info["number"], config.THERAPY_MODE, "preparing", db.now())
-    core.enqueue("therapy_start", sid)
+    with db.tx():
+        db.run("INSERT INTO therapy_sessions(id, patient_id, plan_id, number, mode, state, created_at) VALUES(?,?,?,?,?,?,?)",
+               sid, patient["id"], plan["id"], info["number"], config.THERAPY_MODE, "preparing", db.now())
+        job_id = core.create_job("therapy_start", sid)
+    core.dispatch_job(job_id)
     db.audit(patient["id"], "therapy.start", sid)
     return view(patient, sid)
 
@@ -88,9 +90,18 @@ def _history(sid: str) -> list[dict]:
 
 
 def _add(sid: str, speaker: str, text: str, turn_id: str | None = None, meta: dict | None = None) -> int:
-    seq = db.one("SELECT COALESCE(MAX(seq),0)+1 AS n FROM therapy_messages WHERE session_id=?", sid)["n"]
-    return db.run("INSERT INTO therapy_messages(session_id, seq, speaker, text, turn_id, meta_json, created_at) VALUES(?,?,?,?,?,?,?)",
-                  sid, seq, speaker, text, turn_id, db.jdump(meta or {}), db.now()).lastrowid
+    row = db.one(
+        "INSERT INTO therapy_messages(session_id, seq, speaker, text, turn_id, meta_json, created_at) "
+        "VALUES(?, (SELECT COALESCE(MAX(seq),0)+1 FROM therapy_messages WHERE session_id=?), ?, ?, ?, ?, ?) RETURNING id",
+        sid,
+        sid,
+        speaker,
+        text,
+        turn_id,
+        db.jdump(meta or {}),
+        db.now(),
+    )
+    return int(row["id"])
 
 
 def _fail_by_session(sid: str, why: str) -> None:
@@ -122,6 +133,8 @@ def run_start(sid: str) -> None:
         db.run("UPDATE therapy_sessions SET state='failed', error=?, reconnecting=0 WHERE id=?", f"{err.code}: {err.message}", sid)
         return
     meta = {"focus": week["focus"] if week else "", "homework": week["homework"] if week else ""}
+    if started.reasoning:
+        meta["reasoning"] = started.reasoning
     with db.tx():
         _add(sid, "therapist", started.greeting, meta=meta)
         db.run("UPDATE therapy_sessions SET state='awaiting_reply', engine_ref=?, agenda_json=?, phase='check_in', reconnecting=0 WHERE id=?",
@@ -129,24 +142,37 @@ def run_start(sid: str) -> None:
 
 
 def reply(patient: dict, sid: str, text: str, turn_id: str) -> dict:
-    s = owned(patient, sid)
     text = (text or "").strip()
     if not text:
         raise EngineError("INVALID_INPUT", "Write a reply first.")
     from . import care_service
     unsafe = care_service.crisis_wording(text)
+    job_id = None
+    session_number = None
+    duplicate = False
     with db.tx():                                      # check and insert as one step: the same turn from two tabs is stored once
+        s = db.one("SELECT * FROM therapy_sessions WHERE id=?", sid)
+        if not s or s["patient_id"] != patient["id"]:
+            raise EngineError("SESSION_NOT_FOUND", "Session not found.")
+        session_number = s["number"]
         if db.one("SELECT 1 FROM therapy_messages WHERE session_id=? AND turn_id=?", sid, turn_id):
-            return view(patient, sid)
-        cur = db.one("SELECT state FROM therapy_sessions WHERE id=?", sid)
-        if cur["state"] != "awaiting_reply":
-            raise EngineError("QUESTION_MISMATCH", "Wait for the guide to finish.")
-        mid = _add(sid, "patient", text, turn_id, {"safety": True} if unsafe else None)
-        db.run("UPDATE therapy_sessions SET state='processing', reconnecting=0 WHERE id=?", sid)
-    if unsafe:                                         # decision D11: the therapist responds, the clinician is told, the UI shows Crisis Help
-        care_service.flag(patient["id"], "therapy", f"session {s['number']}")
-    core.enqueue("therapy_turn", str(mid))
-    return view(patient, sid)
+            duplicate = True
+        elif s["clinician_intervening"]:
+            if s["state"] == "complete":
+                raise EngineError("SESSION_COMPLETE", "This session is already complete.")
+            _add(sid, "patient", text, turn_id, {"safety": True} if unsafe else None)
+            db.run("UPDATE therapy_sessions SET state='awaiting_reply', reconnecting=0 WHERE id=?", sid)
+        else:
+            if s["state"] != "awaiting_reply":
+                raise EngineError("QUESTION_MISMATCH", "Wait for the guide to finish.")
+            mid = _add(sid, "patient", text, turn_id, {"safety": True} if unsafe else None)
+            db.run("UPDATE therapy_sessions SET state='processing', reconnecting=0 WHERE id=?", sid)
+            job_id = core.create_job("therapy_turn", str(mid))
+    if not duplicate and unsafe:                       # decision D11: the therapist responds, the clinician is told, the UI shows Crisis Help
+        care_service.flag(patient["id"], "therapy", f"session {session_number}")
+    if job_id:
+        core.dispatch_job(job_id)
+    return _view(db.one("SELECT * FROM therapy_sessions WHERE id=?", sid))
 
 
 def _ensure_alive(sid: str, s, ad, exclude_message_id: int | None = None) -> bool:
@@ -198,6 +224,8 @@ def run_turn(message_id: str) -> None:
         return
     sid = m["session_id"]
     s = db.one("SELECT * FROM therapy_sessions WHERE id=?", sid)
+    if s["clinician_intervening"]:
+        return
     if db.one("SELECT 1 FROM therapy_messages WHERE session_id=? AND seq>? AND speaker='therapist'", sid, m["seq"]):
         return                                          # already answered (job re-run after a restart)
     ad = core.adapter("therapy")
@@ -216,13 +244,18 @@ def run_turn(message_id: str) -> None:
     work = next((o["title"] for o in agenda.get("objectives", []) if o.get("phase") == "WORK"), "Practice")
     order = ["check_in", "agenda", "practice", "wrap_up"]            # the live module is non-sequential: labels only move forward
     phase = max(turn.phase, s["phase"] or "check_in", key=lambda p: order.index(p) if p in order else 0)
-    meta = {"phase": turn.phase, "control": turn.session_control}
+    meta = {"phase": turn.phase, "control": turn.session_control, "intervention": turn.intervention}
+    if turn.reasoning:
+        meta["reasoning"] = turn.reasoning
     if turn.safety_triggered:
         meta["safety"] = True
         if not db.jload(m["meta_json"], {}).get("safety"):
             from . import care_service
             care_service.flag(s["patient_id"], "therapy", f"session {s['number']}")
     with db.tx():                                      # reply saved and the session reopened in one step: nothing can slip in between
+        current = db.one("SELECT clinician_intervening FROM therapy_sessions WHERE id=?", sid)
+        if current and current["clinician_intervening"]:
+            return
         _add(sid, "therapist", turn.text, meta=meta)
         db.run("UPDATE therapy_sessions SET state=?, phase=?, practice_card=?, reconnecting=0 WHERE id=?",
                "processing" if turn.state == "complete" else "awaiting_reply", phase,
@@ -328,12 +361,26 @@ def _view(s) -> dict:
     last_patient = next((i for i in range(len(msgs) - 1, -1, -1) if msgs[i]["speaker"] == "patient"), None)
     latest_turn = msgs[last_patient:] if last_patient is not None else []
     agenda = db.jload(s["agenda_json"])
+    clinician_name = None
+    if s["intervening_clinician_id"]:
+        clinician_row = db.one("SELECT name FROM users WHERE id=?", s["intervening_clinician_id"])
+        clinician_name = clinician_row["name"] if clinician_row else None
+    serialized_messages = []
+    for m in msgs:
+        item = {"speaker": m["speaker"], "text": m["text"]}
+        if m["speaker"] == "clinician":
+            clinician_meta = db.jload(m["meta_json"], {}) or {}
+            if clinician_meta.get("clinician_name"):
+                item["clinician_name"] = clinician_meta["clinician_name"]
+        serialized_messages.append(item)
     return {"session_id": s["id"], "number": s["number"], "state": s["state"], "reconnecting": bool(s["reconnecting"]),
             "agenda": {"goal": agenda["goal"], "objectives": [{"phase": o["phase"], "title": o["title"]} for o in agenda["objectives"]]} if agenda else None,
-            "phase": s["phase"] or "check_in", "messages": [{"speaker": m["speaker"], "text": m["text"]} for m in msgs],
+            "phase": s["phase"] or "check_in", "messages": serialized_messages,
             "practice_card": {"title": s["practice_card"]} if s["practice_card"] else None,
             "summary": db.jload(s["summary_json"]), "error": s["error"] if s["state"] == "failed" else None,
             "can_retry": s["state"] == "failed",
+            "clinician_intervening": bool(s["clinician_intervening"]),
+            "intervening_clinician_name": clinician_name,
             "safety_triggered": any(db.jload(m["meta_json"], {}).get("safety") for m in latest_turn),
             "feedback": (lambda r: {"rating": r["rating"], "note": r["note"]} if r else None)(db.one("SELECT rating, note FROM session_feedback WHERE session_id=?", s["id"]))}
 

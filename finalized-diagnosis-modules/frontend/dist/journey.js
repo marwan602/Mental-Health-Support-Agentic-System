@@ -3,7 +3,7 @@ import { api, formatDate } from './api.js';
 const choices = ['Not at all', 'Only occasionally', 'Sometimes', 'Often', 'Most or all of the time'];
 
 export function createJourney(ui) {
-  const { head, link, escapeText: e, panel, go, render, announce, getUser, onAuthenticated, onSignedOut, openSession } = ui;
+  const { head, link, escapeText, panel, go, render, announce, getUser, onAuthenticated, onSignedOut, openSession } = ui;
 
   let planData = null;
   let therapyOverview = null;
@@ -15,30 +15,30 @@ export function createJourney(ui) {
   let loading = null;
   let planTab = 'focus';
   let showAllWeeks = false;
-  let prepStep = 1;
+  let preparationStep = 1;
 
-  const field = (title, name, { type = 'text', value = '', attrs = '' } = {}) =>
-    `<label class="field"><span>${title}</span><input name="${name}" type="${type}" value="${e(value)}" ${attrs}></label>`;
+  const field = (title, name, { type = 'text', value = '', attributes = '' } = {}) =>
+    `<label class="field"><span>${title}</span><input name="${name}" type="${type}" value="${escapeText(value)}" ${attributes}></label>`;
   const submit = (text, variant = '') => `<button class="button ${variant}" type="submit">${text}</button>`;
   const card = (title, content, classes = '') => `<section class="surface stack ${classes}"><h2>${title}</h2>${content}</section>`;
   const errorBox = '<p data-form-error role="alert" hidden></p>';
 
-  async function ensure(key, fn) {
+  async function ensure(key, loadData) {
     if (loading === key) return;
     loading = key;
     try {
-      await fn();
-    } catch (err) {
-      announce(err.message);
+      await loadData();
+    } catch (error) {
+      announce(error.message);
     } finally {
       if (loading === key) loading = null;
       render();
     }
   }
 
-  function fail(form, msg) {
+  function fail(form, message) {
     const target = form.querySelector('[data-form-error]');
-    if (target) { target.textContent = msg; target.hidden = false; }
+    if (target) { target.textContent = message; target.hidden = false; }
   }
 
   function accountShell(title, subtitle, body) {
@@ -55,14 +55,14 @@ export function createJourney(ui) {
   }
 
   function passwordField() {
-    return `<div class="password-field">${field('Password', 'password', { type: 'password', attrs: 'required autocomplete="current-password" placeholder="Enter your password"' })}<button type="button" class="button secondary" data-journey="show-password" aria-pressed="false">Show</button></div>`;
+    return `<div class="password-field">${field('Password', 'password', { type: 'password', attributes: 'required autocomplete="current-password" placeholder="Enter your password"' })}<button type="button" class="button secondary" data-journey="show-password" aria-pressed="false">Show</button></div>`;
   }
 
   function signinPage() {
     if (getUser()) return accountPage();
     return accountShell('Welcome back.', 'Sign in with your Haven account (patient or clinician).', `
       <form class="stack" data-journey-form="signin">
-        ${field('Email address', 'email', { type: 'email', attrs: 'required autocomplete="email" placeholder="you@example.com"' })}
+        ${field('Email address', 'email', { type: 'email', attributes: 'required autocomplete="email" placeholder="you@example.com"' })}
         ${passwordField()}
         ${errorBox}
         ${submit('Sign in')}
@@ -75,9 +75,9 @@ export function createJourney(ui) {
     if (getUser()) return accountPage();
     return accountShell('Start with a little care.', 'Create your Haven patient account.', `
       <form class="stack" data-journey-form="signup">
-        ${field('Full name', 'name', { attrs: 'required maxlength="100" autocomplete="name" placeholder="Your name"' })}
-        ${field('Email address', 'email', { type: 'email', attrs: 'required maxlength="254" autocomplete="email" placeholder="you@example.com"' })}
-        ${field('Age (18+)', 'age', { type: 'number', attrs: 'required min="18" max="130" placeholder="25"' })}
+        ${field('Full name', 'name', { attributes: 'required maxlength="100" autocomplete="name" placeholder="Your name"' })}
+        ${field('Email address', 'email', { type: 'email', attributes: 'required maxlength="254" autocomplete="email" placeholder="you@example.com"' })}
+        ${field('Age (18+)', 'age', { type: 'number', attributes: 'required min="18" max="130" placeholder="25"' })}
         ${passwordField()}
         <p class="workspace-note">At least 8 characters with uppercase, lowercase, and a number.</p>
         ${errorBox}
@@ -89,7 +89,8 @@ export function createJourney(ui) {
   function accountPage() {
     const user = getUser();
     if (!user) return signinPage();
-    return accountShell('You’re signed in.', `${e(user.name)} · ${e(user.email)} (${e(user.role)})`,
+    const roleLabel = user.role ? user.role[0].toUpperCase() + user.role.slice(1) : '';
+    return accountShell('You’re signed in.', `${escapeText(user.name)} · ${escapeText(user.email)} (${escapeText(roleLabel)})`,
       `<div class="button-row">
         ${user.role === 'clinician' ? link('Open review queue', 'clinician') : link('Go to Home', 'home')}
         ${link('Profile & settings', user.role === 'clinician' ? 'clinician-profile' : 'profile', true)}
@@ -129,17 +130,17 @@ export function createJourney(ui) {
         ['Ready for you', 'A clinician reviews it before it’s final'],
       ];
       setTimeout(() => {
-        prepStep = Math.min(3, prepStep + 1);
+        preparationStep = Math.min(3, preparationStep + 1);
         planData = null;
         if (location.hash.startsWith('#plan')) render();
       }, 2500);
       return head('Shaping your plan', 'This usually takes a moment. You can leave and we’ll keep it ready for you.') +
         `<div class="stack">
           <section class="surface stack" role="status" aria-live="polite">
-            <div class="plan-prep-list">${steps.map(([t, d], i) => `
-              <div class="plan-prep-row${i > prepStep ? ' dim' : ''}">
-                <span class="plan-prep-mark${i < prepStep ? ' done' : ''}">${i < prepStep ? '✓' : i + 1}</span>
-                <div><h3>${t}</h3><small>${d}</small></div>
+            <div class="plan-prep-list">${steps.map(([stepTitle, stepDescription], stepIndex) => `
+              <div class="plan-prep-row${stepIndex > preparationStep ? ' dim' : ''}">
+                <span class="plan-prep-mark${stepIndex < preparationStep ? ' done' : ''}">${stepIndex < preparationStep ? '✓' : stepIndex + 1}</span>
+                <div><h3>${stepTitle}</h3><small>${stepDescription}</small></div>
               </div>`).join('')}</div>
           </section>
           <div class="button-row">${link('Go to Home while I wait', 'home', true)}</div>
@@ -147,54 +148,54 @@ export function createJourney(ui) {
     }
     if (status === 'failed') {
       return head('Treatment plan unavailable', 'Plan generation hit an error.') +
-        panel('Couldn’t generate plan', e(planData.error || 'Please try again.'),
+        panel('Couldn’t generate plan', escapeText(planData.error || 'Please try again.'),
           '<button type="button" class="button" data-journey="retry-plan">Retry plan generation</button>');
     }
-    prepStep = 1;
-    const p = planData.plan || {};
-    const weeks = Array.isArray(p.weeks) ? p.weeks : [];
-    const nextSteps = Array.isArray(p.next_steps) ? p.next_steps : [];
-    const objectives = Array.isArray(p.objectives) ? p.objectives : [];
+    preparationStep = 1;
+    const plan = planData.plan || {};
+    const weeks = Array.isArray(plan.weeks) ? plan.weeks : [];
+    const nextSteps = Array.isArray(plan.next_steps) ? plan.next_steps : [];
+    const objectives = Array.isArray(plan.objectives) ? plan.objectives : [];
     const approved = status === 'approved' && planData.decision?.state !== 'pending';
     const returned = status === 'returned' || planData.decision?.state === 'returned';
     const isNextStepsOnly = !weeks.length && nextSteps.length > 0;
     const eyebrow = `${weeks.length ? `${weeks.length} sessions · ` : isNextStepsOnly ? 'Next-steps plan · ' : ''}${approved ? 'Reviewed plan' : 'Preliminary plan'}`;
 
     const banner = returned
-      ? `<div class="plan-card warm stack"><p class="plan-eyebrow">Clinician revising plan</p><p>Your clinician is adjusting your plan. Sessions are paused until the updated version is approved.</p>${planData.decision?.rationale ? `<p><strong>Note:</strong> ${e(planData.decision.rationale)}</p>` : ''}</div>`
+      ? `<div class="plan-card warm stack"><p class="plan-eyebrow">Clinician revising plan</p><p>Your clinician is adjusting your plan. Sessions are paused until the updated version is approved.</p>${planData.decision?.rationale ? `<p><strong>Note:</strong> ${escapeText(planData.decision.rationale)}</p>` : ''}</div>`
       : (!approved ? '<div><span class="badge">Preliminary · a clinician reviews it before it’s final</span></div>' : '');
 
     const focusContent = objectives.length
-      ? objectives.map(o => {
-          const interventions = Array.isArray(o.interventions) ? o.interventions.filter(Boolean) : [];
+      ? objectives.map(objective => {
+          const interventions = Array.isArray(objective.interventions) ? objective.interventions.filter(Boolean) : [];
           return `<section class="surface stack">
             <div class="plan-obj-head">
-              <span class="plan-obj-num">${e(o.n)}</span>
-              <div><h3>Objective ${e(o.n)}</h3><p class="plan-obj-title">${e(o.title || o)}</p></div>
+              <span class="plan-obj-num">${escapeText(objective.n)}</span>
+              <div><h3>Objective ${escapeText(objective.n)}</h3><p class="plan-obj-title">${escapeText(objective.title || objective)}</p></div>
             </div>
-            ${interventions.length ? `<div><p class="plan-eyebrow">Interventions</p><div class="plan-chips">${interventions.map(i => `<span class="plan-chip">${e(i)}</span>`).join('')}</div></div>` : ''}
+            ${interventions.length ? `<div><p class="plan-eyebrow">Interventions</p><div class="plan-chips">${interventions.map(intervention => `<span class="plan-chip">${escapeText(intervention)}</span>`).join('')}</div></div>` : ''}
           </section>`;
         }).join('')
       : card('Objectives', '<p>Your clinician will share detailed objectives once review is complete.</p>');
 
-    const safetyPanel = p.safety
-      ? `<section class="surface warm-panel stack"><h2>Safety &amp; support</h2><p>${e(p.safety)}</p></section>`
+    const safetyPanel = plan.safety
+      ? `<section class="surface warm-panel stack"><h2>Safety &amp; support</h2><p>${escapeText(plan.safety)}</p></section>`
       : '';
 
     const shownWeeks = showAllWeeks ? weeks : weeks.slice(0, 4);
     const sessionsContent = weeks.length
       ? `<section class="surface stack">
-          <div class="plan-timeline"${returned ? ' style="opacity:.65"' : ''}>${shownWeeks.map((w, idx) => `
+          <div class="plan-timeline"${returned ? ' style="opacity:.65"' : ''}>${shownWeeks.map((weekEntry, index) => `
             <div class="plan-tl-row">
-              <span class="plan-tl-num">${e(w.session || w.week)}</span>
+              <span class="plan-tl-num">${escapeText(weekEntry.session || weekEntry.week)}</span>
               <div>
                 <div class="plan-tl-head">
-                  <strong>${e(w.focus || `Session ${w.session || w.week}`)}</strong>
-                  ${idx === 0 && !returned ? '<span class="badge">Next</span>' : ''}
+                  <strong>${escapeText(weekEntry.focus || `Session ${weekEntry.session || weekEntry.week}`)}</strong>
+                  ${index === 0 && !returned ? '<span class="badge">Next</span>' : ''}
                 </div>
-                <p class="plan-tl-meta">Week ${e(w.week)}</p>
-                ${w.summary ? `<p class="plan-tl-summary">${e(w.summary)}</p>` : ''}
-                ${w.homework ? `<div class="plan-tl-hw"><strong>Homework:</strong> ${e(w.homework)}</div>` : ''}
+                <p class="plan-tl-meta">Week ${escapeText(weekEntry.week)}</p>
+                ${weekEntry.summary ? `<p class="plan-tl-summary">${escapeText(weekEntry.summary)}</p>` : ''}
+                ${weekEntry.homework ? `<div class="plan-tl-hw"><strong>Homework:</strong> ${escapeText(weekEntry.homework)}</div>` : ''}
               </div>
             </div>`).join('')}</div>
           ${weeks.length > 4 ? `<div><button class="button secondary" type="button" data-journey="toggle-weeks">${showAllWeeks ? 'Show fewer ↑' : `Show weeks 5–${weeks.length} ↓`}</button></div>` : ''}
@@ -202,12 +203,12 @@ export function createJourney(ui) {
         </section>`
       : isNextStepsOnly
         ? `<section class="surface stack">
-            <div class="plan-timeline"${returned ? ' style="opacity:.65"' : ''}>${nextSteps.map((s, idx) => `
+            <div class="plan-timeline"${returned ? ' style="opacity:.65"' : ''}>${nextSteps.map((step, index) => `
               <div class="plan-tl-row">
-                <span class="plan-tl-num">${idx + 1}</span>
+                <span class="plan-tl-num">${index + 1}</span>
                 <div>
-                  ${s.phase ? `<div class="plan-tl-head"><strong>${e(s.phase)}</strong></div>` : ''}
-                  <p class="plan-tl-summary">${e(s.text)}</p>
+                  ${step.phase ? `<div class="plan-tl-head"><strong>${escapeText(step.phase)}</strong></div>` : ''}
+                  <p class="plan-tl-summary">${escapeText(step.text)}</p>
                 </div>
               </div>`).join('')}</div>
             <p class="workspace-note">${approved
@@ -229,37 +230,37 @@ export function createJourney(ui) {
       .trim();
 
     const cleanObjectives = objectives.length
-      ? `<ul class="goal-checklist">${objectives.map(o => `<li>${e(softenGoal(o.title || o))}</li>`).join('')}</ul>`
+      ? `<ul class="goal-checklist">${objectives.map(objective => `<li>${escapeText(softenGoal(objective.title || objective))}</li>`).join('')}</ul>`
       : '<ul class="goal-checklist"><li>Create a steady, supportive foundation first</li><li>Work through low mood and unhelpful patterns gently</li></ul>';
 
     const totalSessions = planData.total_sessions || weeks.length || 12;
-    const doneSessions = planData.completed_sessions ?? (therapyOverview?.completed_sessions ?? (therapyOverview?.sessions || []).filter(s => s.state === 'complete').length);
-    const planPct = Math.min(100, Math.round((doneSessions / Math.max(1, totalSessions)) * 100));
-    const p1End = Math.max(2, Math.round(totalSessions / 3));
-    const p2End = Math.max(p1End + 2, Math.round((totalSessions * 2) / 3));
-    const rawGrouped = Array.isArray(p.grouped_phases) && p.grouped_phases.length
-      ? p.grouped_phases
+    const doneSessions = planData.completed_sessions ?? (therapyOverview?.completed_sessions ?? (therapyOverview?.sessions || []).filter(session => session.state === 'complete').length);
+    const planPercentage = Math.min(100, Math.round((doneSessions / Math.max(1, totalSessions)) * 100));
+    const phaseOneEnd = Math.max(2, Math.round(totalSessions / 3));
+    const phaseTwoEnd = Math.max(phaseOneEnd + 2, Math.round((totalSessions * 2) / 3));
+    const rawGroupedPhases = Array.isArray(plan.grouped_phases) && plan.grouped_phases.length
+      ? plan.grouped_phases
       : [
-          { label: `Sessions 1–${p1End}`, focus: 'Foundation & Grounding', summary: 'Building steady routines and practical coping tools.' },
-          { label: `Sessions ${p1End + 1}–${p2End}`, focus: 'Building Skills', summary: 'Working through unhelpful thought patterns and avoidance.' },
-          { label: `Sessions ${p2End + 1}–${totalSessions}`, focus: 'Consolidation & Staying Well', summary: 'Strengthening habits and planning for lasting steadiness.' },
+          { label: `Sessions 1–${phaseOneEnd}`, focus: 'Foundation & Grounding', summary: 'Building steady routines and practical coping tools.' },
+          { label: `Sessions ${phaseOneEnd + 1}–${phaseTwoEnd}`, focus: 'Building Skills', summary: 'Working through unhelpful thought patterns and avoidance.' },
+          { label: `Sessions ${phaseTwoEnd + 1}–${totalSessions}`, focus: 'Consolidation & Staying Well', summary: 'Strengthening habits and planning for lasting steadiness.' },
         ];
 
     // Parse start/end bounds for each phase so active phase and mini progress bar are computed dynamically
-    const phasesWithBounds = rawGrouped.slice(0, 3).map((g, idx) => {
-      const nums = String(g.label || '').match(/\d+/g);
-      const start = nums ? Number(nums[0]) : (idx === 0 ? 1 : idx === 1 ? p1End + 1 : p2End + 1);
-      const end = nums && nums[1] ? Number(nums[1]) : (nums ? Number(nums[0]) : (idx === 0 ? p1End : idx === 1 ? p2End : totalSessions));
+    const phasesWithBounds = rawGroupedPhases.slice(0, 3).map((group, index) => {
+      const numbers = String(group.label || '').match(/\d+/g);
+      const start = numbers ? Number(numbers[0]) : (index === 0 ? 1 : index === 1 ? phaseOneEnd + 1 : phaseTwoEnd + 1);
+      const end = numbers && numbers[1] ? Number(numbers[1]) : (numbers ? Number(numbers[0]) : (index === 0 ? phaseOneEnd : index === 1 ? phaseTwoEnd : totalSessions));
       const span = Math.max(1, end - start + 1);
       const inPhaseDone = Math.max(0, Math.min(span, doneSessions - (start - 1)));
       const isDone = doneSessions >= end;
       const isCurrent = !isDone && doneSessions >= start - 1;
-      const isNext = !isDone && !isCurrent && idx > 0 && doneSessions < start - 1;
-      return { ...g, start, end, span, inPhaseDone, isDone, isCurrent, isNext };
+      const isNext = !isDone && !isCurrent && index > 0 && doneSessions < start - 1;
+      return { ...group, start, end, span, inPhaseDone, isDone, isCurrent, isNext };
     });
     // Ensure at least one phase is marked current if not all sessions are done
-    if (!phasesWithBounds.some(ph => ph.isCurrent) && doneSessions < totalSessions && phasesWithBounds.length) {
-      const firstUndone = phasesWithBounds.find(ph => !ph.isDone) || phasesWithBounds[0];
+    if (!phasesWithBounds.some(phase => phase.isCurrent) && doneSessions < totalSessions && phasesWithBounds.length) {
+      const firstUndone = phasesWithBounds.find(phase => !phase.isDone) || phasesWithBounds[0];
       firstUndone.isCurrent = true;
     }
 
@@ -269,28 +270,28 @@ export function createJourney(ui) {
         <p style="font-size:.9rem;margin-top:.2rem">Your ${totalSessions}-session journey, broken into ${phasesWithBounds.length} steady phases.</p>
       </div>
       <div class="h-roadmap">
-        ${phasesWithBounds.map((ph, idx) => {
-          const statusLabel = ph.isDone ? 'Completed' : ph.isCurrent ? 'Current phase' : (idx === phasesWithBounds.findIndex(x => x.isCurrent) + 1 ? 'Up next' : 'Ahead');
-          const phasePct = Math.min(100, Math.round((ph.inPhaseDone / ph.span) * 100));
+        ${phasesWithBounds.map((phase, index) => {
+          const statusLabel = phase.isDone ? 'Completed' : phase.isCurrent ? 'Current phase' : (index === phasesWithBounds.findIndex(item => item.isCurrent) + 1 ? 'Up next' : 'Ahead');
+          const phasePercentage = Math.min(100, Math.round((phase.inPhaseDone / phase.span) * 100));
           return `<div class="h-rm-col">
             <div class="h-rm-node-wrap">
-              <span class="h-rm-node${ph.isCurrent || ph.isDone ? ' active' : ''}">${String(idx + 1).padStart(2, '0')}</span>
+              <span class="h-rm-node${phase.isCurrent || phase.isDone ? ' active' : ''}">${String(index + 1).padStart(2, '0')}</span>
             </div>
-            <article class="h-rm-card${ph.isCurrent ? ' active' : ''}">
+            <article class="h-rm-card${phase.isCurrent ? ' active' : ''}">
               <div class="h-rm-pills">
-                <span class="h-rm-range">${e(ph.label)}</span>
-                <span class="h-rm-status${ph.isCurrent ? ' active' : ''}">${statusLabel}</span>
+                <span class="h-rm-range">${escapeText(phase.label)}</span>
+                <span class="h-rm-status${phase.isCurrent ? ' active' : ''}">${statusLabel}</span>
               </div>
-              <h3>${e(ph.focus)}</h3>
-              ${ph.summary ? `<p>${e(ph.summary)}</p>` : ''}
-              ${(ph.isCurrent || ph.isDone) ? `<div class="h-rm-prog"><span>${ph.inPhaseDone} of ${ph.span} complete</span><div class="progress-track"><div class="progress-fill" style="width:${phasePct}%"></div></div></div>` : ''}
+              <h3>${escapeText(phase.focus)}</h3>
+              ${phase.summary ? `<p>${escapeText(phase.summary)}</p>` : ''}
+              ${(phase.isCurrent || phase.isDone) ? `<div class="h-rm-prog"><span>${phase.inPhaseDone} of ${phase.span} complete</span><div class="progress-track"><div class="progress-fill" style="width:${phasePercentage}%"></div></div></div>` : ''}
             </article>
           </div>`;
         }).join('')}
       </div>
     </section>`;
 
-    const goalCopy = softenGoal(p.goal) || 'Build safety and steadiness while gradually easing low mood and daily stress.';
+    const goalCopy = softenGoal(plan.goal) || 'Build safety and steadiness while gradually easing low mood and daily stress.';
 
     return head('Therapy', 'A planned session, your personal roadmap, or a little support in between.') +
       therapySubTabs('plan') +
@@ -299,7 +300,7 @@ export function createJourney(ui) {
         <section class="surface stack" style="padding:1.75rem">
           <p class="eyebrow-caps">Personal Roadmap</p>
           <h2 style="font-size:1.55rem">Main Goal</h2>
-          <p style="font-size:1rem;color:var(--ink)">${e(goalCopy)}</p>
+          <p style="font-size:1rem;color:var(--ink)">${escapeText(goalCopy)}</p>
           <hr class="soft-divider">
           <h3 style="font-size:1.05rem;font-family:var(--sans);font-weight:650">How we’ll get there</h3>
           ${cleanObjectives}
@@ -307,7 +308,7 @@ export function createJourney(ui) {
         <section class="surface stack" style="padding:1.75rem">
           <h2>My Plan</h2>
           <p><strong>${doneSessions} of ${totalSessions} sessions completed</strong></p>
-          <div class="progress-track"><div class="progress-fill" style="width:${planPct}%"></div></div>
+          <div class="progress-track"><div class="progress-fill" style="width:${planPercentage}%"></div></div>
           <p style="font-size:.9rem">${returned
             ? 'Your clinician is adjusting your plan. Sessions will resume once ready.'
             : 'Ready for weekly sessions at your own pace.'}</p>
@@ -321,56 +322,56 @@ export function createJourney(ui) {
     if (!getUser()) return head('Therapy', 'Sign in to access therapy sessions.') + link('Sign in', 'signin');
     if (!therapyOverview) {
       ensure('therapy', async () => {
-        const [ov, pl] = await Promise.all([api('/api/therapy'), api('/api/plan').catch(() => null)]);
-        therapyOverview = ov;
-        if (pl) planData = pl;
+        const [overviewResponse, planResponse] = await Promise.all([api('/api/therapy'), api('/api/plan').catch(() => null)]);
+        therapyOverview = overviewResponse;
+        if (planResponse) planData = planResponse;
       });
       return head('Therapy', 'Loading your therapy hub…');
     }
-    const next = therapyOverview.next_session || {};
-    const activeId = therapyOverview.active_session_id;
-    const past = therapyOverview.sessions || [];
-    const failedSession = [...past].reverse().find(s => s.state === 'failed');
+    const nextSession = therapyOverview.next_session || {};
+    const activeSessionId = therapyOverview.active_session_id;
+    const pastSessions = therapyOverview.sessions || [];
+    const failedSession = [...pastSessions].reverse().find(session => session.state === 'failed');
 
     let primaryControls = '';
-    if (activeId) {
-      primaryControls = `<button type="button" class="button" data-journey="open-session" data-id="${e(activeId)}">Resume active session</button>`;
+    if (activeSessionId) {
+      primaryControls = `<button type="button" class="button" data-journey="open-session" data-id="${escapeText(activeSessionId)}">Resume active session</button>`;
     } else if (failedSession) {
-      primaryControls = `<button type="button" class="button" data-journey="open-session" data-id="${e(failedSession.session_id)}">Open & retry Session ${failedSession.number}</button>`;
-    } else if (next.can_start) {
-      primaryControls = `<button type="button" class="button" data-journey="start-session">Start Session ${next.number}</button>`;
+      primaryControls = `<button type="button" class="button" data-journey="open-session" data-id="${escapeText(failedSession.session_id)}">Open & retry Session ${failedSession.number}</button>`;
+    } else if (nextSession.can_start) {
+      primaryControls = `<button type="button" class="button" data-journey="start-session">Start Session ${nextSession.number}</button>`;
     } else {
-      primaryControls = `<p>${e(next.reason_blocked || 'Complete your assessment and plan first.')}</p>${link('View my plan', 'plan', true)}`;
+      primaryControls = `<p>${escapeText(nextSession.reason_blocked || 'Complete your assessment and plan first.')}</p>${link('View my plan', 'plan', true)}`;
     }
 
-    const historyRows = past.length
-      ? past.map(s => `<div class="row-link">
-          <span><strong>Session ${s.number}${s.focus ? ' · ' + e(s.focus) : ''}</strong><small>${e(s.state)}${s.completed_at ? ' · ' + formatDate(s.completed_at) : ''}</small></span>
+    const historyRows = pastSessions.length
+      ? pastSessions.map(session => `<div class="row-link">
+          <span><strong>Session ${session.number}${session.focus ? ' · ' + escapeText(session.focus) : ''}</strong><small>${escapeText(session.state)}${session.completed_at ? ' · ' + formatDate(session.completed_at) : ''}</small></span>
           <div class="button-row">
-            <button type="button" class="button secondary" data-journey="open-session" data-id="${e(s.session_id)}">Open</button>
-            ${s.state === 'complete' ? `<button type="button" class="button secondary" data-journey="open-feedback" data-id="${e(s.session_id)}">Feedback</button>` : ''}
+            <button type="button" class="button secondary" data-journey="open-session" data-id="${escapeText(session.session_id)}">Open</button>
+            ${session.state === 'complete' ? `<button type="button" class="button secondary" data-journey="open-feedback" data-id="${escapeText(session.session_id)}">Feedback</button>` : ''}
           </div>
         </div>`).join('')
       : '<p>No sessions yet.</p>';
 
-    const completedCount = therapyOverview.completed_sessions ?? past.filter(s => s.state === 'complete').length;
+    const completedCount = therapyOverview.completed_sessions ?? pastSessions.filter(session => session.state === 'complete').length;
     const totalPlanned = therapyOverview.total_sessions || planData?.total_sessions || (planData?.plan?.weeks?.length) || 0;
     const hasActivePlan = Boolean((planData?.status === 'ready' || planData?.status === 'approved') && totalPlanned > 0);
     const hasAssessment = Boolean(planData?.gate?.allowed || planData?.status === 'generating' || planData?.status === 'ready' || planData?.status === 'approved' || planData?.status === 'returned');
-    const pct = hasActivePlan ? Math.min(100, Math.round((completedCount / Math.max(1, totalPlanned)) * 100)) : 0;
-    const focusGoals = (planData?.plan?.objectives || []).map(o => o.title).filter(Boolean).slice(0, 4);
+    const completionPercentage = hasActivePlan ? Math.min(100, Math.round((completedCount / Math.max(1, totalPlanned)) * 100)) : 0;
+    const focusGoals = (planData?.plan?.objectives || []).map(objective => objective.title).filter(Boolean).slice(0, 4);
 
-    let primaryBtn = primaryControls;
-    if (next.can_start && !activeId && !failedSession) {
-      primaryBtn = `<button type="button" class="button btn-wide" data-journey="start-session">Start Session ${next.number} →</button>`;
+    let primaryButtonHtml = primaryControls;
+    if (nextSession.can_start && !activeSessionId && !failedSession) {
+      primaryButtonHtml = `<button type="button" class="button btn-wide" data-journey="start-session">Start Session ${nextSession.number} →</button>`;
     }
 
     const weeklyCard = hasActivePlan
       ? `<section class="surface stack">
           <p class="eyebrow-caps">Once a week · AI Therapist</p>
-          <h2>Your weekly session${next.focus ? `: ${e(next.focus)}` : ''}</h2>
-          <p>Session ${next.number || completedCount + 1} of ${totalPlanned} · Work through your plan with your AI therapist, once a week.</p>
-          ${primaryBtn}
+          <h2>Your weekly session${nextSession.focus ? `: ${escapeText(nextSession.focus)}` : ''}</h2>
+          <p>Session ${nextSession.number || completedCount + 1} of ${totalPlanned} · Work through your plan with your AI therapist, once a week.</p>
+          ${primaryButtonHtml}
         </section>`
       : `<section class="surface stack">
           <p class="eyebrow-caps">Once a week · AI Therapist</p>
@@ -386,8 +387,8 @@ export function createJourney(ui) {
       ? `<section class="surface stack">
           <h2>My Plan</h2>
           <p><strong>${completedCount} of ${totalPlanned} sessions complete</strong></p>
-          <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
-          ${focusGoals.length ? `<p><strong>Current focus goals</strong></p><ul class="goal-checklist">${focusGoals.map(g => `<li>${e(g)}</li>`).join('')}</ul>` : ''}
+          <div class="progress-track"><div class="progress-fill" style="width:${completionPercentage}%"></div></div>
+          ${focusGoals.length ? `<p><strong>Current focus goals</strong></p><ul class="goal-checklist">${focusGoals.map(goal => `<li>${escapeText(goal)}</li>`).join('')}</ul>` : ''}
           <a class="text-link" href="#plan">View full plan →</a>
         </section>`
       : `<section class="surface stack">
@@ -431,54 +432,54 @@ export function createJourney(ui) {
     const hasActivePlan = Boolean(progressData.has_plan && totalWeeks > 0);
     const doneSessions = progressData.completed_sessions ?? progressData.sessions_completed ?? 0;
     const remaining = Math.max(0, totalWeeks - doneSessions);
-    const pct = hasActivePlan ? Math.min(100, Math.round((doneSessions / Math.max(1, totalWeeks)) * 100)) : 0;
+    const completionPercentage = hasActivePlan ? Math.min(100, Math.round((doneSessions / Math.max(1, totalWeeks)) * 100)) : 0;
     const checkinsCount = progressData.checkins_saved || 0;
     const weeklyTotal = progressData.weekly_total || 0;
     const doneThisWeek = Boolean(progressData.checkin_completed_this_week || progressData.days_until_next_checkin > 0);
     const nextCheckinLabel = progressData.next_checkin_label || 'Monday';
-    const pts = Array.isArray(progressData.points) ? progressData.points : [];
+    const wellbeingPoints = Array.isArray(progressData.points) ? progressData.points : [];
 
     // Wellbeing over time SVG (upward = improvement; inverted CORE-10 level 0-100)
-    const W = 540, H = 190, padL = 68, padR = 24, padT = 18, padB = 28;
-    const plotW = W - padL - padR, plotH = H - padT - padB;
-    const yFor = lvl => padT + plotH - (Math.max(0, Math.min(100, lvl)) / 100) * plotH;
+    const chartWidth = 540, chartHeight = 190, paddingLeft = 68, paddingRight = 24, paddingTop = 18, paddingBottom = 28;
+    const plotWidth = chartWidth - paddingLeft - paddingRight, plotHeight = chartHeight - paddingTop - paddingBottom;
+    const getYPosition = level => paddingTop + plotHeight - (Math.max(0, Math.min(100, level)) / 100) * plotHeight;
     let svgContent = '';
-    if (pts.length >= 1) {
-      const nSlots = Math.max(pts.length + 1, 6);
-      const coords = pts.map((p, i) => [padL + (i / (nSlots - 1)) * plotW, yFor(p.level)]);
-      const dLine = coords.map(([x, y], i) => `${i === 0 ? 'M' : 'L'}${x.toFixed(1)},${y.toFixed(1)}`).join(' ');
-      const last = coords[coords.length - 1];
-      const nextX = padL + (Math.min(nSlots - 1, pts.length) / (nSlots - 1)) * plotW;
-      const nextY = Math.max(padT + 12, last[1] - 14);
-      const area = `${dLine} L${last[0].toFixed(1)},${padT + plotH} L${coords[0][0].toFixed(1)},${padT + plotH} Z`;
+    if (wellbeingPoints.length >= 1) {
+      const slotCount = Math.max(wellbeingPoints.length + 1, 6);
+      const coordinates = wellbeingPoints.map((point, index) => [paddingLeft + (index / (slotCount - 1)) * plotWidth, getYPosition(point.level)]);
+      const linePath = coordinates.map(([pointX, pointY], index) => `${index === 0 ? 'M' : 'L'}${pointX.toFixed(1)},${pointY.toFixed(1)}`).join(' ');
+      const lastPoint = coordinates[coordinates.length - 1];
+      const projectedX = paddingLeft + (Math.min(slotCount - 1, wellbeingPoints.length) / (slotCount - 1)) * plotWidth;
+      const projectedY = Math.max(paddingTop + 12, lastPoint[1] - 14);
+      const areaPath = `${linePath} L${lastPoint[0].toFixed(1)},${paddingTop + plotHeight} L${coordinates[0][0].toFixed(1)},${paddingTop + plotHeight} Z`;
       svgContent = `
-        <path d="${area}" fill="url(#sageGrad)" opacity="0.45"/>
-        <path d="${dLine}" fill="none" stroke="#6F8A7B" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
-        <path d="M${last[0].toFixed(1)},${last[1].toFixed(1)} L${nextX.toFixed(1)},${nextY.toFixed(1)}" fill="none" stroke="#8CA396" stroke-width="2" stroke-dasharray="4 5"/>
-        ${coords.map(([x, y]) => `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4.5" fill="#6F8A7B"/>`).join('')}
-        <circle cx="${nextX.toFixed(1)}" cy="${nextY.toFixed(1)}" r="4" fill="#FFFFFF" stroke="#8CA396" stroke-width="2"/>`;
+        <path d="${areaPath}" fill="url(#sageGrad)" opacity="0.45"/>
+        <path d="${linePath}" fill="none" stroke="#6F8A7B" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M${lastPoint[0].toFixed(1)},${lastPoint[1].toFixed(1)} L${projectedX.toFixed(1)},${projectedY.toFixed(1)}" fill="none" stroke="#8CA396" stroke-width="2" stroke-dasharray="4 5"/>
+        ${coordinates.map(([pointX, pointY]) => `<circle cx="${pointX.toFixed(1)}" cy="${pointY.toFixed(1)}" r="4.5" fill="#6F8A7B"/>`).join('')}
+        <circle cx="${projectedX.toFixed(1)}" cy="${projectedY.toFixed(1)}" r="4" fill="#FFFFFF" stroke="#8CA396" stroke-width="2"/>`;
     } else {
-      const baseY = yFor(45);
+      const baselineY = getYPosition(45);
       svgContent = `
-        <path d="M${padL},${baseY} L${padL + plotW * 0.25},${baseY}" fill="none" stroke="#6F8A7B" stroke-width="2.4"/>
-        <path d="M${padL + plotW * 0.25},${baseY} L${padL + plotW},${yFor(62)}" fill="none" stroke="#8CA396" stroke-width="2" stroke-dasharray="5 6"/>
-        <circle cx="${padL + plotW * 0.25}" cy="${baseY}" r="4.5" fill="#6F8A7B"/>`;
+        <path d="M${paddingLeft},${baselineY} L${paddingLeft + plotWidth * 0.25},${baselineY}" fill="none" stroke="#6F8A7B" stroke-width="2.4"/>
+        <path d="M${paddingLeft + plotWidth * 0.25},${baselineY} L${paddingLeft + plotWidth},${getYPosition(62)}" fill="none" stroke="#8CA396" stroke-width="2" stroke-dasharray="5 6"/>
+        <circle cx="${paddingLeft + plotWidth * 0.25}" cy="${baselineY}" r="4.5" fill="#6F8A7B"/>`;
     }
 
-    const rawRhythm = Array.isArray(progressData.weekly_rhythm) && progressData.weekly_rhythm.length === 7 ? progressData.weekly_rhythm : [0, 0, 0, 0, 0, 0, 0];
-    const maxR = Math.max(1, ...rawRhythm);
-    const days = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
-    const dayNames = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
-    const peakIdx = rawRhythm.indexOf(Math.max(...rawRhythm));
-    const rhythmMsg = weeklyTotal > 0
-      ? `${weeklyTotal} moment${weeklyTotal === 1 ? '' : 's'} of care this week. ${dayNames[peakIdx]} held the most space.`
+    const weeklyRhythm = Array.isArray(progressData.weekly_rhythm) && progressData.weekly_rhythm.length === 7 ? progressData.weekly_rhythm : [0, 0, 0, 0, 0, 0, 0];
+    const maxDailyMoments = Math.max(1, ...weeklyRhythm);
+    const dayAbbreviations = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
+    const dayNames = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+    const peakDayIndex = weeklyRhythm.indexOf(Math.max(...weeklyRhythm));
+    const rhythmMessage = weeklyTotal > 0
+      ? `${weeklyTotal} moment${weeklyTotal === 1 ? '' : 's'} of care this week. ${dayNames[peakDayIndex]} held the most space.`
       : 'Complete a self-care practice, journal entry, or session to build your rhythm.';
 
     const checkinControl = doneThisWeek
-      ? `<div class="done-banner"><strong>✓ Completed this week</strong><p style="font-size:.86rem;margin-top:.25rem">Next check-in available ${e(nextCheckinLabel)}</p></div>`
+      ? `<div class="done-banner"><strong>✓ Completed this week</strong><p style="font-size:.86rem;margin-top:.25rem">Next check-in available ${escapeText(nextCheckinLabel)}</p></div>`
       : `<a class="button btn-wide" href="#core10">Complete weekly check-in →</a><small style="color:var(--muted)">Available once per calendar week</small>`;
 
-    const activeDaysThisWeek = rawRhythm.filter(v => v > 0).length;
+    const activeDaysThisWeek = weeklyRhythm.filter(momentCount => momentCount > 0).length;
 
     return head('Progress', 'A gentle look at your wellbeing, sessions, and weekly rhythm.') +
       `<div class="stat-grid">
@@ -487,7 +488,7 @@ export function createJourney(ui) {
           ${hasActivePlan
             ? `<strong class="stat-num">${doneSessions} of ${totalWeeks}</strong>
                <small>${remaining} session${remaining === 1 ? '' : 's'} remaining in your plan</small>
-               <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>`
+               <div class="progress-track"><div class="progress-fill" style="width:${completionPercentage}%"></div></div>`
             : `<strong class="stat-num">Not started</strong>
                <small>Available once your plan is ready</small>`}
         </section>
@@ -495,7 +496,7 @@ export function createJourney(ui) {
           <p class="eyebrow-caps">Days Active</p>
           <strong class="stat-num">${activeDaysThisWeek} of 7</strong>
           <small>Active days this week</small>
-          <div class="day-dots" aria-label="${activeDaysThisWeek} of 7 days active">${rawRhythm.map((v, i) => `<span class="day-dot${v > 0 ? ' active' : ''}" title="${dayNames[i]}"></span>`).join('')}</div>
+          <div class="day-dots" aria-label="${activeDaysThisWeek} of 7 days active">${weeklyRhythm.map((momentCount, dayIndex) => `<span class="day-dot${momentCount > 0 ? ' active' : ''}" title="${dayNames[dayIndex]}"></span>`).join('')}</div>
         </section>
         <section class="surface stat-card">
           <p class="eyebrow-caps">Self-Care Moments</p>
@@ -509,14 +510,14 @@ export function createJourney(ui) {
             <h2>Wellbeing over time</h2>
             <p style="font-size:.9rem">Higher reflects steadier mood and comfort.</p>
           </div>
-          <svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Wellbeing over time chart">
+          <svg viewBox="0 0 ${chartWidth} ${chartHeight}" width="100%" role="img" aria-label="Wellbeing over time chart">
             <defs><linearGradient id="sageGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#8CA396"/><stop offset="100%" stop-color="#EAF0E9" stop-opacity="0"/></linearGradient></defs>
-            ${[['Steady', 85], ['Moderate', 50], ['Low', 15]].map(([lbl, v]) => `
-              <line x1="${padL}" y1="${yFor(v)}" x2="${W - padR}" y2="${yFor(v)}" stroke="#E6E9E4" stroke-width="1"/>
-              <text x="${padL - 8}" y="${yFor(v) + 4}" text-anchor="end" fill="#636E67" font-size="11">${lbl}</text>`).join('')}
+            ${[['Steady', 85], ['Moderate', 50], ['Low', 15]].map(([levelLabel, levelValue]) => `
+              <line x1="${paddingLeft}" y1="${getYPosition(levelValue)}" x2="${chartWidth - paddingRight}" y2="${getYPosition(levelValue)}" stroke="#E6E9E4" stroke-width="1"/>
+              <text x="${paddingLeft - 8}" y="${getYPosition(levelValue) + 4}" text-anchor="end" fill="#636E67" font-size="11">${levelLabel}</text>`).join('')}
             ${svgContent}
           </svg>
-          <small style="color:var(--muted)">${pts.length ? 'Weekly trend based on your check-ins' : 'Complete your first weekly check-in to start tracking your trend.'}</small>
+          <small style="color:var(--muted)">${wellbeingPoints.length ? 'Weekly trend based on your check-ins' : 'Complete your first weekly check-in to start tracking your trend.'}</small>
         </section>
         <div class="stack">
           <section class="surface stack">
@@ -527,26 +528,26 @@ export function createJourney(ui) {
           <section class="surface stack">
             <div class="home-card-head"><h2>Your quiet rhythm</h2><span>This week</span></div>
             <div class="rhythm-bars">
-              ${days.map((d, i) => {
-                const val = rawRhythm[i];
-                const h = val > 0 ? Math.max(18, Math.round((val / maxR) * 54)) : 10;
-                return `<div class="rhythm-col" title="${dayNames[i]}: ${val}"><span class="rhythm-bar${val === 0 ? ' low' : ''}" style="height:${h}px"></span><span>${d}</span></div>`;
+              ${dayAbbreviations.map((dayLabel, dayIndex) => {
+                const momentCount = weeklyRhythm[dayIndex];
+                const barHeight = momentCount > 0 ? Math.max(18, Math.round((momentCount / maxDailyMoments) * 54)) : 10;
+                return `<div class="rhythm-col" title="${dayNames[dayIndex]}: ${momentCount}"><span class="rhythm-bar${momentCount === 0 ? ' low' : ''}" style="height:${barHeight}px"></span><span>${dayLabel}</span></div>`;
               }).join('')}
             </div>
-            <p class="rhythm-note">${rhythmMsg}</p>
+            <p class="rhythm-note">${rhythmMessage}</p>
           </section>
         </div>
       </div>`;
   }
 
   function feedbackPage() {
-    const sid = feedbackSessionId || new URLSearchParams(location.hash.split('?')[1] ?? '').get('sid');
-    if (!sid) return head('Session feedback', 'Select a completed session from Therapy.') + link('Open therapy hub', 'sessions');
+    const sessionId = feedbackSessionId || new URLSearchParams(location.hash.split('?')[1] ?? '').get('sid');
+    if (!sessionId) return head('Session feedback', 'Select a completed session from Therapy.') + link('Open therapy hub', 'sessions');
     return head('Session feedback', 'Let us know how this session felt.') +
-      `<form class="stack" data-journey-form="feedback" data-sid="${e(sid)}">
+      `<form class="stack" data-journey-form="feedback" data-sid="${escapeText(sessionId)}">
         ${card('How helpful did this session feel? (1–5)',
-          `<div class="rating-row">${[1, 2, 3, 4, 5].map(n =>
-            `<label><input type="radio" name="rating" value="${n}" required><span>${n}</span></label>`).join('')}</div>`)}
+          `<div class="rating-row">${[1, 2, 3, 4, 5].map(rating =>
+            `<label><input type="radio" name="rating" value="${rating}" required><span>${rating}</span></label>`).join('')}</div>`)}
         ${card('Optional note', `<label class="field"><span>Anything you’d like to share?</span><textarea name="note" maxlength="1000"></textarea></label>${errorBox}
           <div class="button-row">${submit('Save feedback')}${link('Skip to Therapy', 'sessions', true)}</div>`)}
       </form>`;
@@ -562,10 +563,10 @@ export function createJourney(ui) {
     const fromSession = new URLSearchParams(location.hash.split('?')[1] ?? '').get('from') === 'session';
     return head('Weekly Check-in', 'Think about how you have felt over the past week.') +
       `<form class="stack" data-journey-form="core10">
-        ${items.map((item, idx) => `<fieldset class="surface choice-set core-item">
-          <p><strong>${idx + 1}. ${e(item.text || item)}</strong></p>
-          <div class="rating-row">${choices.map((lbl, v) =>
-            `<label><input type="radio" name="core${idx}" value="${v}" ${coreAnswers[idx] === v ? 'checked' : ''} required><span title="${e(lbl)}">${v}</span></label>`).join('')}</div>
+        ${items.map((item, questionIndex) => `<fieldset class="surface choice-set core-item">
+          <p><strong>${questionIndex + 1}. ${escapeText(item.text || item)}</strong></p>
+          <div class="rating-row">${choices.map((choiceLabel, scoreValue) =>
+            `<label><input type="radio" name="core${questionIndex}" value="${scoreValue}" ${coreAnswers[questionIndex] === scoreValue ? 'checked' : ''} required><span title="${escapeText(choiceLabel)}">${scoreValue}</span></label>`).join('')}</div>
         </fieldset>`).join('')}
         ${errorBox}
         <div class="button-row">${submit('Submit check-in')}${fromSession ? link('Skip check-in', 'sessions', true) : link('Back to Progress', 'results', true)}</div>
@@ -579,8 +580,8 @@ export function createJourney(ui) {
       ensure('talk', async () => { talkMessages = (await api('/api/talk')).messages || []; });
       return head('Between-session support', 'Loading…');
     }
-    const exchange = talkMessages.map(m =>
-      `<div class="bubble ${m.speaker === 'patient' ? 'user' : ''}"><strong>${m.speaker === 'patient' ? 'You' : 'Haven'}</strong><p>${e(m.text)}</p></div>`).join('');
+    const exchange = talkMessages.map(message =>
+      `<div class="bubble ${message.speaker === 'patient' ? 'user' : ''}"><strong>${message.speaker === 'patient' ? 'You' : 'Haven'}</strong><p>${escapeText(message.text)}</p></div>`).join('');
     return head('Between-session support', 'A quick space to check in between planned sessions.') +
       `<section class="surface stack">
         <div class="chat-history">${exchange || '<p>Send a message to start.</p>'}</div>
@@ -594,49 +595,49 @@ export function createJourney(ui) {
 
   function attach() {
     document.addEventListener('click', async event => {
-      const btn = event.target.closest('[data-journey]');
-      if (!btn) return;
-      const kind = btn.dataset.journey;
+      const button = event.target.closest('[data-journey]');
+      if (!button) return;
+      const kind = button.dataset.journey;
       if (kind === 'show-password') {
-        const input = btn.closest('.password-field')?.querySelector('input');
+        const input = button.closest('.password-field')?.querySelector('input');
         if (input) {
           const show = input.type === 'password';
           input.type = show ? 'text' : 'password';
-          btn.textContent = show ? 'Hide' : 'Show';
+          button.textContent = show ? 'Hide' : 'Show';
         }
       } else if (kind === 'signout') {
         await api('/api/auth/logout', { method: 'POST' }).catch(() => {});
         onSignedOut();
       } else if (kind === 'retry-plan') {
-        btn.disabled = true;
+        button.disabled = true;
         try {
           await api('/api/plan/generate', { method: 'POST' });
           planData = { status: 'generating' };
           render();
-        } catch (err) {
-          announce(err.message);
+        } catch (error) {
+          announce(error.message);
         } finally {
-          btn.disabled = false;
+          button.disabled = false;
         }
       } else if (kind === 'start-session') {
-        btn.disabled = true;
+        button.disabled = true;
         try {
-          const s = await api('/api/therapy/sessions', { method: 'POST' });
+          const createdSession = await api('/api/therapy/sessions', { method: 'POST' });
           therapyOverview = null;
-          openSession(s.session_id);
-        } catch (err) {
-          announce(err.message);
+          openSession(createdSession.session_id);
+        } catch (error) {
+          announce(error.message);
           render();
         } finally {
-          btn.disabled = false;
+          button.disabled = false;
         }
       } else if (kind === 'open-session') {
-        openSession(btn.dataset.id);
+        openSession(button.dataset.id);
       } else if (kind === 'open-feedback') {
-        feedbackSessionId = btn.dataset.id;
-        go('feedback?sid=' + encodeURIComponent(btn.dataset.id));
+        feedbackSessionId = button.dataset.id;
+        go('feedback?sid=' + encodeURIComponent(button.dataset.id));
       } else if (kind === 'plan-tab') {
-        planTab = btn.dataset.tab === 'sessions' ? 'sessions' : 'focus';
+        planTab = button.dataset.tab === 'sessions' ? 'sessions' : 'focus';
         render();
       } else if (kind === 'toggle-weeks') {
         showAllWeeks = !showAllWeeks;
@@ -649,38 +650,38 @@ export function createJourney(ui) {
       const kind = form.dataset.journeyForm;
       if (!kind) return;
       event.preventDefault();
-      const fd = new FormData(form);
-      const val = k => String(fd.get(k) ?? '').trim();
-      const btn = event.submitter;
-      if (btn) btn.disabled = true;
+      const formData = new FormData(form);
+      const getFieldValue = fieldName => String(formData.get(fieldName) ?? '').trim();
+      const submitButton = event.submitter;
+      if (submitButton) submitButton.disabled = true;
       try {
         if (kind === 'signin') {
-          const res = await api('/api/auth/login', { method: 'POST', body: { email: val('email'), password: val('password') } });
-          await onAuthenticated(res.user);
+          const response = await api('/api/auth/login', { method: 'POST', body: { email: getFieldValue('email'), password: getFieldValue('password') } });
+          await onAuthenticated(response.user);
         } else if (kind === 'signup') {
-          const res = await api('/api/auth/signup', {
+          const response = await api('/api/auth/signup', {
             method: 'POST',
-            body: { name: val('name'), email: val('email'), age: Number(val('age')), password: val('password') },
+            body: { name: getFieldValue('name'), email: getFieldValue('email'), age: Number(getFieldValue('age')), password: getFieldValue('password') },
           });
-          await onAuthenticated(res.user);
+          await onAuthenticated(response.user);
         } else if (kind === 'feedback') {
           await api(`/api/therapy/sessions/${encodeURIComponent(form.dataset.sid)}/feedback`, {
             method: 'POST',
-            body: { rating: Number(val('rating')), note: val('note') },
+            body: { rating: Number(getFieldValue('rating')), note: getFieldValue('note') },
           });
-          const prog = await api('/api/progress').catch(() => null);
+          const progressResponse = await api('/api/progress').catch(() => null);
           therapyOverview = null;
-          progressData = prog;
+          progressData = progressResponse;
           planData = null;
           window.dispatchEvent(new CustomEvent('haven:data-changed'));
           announce('Feedback saved.');
-          if (prog && prog.checkin_completed_this_week) {
+          if (progressResponse && progressResponse.checkin_completed_this_week) {
             go('sessions');
           } else {
             go('core10?from=session');
           }
         } else if (kind === 'core10') {
-          const answers = Array.from({ length: 10 }, (_, i) => Number(val('core' + i)));
+          const answers = Array.from({ length: 10 }, (_, questionIndex) => Number(getFieldValue('core' + questionIndex)));
           await api('/api/checkins', { method: 'POST', body: { answers } });
           coreAnswers = {};
           progressData = null;
@@ -688,15 +689,15 @@ export function createJourney(ui) {
           announce('Weekly check-in saved.');
           go('results');
         } else if (kind === 'talk') {
-          await api('/api/talk', { method: 'POST', body: { text: val('text') } });
+          await api('/api/talk', { method: 'POST', body: { text: getFieldValue('text') } });
           talkMessages = (await api('/api/talk')).messages || [];
           form.reset();
           render();
         }
-      } catch (err) {
-        fail(form, err.message);
+      } catch (error) {
+        fail(form, error.message);
       } finally {
-        if (btn) btn.disabled = false;
+        if (submitButton) submitButton.disabled = false;
       }
     });
 
@@ -707,14 +708,14 @@ export function createJourney(ui) {
     });
 
     document.addEventListener('change', event => {
-      const m = event.target.name?.match(/^core([0-9])$/);
-      if (m) coreAnswers[Number(m[1])] = Number(event.target.value);
+      const match = event.target.name?.match(/^core([0-9])$/);
+      if (match) coreAnswers[Number(match[1])] = Number(event.target.value);
     });
   }
 
   return {
     attach,
-    reset() { planData = null; therapyOverview = null; progressData = null; talkMessages = null; coreAnswers = {}; planTab = 'focus'; showAllWeeks = false; prepStep = 1; },
+    reset() { planData = null; therapyOverview = null; progressData = null; talkMessages = null; coreAnswers = {}; planTab = 'focus'; showAllWeeks = false; preparationStep = 1; },
     pages: {
       welcome: welcomePage,
       signin: signinPage,

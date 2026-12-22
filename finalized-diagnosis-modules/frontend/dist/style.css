@@ -1,11 +1,11 @@
 :root {
   color-scheme: light;
-  --base: #F9F8F4; --surface: #FFFFFF; --ink: #2F3A33; --muted: #636E67;
-  --green: #6F8A7B; --hover: #5E786A; --soft-sage: #8CA396; --button-ink: #FFFFFF;
-  --sage: #EAF0E9; --strong-sage: #D8E4D6; --line: #E6E9E4; --outline: #C8D2CB;
-  --focus: #6F8A7B; --clay: #9A5B4E; --terracotta: #9A5B4E; --hero: #EAF0E9;
+  --base: #F2F0E9; --bg: #F2F0E9; --surface: #FFFFFF; --ink: #1E2621; --muted: #4B5650;
+  --green: #4A6355; --hover: #3C5246; --soft-sage: #7A9485; --button-ink: #FFFFFF;
+  --sage: #DFE8DE; --strong-sage: #CBD3CB; --line: #CBD3CB; --outline: #B8C3BA;
+  --focus: #4A6355; --clay: #8C4639; --terracotta: #8C4639; --crisis: #8C4639; --hero: #DFE8DE;
   --parchment: #F7F3EA; --logo-bg: transparent;
-  --shadow: 0 4px 20px rgba(47, 58, 51, 0.04);
+  --shadow: 0 4px 20px rgba(30, 38, 33, 0.04);
   font-family: "DM Sans", system-ui, -apple-system, sans-serif;
 }
 * { box-sizing:border-box; }

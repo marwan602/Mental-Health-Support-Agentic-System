@@ -20,11 +20,9 @@ def test_unprocessed_assessment_reply_is_recovered(client, monkeypatch):
     aid = v["assessment_id"]
     queued = []
 
-    def fake_enqueue(kind, ref):        # the process "dies" right after the reply is saved
-        db.run("INSERT INTO jobs(id, kind, ref, status, created_at, updated_at) VALUES(?,?,?,?,?,?)", db.new_id(), kind, ref, "queued", db.now(), db.now())
-        queued.append(ref)
-        return ""
-    monkeypatch.setattr(core, "enqueue", fake_enqueue)
+    def fake_dispatch(job_id):      # the process "dies" right after the reply and job row are saved atomically
+        queued.append(job_id)
+    monkeypatch.setattr(core, "dispatch_job", fake_dispatch)
     out = assessment_service.submit(p, aid, v["question"]["question_id"], "I have felt low for weeks.", uuid.uuid4().hex)
     assert out["state"] == "processing" and queued
     monkeypatch.undo()

@@ -20,6 +20,7 @@ class TurnResult:
     accepted_replies: int
     end_reason: Optional[str] = None   # engine value, mapped by the service
     handoff: Optional[dict] = None
+    reasoning: Optional[dict] = None
 
 
 class AssessmentPort(Protocol):
@@ -46,6 +47,7 @@ class TherapyStart:
     ref: str
     greeting: str
     agenda: dict                    # {"goal": str, "objectives": [{"phase","title","task","intervention"}]}
+    reasoning: Optional[dict] = None
 
 
 @dataclass
@@ -56,6 +58,7 @@ class TherapyTurn:
     session_control: str
     intervention: str = "NONE"
     safety_triggered: bool = False
+    reasoning: Optional[dict] = None
 
 
 @dataclass

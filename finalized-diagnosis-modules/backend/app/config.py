@@ -45,6 +45,8 @@ if os.environ.get("GOOGLE_API_KEY") and not os.environ.get("GEMINI_API_KEY"):
 
 DATA_DIR = Path(os.environ.get("HAWEN_DATA", ROOT / "data"))
 DB_PATH = DATA_DIR / "hawen.sqlite3"
+DATABASE_URL = (os.environ.get("DATABASE_URL") or os.environ.get("SUPABASE_DB_URL") or "").strip()
+DB_BACKEND = "postgres" if DATABASE_URL.startswith(("postgres://", "postgresql://")) else "sqlite"
 _default_engine_storage = DATA_DIR / "engine_sessions"
 if (
     os.name == "nt"

@@ -6,7 +6,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
-from . import config, core, db, security
+from . import config, core, db, monitoring_service, security
 from .ports import EngineError
 from .routers import assessments, auth, care, plans, review, therapy
 from .routers.deps import STATUS, err_response
@@ -35,7 +35,11 @@ def seed() -> None:
 async def lifespan(_: FastAPI):
     seed()
     core.recover_jobs()
-    yield
+    monitoring_service.maybe_auto_trigger_weekly_batch()
+    try:
+        yield
+    finally:
+        db.close_pool()
 
 
 app = FastAPI(title="hawen", lifespan=lifespan, docs_url="/api/docs", openapi_url="/api/openapi.json")
