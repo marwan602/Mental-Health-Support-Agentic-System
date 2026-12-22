@@ -5,6 +5,8 @@ import {
   renderSessionPortraitCard,
   syncTalkingAnimation,
   stopTalkingAnimation,
+  hasSeenContext,
+  isMessageRevealed,
 } from './avatars.js';
 import { createWorkspace } from './workspace.js';
 import { createJourney } from './journey.js';
@@ -585,6 +587,9 @@ function sessionPage() {
     scheduleSessionPoll(sessionId);
   }
 
+  const ctxKey = `session:${sessionId}`;
+  const seenBefore = hasSeenContext(ctxKey);
+  let tIdx = 0;
   const exchange = (session.messages || []).map(message => {
     if (message.speaker === 'clinician') {
       return `<div class="bubble clinician">
@@ -592,8 +597,17 @@ function sessionPage() {
         <p>${escapeText(message.text)}</p>
       </div>`;
     }
-    return `<div class="bubble ${message.speaker === 'patient' ? 'user' : ''}">
-      <strong>${message.speaker === 'patient' ? 'You' : escapeText(avatar.name)}</strong>
+    if (message.speaker === 'therapist') {
+      tIdx += 1;
+      const msgKey = `${sessionId}:t:${tIdx}:${String(message.text || '').slice(0, 32)}`;
+      const hideInitially = seenBefore && !isMessageRevealed(msgKey);
+      return `<div class="bubble">
+        <strong>${escapeText(avatar.name)}</strong>
+        <p data-reveal-key="${escapeText(msgKey)}">${hideInitially ? '' : escapeText(message.text)}</p>
+      </div>`;
+    }
+    return `<div class="bubble user">
+      <strong>You</strong>
       <p>${escapeText(message.text)}</p>
     </div>`;
   }).join('');
@@ -762,10 +776,12 @@ function render({ focus = false } = {}) {
   }
   if (route === 'session' && currentSession) {
     const tMsgs = (currentSession.messages || []).filter(m => m.speaker === 'therapist');
+    const allKeys = tMsgs.map((m, i) => `${currentSession.session_id}:t:${i + 1}:${String(m.text || '').slice(0, 32)}`);
     const lastT = tMsgs[tMsgs.length - 1];
     syncTalkingAnimation({
       contextKey: `session:${currentSession.session_id}`,
-      messageKey: lastT ? `${currentSession.session_id}:${tMsgs.length}:${lastT.text.slice(0, 32)}` : '',
+      allTherapistKeys: allKeys,
+      messageKey: allKeys.length ? allKeys[allKeys.length - 1] : '',
       messageText: lastT?.text || '',
       isThinking: currentSession.state === 'preparing' || currentSession.state === 'processing',
       user: currentUser,
@@ -906,6 +922,7 @@ mainElement.addEventListener('submit', async event => {
       messages: [...(currentSession.messages || [])],
     };
     const isIntervening = Boolean(currentSession.clinician_intervening);
+    if (!isIntervening) stopTalkingAnimation({ isThinking: true, flush: true });
     stopPoll();
     currentSession = {
       ...currentSession,
@@ -913,7 +930,6 @@ mainElement.addEventListener('submit', async event => {
       messages: [...(currentSession.messages || []), { speaker: 'patient', text: value }],
     };
     render();
-    stopPoll();
     try {
       currentSession = await api(`/api/therapy/sessions/${encodeURIComponent(previousSession.session_id)}/replies`, {
         method: 'POST',
